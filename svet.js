@@ -749,7 +749,7 @@
     var bonus = null;
     try {
       var qs = new URLSearchParams(location.search);
-      bonus = BONUS[qs.get('b')] || (/istokfamily/serbia/i.test(qs.get('utm_source') || '') ? BONUS.card : null);
+      bonus = BONUS[qs.get('b')] || (/serbia/i.test(qs.get('utm_source') || '') ? BONUS.card : null);
     } catch (e) {}
     if (bonus) {
       $$('[data-promo]').forEach(function (el) {

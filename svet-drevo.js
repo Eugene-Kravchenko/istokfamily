@@ -3,7 +3,7 @@
    Дополнения живут в браузере посетителя (localStorage) и в ссылке для родных (после #). На сервер ничего не уходит. */
 (function () {
   'use strict';
-  var d = document, W = window, R = W.ROD, K = '/istokfamily/img/kabinet/', LS = 'istok-demo-rod';
+  var d = document, W = window, R = W.ROD, K = '/img/kabinet/', LS = 'istok-demo-rod';
   var root = d.getElementById('drevo');
   if (!root || !R) return;
   var M = R.M, E = R.E, cv = root.querySelector('canvas'), c = cv.getContext('2d'), box = $('#who'), glow = root.querySelector('.dr-glow');
