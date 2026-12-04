@@ -1,0 +1,150 @@
+/* «Фильм о семье»: страница услуги. Вопросы с ответами (.sprosi, .kino) живут в svet.css, они нужны и на главной. */
+
+/* ---------- первый экран: бабушка в саду ---------- */
+.film-hero { position: relative; display: grid; align-items: center; min-height: min(100svh, 960px); padding: 110px 0 64px; overflow: clip; background: var(--night); }
+.sad { position: absolute; inset: 0 0 0 auto; width: min(60%, 1060px); }
+.sad img, .sad video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.sad video { opacity: 0; transition: opacity .8s; }
+.sad video.is-on { opacity: 1; }
+.sad::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, var(--night) 1%, rgba(18, 14, 10, .72) 16%, rgba(18, 14, 10, 0) 42%),
+    linear-gradient(0deg, var(--night), rgba(18, 14, 10, 0) 26%),
+    linear-gradient(180deg, rgba(18, 14, 10, .72), rgba(18, 14, 10, 0) 18%);
+}
+.film-hero .wrap { position: relative; }
+.film-copy { max-width: 620px; }
+.film-h { max-width: 8.6em; font: 400 clamp(44px, 4.5vw, 74px)/1.04 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+.film-copy .lead { margin: 26px 0 34px; max-width: 42ch; }
+.film-act { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
+
+/* ---------- звонок ---------- */
+.zvon { display: grid; gap: clamp(40px, 6vw, 100px); align-items: start; }
+.zvon .lead { margin-top: 24px; }
+.zvon-talk { display: grid; gap: 14px; }
+.zvon-talk p { font: 400 clamp(19px, 1.6vw, 22px)/1.35 var(--serif); color: var(--ink-2); }
+.zvon-talk .her { margin-bottom: 12px; font: 400 italic clamp(27px, 2.8vw, 38px)/1.15 var(--serif); color: var(--ink); text-wrap: balance; }
+@media (min-width: 900px) { .zvon { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* две линии в одном масштабе: 2 минуты и 4 часа */
+.mera { margin-top: clamp(52px, 6vw, 88px); display: grid; gap: 26px; }
+.mera div { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: baseline; }
+.mera dt { font: 500 clamp(20px, 1.7vw, 24px)/1.3 var(--serif); }
+.mera dd { margin: 0; font: 400 16px/1.3 var(--sans); color: var(--ink-2); }
+.mera div::after { content: ""; grid-column: 1 / -1; margin-top: 10px; width: var(--w); height: 10px; border-radius: 2px; background: var(--pencil); }
+
+/* ---------- вопросы ---------- */
+@media (min-width: 1000px) { #sprosi .head { margin-bottom: 32px; } }
+@media (max-width: 999px) { #sprosi .head { margin-bottom: 0; } }
+#sprosi .go { margin-top: 26px; }
+
+/* ---------- фотографии из альбома: вопрос и ответ под каждой ---------- */
+.albom { display: grid; gap: 56px; }
+.albom .lead { margin-top: 22px; max-width: 44ch; }
+.albom figure { margin: 0; }
+.albom img { display: block; width: 100%; height: auto; border: clamp(7px, .8vw, 12px) solid var(--paper-hi); border-radius: 3px; transform: rotate(var(--t, -1.2deg)); box-shadow: 0 50px 80px -40px #000, 0 14px 26px -14px rgba(0, 0, 0, .8); }
+.albom figcaption { position: relative; margin-top: 26px; font: 400 clamp(18px, 1.45vw, 20px)/1.45 var(--serif); color: var(--text-2); }
+.albom figcaption b { display: block; margin: 5px 0 8px; font: 400 italic clamp(27px, 2.5vw, 36px)/1.14 var(--serif); color: var(--lamp-hot); text-wrap: balance; }
+.albom figcaption span { display: block; max-width: 34ch; }
+.al-2 img { --t: 1.6deg; }
+.al-3 div { display: flex; align-items: center; }
+.al-3 img:first-child { --t: -2.4deg; width: 36%; }
+.al-3 img + img { --t: 1.8deg; width: 70%; margin-left: -6%; }
+.al-d { max-width: 52ch; }
+@media (min-width: 900px) {
+  .albom { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 64px 24px; align-items: start; }
+  .al-h { grid-column: 1 / 8; }
+  .al-1 { grid-column: 1 / 8; }
+  .al-2 { grid-column: 9 / 13; grid-row: 1 / 3; align-self: end; }
+  .al-3 { grid-column: 2 / 13; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+  .al-3 figcaption { margin-top: 0; }
+  .al-d { grid-column: 2 / 9; }
+}
+
+/* ---------- как снимаем ---------- */
+.plan { border-top: 1.5px solid var(--ink); }
+.plan > li { display: grid; gap: 8px; padding: 26px 0; border-bottom: 1px solid var(--line-p); }
+.plan h3 { font: 400 clamp(26px, 2.4vw, 34px)/1.05 var(--serif); }
+.plan p { max-width: 58ch; font-size: 18px; line-height: 1.55; text-wrap: pretty; }
+.plan span { font: 400 italic 19px/1.3 var(--serif); color: var(--pencil); }
+@media (min-width: 900px) { .plan > li { grid-template-columns: 300px minmax(0, 1fr) 210px; gap: 40px; align-items: baseline; } }
+
+/* ---------- последние слова фильма ---------- */
+.final .lead { margin-top: 22px; }
+.final blockquote { margin: 36px 0 0; padding-top: 28px; border-top: 1px solid var(--line-d2); max-width: 30ch; font: 400 italic clamp(24px, 2.3vw, 32px)/1.25 var(--serif); color: var(--lamp-hot); text-wrap: balance; }
+.final .ref { margin-top: 12px; }
+@media (min-width: 1000px) { .final { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } .final .kino { order: -1; } }
+
+/* ---------- цена ---------- */
+.cena { display: grid; gap: clamp(36px, 5vw, 88px); align-items: end; }
+.cena-sum { margin: clamp(28px, 4vw, 52px) 0 32px; font: 400 clamp(52px, 7.2vw, 104px)/.95 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+.cena-sum small { display: block; margin-top: 16px; font: 400 italic clamp(20px, 1.8vw, 25px)/1.3 var(--serif); letter-spacing: 0; color: var(--pencil); }
+.cena-note { display: grid; gap: 16px; max-width: 54ch; font-size: 18px; line-height: 1.55; }
+.cena-note .pay { margin-top: 10px; padding-top: 20px; border-top: 1px solid var(--line-p2); }
+@media (min-width: 1000px) { .cena { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+
+/* ---------- древо, которое можно послушать: плакат, на нём лежит телефон ---------- */
+.rod { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 356px; align-items: center; }
+.rod::before { content: ""; position: absolute; inset: 14px; border: 1px solid var(--line-p2); pointer-events: none; }
+.rod-t { position: relative; aspect-ratio: 1.03; margin: 34px 0 30px 30px; container-type: inline-size; }
+.rod-t svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(38, 27, 18, .42); overflow: visible; }
+.rod-t path { stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+/* красная линия ведёт от выбранного человека к внуку */
+.rod-t .r { stroke: var(--pencil); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; clip-path: inset(-2% -2% 100%); }
+.rod-t:has(.k1[aria-current]) .r1, .rod-t:has(.k2[aria-current]) .r2, .rod-t:has(.k3[aria-current]) .r3, .rod-t:has(.k4[aria-current]) .r4,
+.rod-t:has(.k5[aria-current]) .r5, .rod-t:has(.k6[aria-current]) .r6, .rod-t:has(.k7[aria-current]) .r7 { clip-path: inset(-2%); transition: clip-path 1.3s cubic-bezier(.45, .05, .3, 1); }
+.rod-t li { position: absolute; left: var(--x); top: var(--y); width: 24cqw; transform: translate(-50%, -6.2cqw); display: grid; justify-items: center; text-align: center; }
+.rod-t a { display: grid; justify-items: center; color: inherit; text-decoration: none; }
+.rod-t img { width: 9.9cqw; height: 12.4cqw; border-radius: 50%; object-fit: cover; background: var(--paper-2); box-shadow: 0 0 0 3px var(--paper-hi), 0 0 0 4px rgba(38, 27, 18, .5); transition: box-shadow .35s, transform .35s var(--ease); }
+.rod-t b { margin-top: 10px; font: 500 19px/1.12 var(--serif); }
+.rod-t li span { margin-top: 2px; font: 400 14px/1.25 var(--sans); color: var(--ink-2); }
+/* значок «послушать» на краю портрета */
+.rod-t a { position: relative; }
+.rod-t a::before {
+  content: ""; position: absolute; z-index: 1; left: calc(50% + 2.4cqw); top: 8.9cqw; width: 26px; height: 26px; border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath fill='%23f6edd9' d='M10 7.6v10.8l8.6-5.4z'/%3E%3C/svg%3E") var(--ink);
+  transition: background-color .3s;
+}
+.rod-t a:hover img { transform: scale(1.05); }
+.rod-t a:hover::before, .rod-t a[aria-current]::before { background-color: var(--pencil); }
+.rod-t a[aria-current] img { box-shadow: 0 0 0 3px var(--paper-hi), 0 0 0 6px var(--pencil); }
+.rod-t a[aria-current] b { color: var(--pencil); }
+.rod-t a:focus-visible { outline: 2px solid var(--pencil); outline-offset: 6px; border-radius: 8px; }
+.rod-t > i { position: absolute; left: 36%; top: 78%; transform: translateX(-50%); font: 400 italic 17px/1 var(--serif); color: var(--ink-2); }
+.rod-t > i + i { left: 64%; }
+.rod-t > p { position: absolute; left: 0; bottom: 0; max-width: 5em; font: 400 italic clamp(24px, 2.6vw, 36px)/1 var(--serif); color: var(--ink-2); }
+.rod-f { display: grid; align-content: center; justify-items: center; gap: 26px; padding: 34px 40px 34px 16px; }
+.rod .kino { width: 100%; aspect-ratio: .64; border: solid #0b0704; border-width: 30px 9px; border-radius: 38px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), 0 0 0 1.5px #4a3b2c, 0 44px 60px -26px rgba(38, 27, 18, .75), 0 12px 20px -10px rgba(38, 27, 18, .5); }
+.rod .ref { max-width: 34ch; }
+.rod-more { margin-top: 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px 40px; }
+@media (max-width: 1259px) {
+  .rod { grid-template-columns: minmax(0, 1fr); }
+  .rod-t { margin: 34px 24px 0; }
+  .rod-f { padding: 30px 30px 44px; }
+  .rod .kino { max-width: 320px; scroll-margin: 76px 0 96px; }
+}
+@media (max-width: 759px) {
+  .rod::before { inset: 8px; }
+  .rod-t { aspect-ratio: .66; margin: 24px 12px 0; }
+  .rod-t li { width: 25cqw; transform: translate(-50%, -11cqw); }
+  .rod-t img { width: 17.6cqw; height: 22cqw; }
+  .rod-t a::before { left: calc(50% + 3.4cqw); top: 15.4cqw; width: 24px; height: 24px; }
+  .rod-t b { margin-top: 8px; font-size: clamp(14px, 4.2cqw, 19px); }
+  .rod-t li span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .rod-t > i { left: 32%; font-size: 16px; }
+  .rod-t > i + i { left: 68%; }
+  .rod-t > p { font-size: 22px; }
+}
+
+@media (max-width: 899px) {
+  /* на телефоне сад сверху, заголовок заходит на его нижний край */
+  .film-hero { display: block; min-height: 0; padding: 0 0 48px; }
+  .sad { position: relative; width: 100%; height: min(112vw, 56svh); }
+  .sad::after { background: linear-gradient(0deg, var(--night) 2%, rgba(18, 14, 10, 0) 44%), linear-gradient(180deg, rgba(18, 14, 10, .7), rgba(18, 14, 10, 0) 24%); }
+  .film-hero .wrap { margin-top: -58px; }
+  .film-h { font-size: clamp(38px, 10.6vw, 60px); }
+  .film-copy .lead { margin: 18px 0 26px; }
+  /* «Обсудить фильм» уже есть в нижней панели */
+  .film-act .btn { display: none; }
+  .mera div { grid-template-columns: 1fr; gap: 2px; }
+}

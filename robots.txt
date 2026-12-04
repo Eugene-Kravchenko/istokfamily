@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /otchety/
+
+Sitemap: https://istokfamily.com/sitemap.xml

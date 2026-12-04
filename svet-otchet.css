@@ -1,0 +1,283 @@
+/* Образцы отчётов к пакетам. Лист А4: один и тот же на экране и в PDF.
+   Всё меряется в --u: 1/210 ширины листа. На экране это пиксели, в печати 1 мм. */
+:root { --u: min(4.5px, calc((100vw - 48px) / 210)); --sheet: #f8f1e1; }
+body { background: var(--night); }
+
+.ob { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px var(--gut); background: var(--night); border-bottom: 1px solid var(--line-d); font: 400 15px/1.35 var(--sans); }
+.ob .brand { flex: none; }
+.ob-acts { display: flex; align-items: center; gap: 22px; }
+.ob-acts a:not(.btn) { color: var(--text-2); }
+.ob-acts a:not(.btn):hover { color: var(--lamp); }
+.ob .btn { min-height: 44px; padding: 9px 20px; font-size: 15px; white-space: nowrap; }
+
+.ob-in { width: min(760px, 100% - 2 * var(--gut)); margin: clamp(44px, 6vw, 84px) auto clamp(36px, 4vw, 56px); text-align: center; }
+.ob-in h1 { font: 600 clamp(2rem, 1.3rem + 2.6vw, 3.3rem)/1.08 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.ob-in p { margin: 18px auto 0; max-width: 56ch; color: var(--text-2); font-size: 1.06rem; text-wrap: pretty; }
+
+.rep { display: grid; justify-content: center; gap: 28px; color: var(--ink); }
+.sheet { position: relative; width: calc(210 * var(--u)); height: calc(297 * var(--u)); padding: calc(19 * var(--u)) calc(17 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)); background: var(--sheet); font-size: calc(4.15 * var(--u)); line-height: 1.5; overflow: hidden; box-shadow: 0 18px 50px rgba(0, 0, 0, .45); }
+.sheet ::selection { background: #f0cf7c; color: var(--ink); }
+.sheet a { text-decoration-color: rgba(154, 44, 23, .5); }
+.sheet h2 { font: 600 2.1em/1.08 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.sheet h2 small { display: block; margin-top: .35em; font: 400 .5em/1.3 var(--serif); letter-spacing: 0; color: var(--ink-2); }
+.sheet h3 { margin: 1.7em 0 .45em; font: 600 1.22em/1.25 var(--serif); }
+.sheet p + p { margin-top: .75em; }
+.sheet figcaption, .src { font: 400 .8em/1.45 var(--sans); color: var(--ink-2); }
+.sheet img { width: 100%; }
+.pf { position: absolute; left: calc(20 * var(--u)); right: calc(17 * var(--u)); bottom: calc(9 * var(--u)); display: flex; justify-content: space-between; font: 400 .74em/1 var(--sans); color: var(--ink-2); }
+
+/* текст и поле с источниками */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) calc(45 * var(--u)); column-gap: calc(9 * var(--u)); margin-top: 1.5em; align-items: start; }
+.two > .full { grid-column: 1 / -1; margin: 1.5em 0 1.3em; }
+.two > .full:first-child { margin-top: 0; }
+.two > aside { font: 400 .84em/1.5 var(--sans); color: var(--ink-2); }
+.two > aside b { color: var(--ink); font-weight: 600; }
+.two > aside p + p { margin-top: .9em; }
+.scan { display: block; border-block: 1px solid var(--line-p2); }
+.two figcaption { margin-top: .65em; }
+.said { font-style: italic; font-size: 1.1em; line-height: 1.5; }
+.said + p { margin-top: .9em; }
+
+/* обложка */
+.cover { padding: 0; }
+.cover h2 { position: absolute; z-index: 1; left: calc(16 * var(--u)); top: calc(17 * var(--u)); font-size: calc(39 * var(--u)); line-height: .9; letter-spacing: -.035em; }
+.cover .sub { position: absolute; z-index: 1; left: calc(18.5 * var(--u)); top: calc(60 * var(--u)); width: calc(120 * var(--u)); font-size: 1.28em; line-height: 1.35; }
+.cover img { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(226 * var(--u)); object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(transparent, #000 9%); mask-image: linear-gradient(transparent, #000 9%); }
+.cover .who { position: absolute; left: calc(18.5 * var(--u)); width: calc(78 * var(--u)); bottom: calc(13 * var(--u)); color: #f8f1e1; font: 400 .84em/1.4 var(--sans); }
+.cover .who b { display: block; margin-bottom: .4em; font: 600 1.5em/1.2 var(--serif); }
+
+/* что знали и что узнали */
+.gain { margin-top: 1.5em; border-top: 1px solid var(--ink); }
+.gain li { display: grid; grid-template-columns: calc(38 * var(--u)) calc(48 * var(--u)) minmax(0, 1fr); gap: 0 calc(5 * var(--u)); padding: .72em 0 .78em; border-bottom: 1px solid var(--line-p2); }
+.gain li > b { font-size: 1.16em; line-height: 1.3; font-weight: 600; }
+.gain li > b small { display: block; font: 400 .72em/1.35 var(--sans); color: var(--ink-2); }
+.gain .was { color: var(--ink-2); }
+.gain .now b { font-weight: 600; }
+.gain li.hd { padding: .5em 0; font: 400 .8em/1.4 var(--sans); color: var(--ink-2); }
+.gain i { display: none; }
+
+/* схема */
+.tree { position: relative; margin-top: 1.5em; }
+.tree::before { content: ""; position: absolute; left: calc(22 * var(--u)); top: calc(19 * var(--u)); bottom: calc(24 * var(--u)); width: 0; border-left: 1.5px solid var(--ink); }
+.tree li { position: relative; display: grid; grid-template-columns: calc(44 * var(--u)) minmax(0, 1fr) calc(32 * var(--u)) minmax(0, .86fr); column-gap: calc(5 * var(--u)); align-items: center; min-height: calc(54 * var(--u)); margin-bottom: calc(9 * var(--u)); }
+.tree li.next { min-height: calc(25 * var(--u)); grid-template-columns: calc(44 * var(--u)) minmax(0, 1fr); }
+.tree li.next::before { content: ""; justify-self: center; width: calc(13 * var(--u)); height: calc(13 * var(--u)); border: 1.5px dashed var(--ink); border-radius: 50%; background: var(--sheet); }
+.tree img { height: calc(54 * var(--u)); object-fit: cover; object-position: 50% 20%; background: var(--sheet); }
+.tree .w { height: calc(39 * var(--u)); }
+.tree b { display: block; font-size: 1.28em; line-height: 1.18; font-weight: 600; }
+.tree .wife b { font-size: 1.1em; }
+.tree span { display: block; margin-top: .3em; font: 400 .82em/1.45 var(--sans); color: var(--ink-2); }
+.tree li.solo .wife { grid-column: 3 / -1; }
+
+/* восемь поколений: старшие строками, младшие со снимками */
+.t8::before { top: calc(6 * var(--u)); }
+.t8 li { grid-template-columns: calc(44 * var(--u)) calc(52 * var(--u)) calc(32 * var(--u)) minmax(0, 1fr); min-height: calc(39 * var(--u)); margin-bottom: calc(4 * var(--u)); }
+.t8 li.next { min-height: calc(15 * var(--u)); grid-template-columns: calc(44 * var(--u)) calc(52 * var(--u)) minmax(0, 1fr); }
+.t8 li.next::before { width: calc(6 * var(--u)); height: calc(6 * var(--u)); border-style: solid; background: var(--ink); box-shadow: 0 0 0 calc(1.2 * var(--u)) var(--sheet); }
+.t8 img { width: calc(32 * var(--u)); height: calc(39 * var(--u)); margin: 0 auto; }
+.t8 .w { width: 100%; height: calc(32 * var(--u)); }
+.t8 b { font-size: 1.12em; }
+.t8 .wife b { font-size: 1.02em; }
+.t8 span { margin-top: .12em; }
+
+/* портрет рядом с текстом */
+.face { float: right; width: calc(52 * var(--u)); margin: .2em 0 1em calc(8 * var(--u)); }
+.face figcaption { margin-top: .5em; }
+
+.tbl { width: 100%; border-collapse: collapse; font-size: .95em; line-height: 1.35; font-variant-numeric: tabular-nums lining-nums; }
+.tbl th, .tbl td { padding: .42em .9em .42em 0; border-bottom: 1px solid var(--line-p2); text-align: left; vertical-align: top; font-weight: 400; }
+.tbl thead th { font: 400 .84em/1.4 var(--sans); color: var(--ink-2); border-bottom-color: var(--ink); }
+.tbl th:last-child, .tbl td:last-child { padding-right: 0; }
+.tbl .ln > * { font-weight: 600; }
+.tbl.big td { padding-block: .7em; }
+.tbl.big td:first-child { font-weight: 600; }
+.tbl td.n { text-align: right; }
+
+/* перепись: обложка, лист, список людей с листа */
+.cov { display: grid; grid-template-columns: calc(108 * var(--u)) minmax(0, 1fr); gap: calc(8 * var(--u)); margin-top: 1.5em; }
+.facts { margin: 1.4em 0; }
+.facts dt { font: 400 .8em/1.4 var(--sans); color: var(--ink-2); }
+.facts dd { margin: 0 0 .9em; line-height: 1.35; font-size: 1.06em; }
+.ten { columns: 2; column-gap: calc(9 * var(--u)); margin-top: 1.1em; border-top: 1px solid var(--ink); }
+.ten li { display: flex; align-items: baseline; gap: .7em; padding: .34em 0 .36em; border-bottom: 1px solid var(--line-p2); break-inside: avoid; }
+.ten i { width: 1.3em; font: 400 .82em/1 var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ten b { flex: 1; font-weight: 400; }
+.ten .ln b { font-weight: 600; }
+.ten span { font: 400 .82em/1.3 var(--sans); color: var(--ink-2); }
+.ten.one { columns: 1; width: 50%; }
+
+/* запись за записью: слева кто, справа строка из книги */
+.recs { border-top: 1px solid var(--ink); }
+.recs li { display: grid; grid-template-columns: calc(44 * var(--u)) minmax(0, 1fr); gap: calc(6 * var(--u)); align-items: start; padding: calc(2 * var(--u)) 0; border-bottom: 1px solid var(--line-p2); }
+.recs b { display: block; font-size: 1.12em; line-height: 1.25; font-weight: 600; }
+.recs span { display: block; font: 400 .82em/1.4 var(--sans); color: var(--ink-2); }
+.recs p { margin-top: .35em; font-size: .9em; line-height: 1.35; }
+.recs .scan, .mos .scan { border: 0; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: calc(8 * var(--u)); margin-top: 1.4em; }
+.duo figcaption { margin-top: .9em; font: italic 400 1em/1.45 var(--serif); color: var(--ink); }
+.duo b { display: block; margin-bottom: .2em; font: 600 1.12em/1.3 var(--serif); }
+.rows img + img { margin-top: calc(1.2 * var(--u)); border-top: 1px solid var(--line-p2); }
+.h43 { margin-top: 1.3em; }
+.h43 img { aspect-ratio: 2.08; object-fit: cover; object-position: 0 0; }
+.two > .marg { width: 74%; margin: 1.1em 0 0; }
+
+.mos { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(7 * var(--u)); margin-top: 1.5em; align-items: start; }
+.mos div > figure + figure { margin-top: calc(6 * var(--u)); }
+.mark { display: grid; grid-template-columns: 43% 1fr; gap: calc(4 * var(--u)) calc(8 * var(--u)); margin-top: .9em; align-items: end; }
+.mark p { align-self: center; }
+.mark figcaption b { margin-right: .5em; font: 600 1.25em/1.2 var(--serif); color: var(--ink); }
+
+/* карточка лазарета и сверка двух списков */
+.gosp { display: grid; grid-template-columns: calc(72 * var(--u)) minmax(0, 1fr); column-gap: calc(9 * var(--u)); margin-top: 1.4em; align-items: start; }
+.gosp figcaption { margin-top: .6em; }
+.gosp .src { margin-top: 1.1em; }
+.cmp { display: grid; grid-template-columns: 1fr 1fr; gap: .5em calc(8 * var(--u)); margin-top: 1em; align-items: center; }
+.cmp > span { padding-bottom: .4em; border-bottom: 1px solid var(--ink); font: 400 .8em/1.4 var(--sans); color: var(--ink-2); }
+.cmp .scan { border: 0; }
+.mos figcaption { margin-top: .5em; }
+.mos figcaption b { margin-right: .5em; font: 600 1.25em/1.2 var(--serif); color: var(--ink); }
+
+/* вся семья: у каждого поколения свой столбец */
+.fam { display: block; width: 100%; height: auto; margin-top: 1.8em; overflow: visible; }
+.fam path { fill: none; stroke: #8f7d66; stroke-width: .28; }
+.fam .k { stroke: var(--ink); stroke-width: .75; }
+.fam text { fill: var(--ink); font-family: var(--serif); font-size: 3.95px; }
+.fam .p { font-size: 5px; font-weight: 600; }
+.fam .m { font-size: 3.5px; fill: var(--ink-2); }
+.fam .b { font-weight: 700; }
+.fam .y { font: 400 2.95px var(--sans); fill: var(--ink-2); }
+
+/* лесенка возрастов по переписям */
+.old .fam { margin-top: 1.2em; }
+.ages { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums lining-nums; }
+.ages th { padding: .3em 0; border-bottom: 1px solid var(--line-p2); text-align: center; font: 400 .82em/1.4 var(--sans); color: var(--ink-2); }
+.ages thead th { border-bottom-color: var(--ink); }
+.ages th:first-child { width: calc(30 * var(--u)); text-align: left; }
+.ages tbody th { font: 400 1em/1.4 var(--serif); color: var(--ink); }
+.ages td { padding: 0; border-bottom: 1px solid var(--line-p2); text-align: center; }
+.ages b { display: block; padding: .28em 0; background: #ead9b6; font-weight: 600; }
+
+.reg { columns: 2; column-gap: calc(9 * var(--u)); border-top: 1px solid var(--ink); font-size: .9em; line-height: 1.3; }
+.reg li { display: flex; align-items: baseline; gap: .8em; padding: .3em 0; border-bottom: 1px solid var(--line-p2); break-inside: avoid; }
+.reg b { font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
+.reg span { flex: 1; }
+.reg i { font: 400 .88em/1.3 var(--sans); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* жизнь по годам */
+.life { margin-top: 1.5em; }
+.life li { display: grid; grid-template-columns: calc(19 * var(--u)) minmax(0, 1fr) calc(36 * var(--u)); column-gap: calc(6 * var(--u)); padding: .62em 0 .66em; border-top: 1px solid var(--line-p2); }
+.life b { font-size: 1.16em; line-height: 1.3; font-weight: 600; font-variant-numeric: lining-nums; }
+.life .src { padding-top: .2em; }
+.life .told { font-style: italic; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: calc(9 * var(--u)); margin-top: 1.9em; }
+.pair figure { display: grid; grid-template-columns: calc(33 * var(--u)) minmax(0, 1fr); gap: calc(5 * var(--u)); align-items: center; }
+.pair b { display: block; margin-bottom: .2em; font: 600 1.45em/1.2 var(--serif); color: var(--ink); }
+
+.ways { margin-top: 1.5em; }
+.ways li { padding: .95em 0 1.05em; border-top: 1px solid var(--line-p2); display: grid; grid-template-columns: minmax(0, 1fr) calc(36 * var(--u)); gap: .25em calc(8 * var(--u)); }
+.ways b { grid-column: 1; font-size: 1.16em; line-height: 1.3; font-weight: 600; }
+.ways p { grid-column: 1; margin: 0; }
+.ways .src { grid-column: 2; grid-row: 1 / span 2; padding-top: .3em; }
+
+.copies { display: grid; gap: calc(7 * var(--u)); margin-top: 0; }
+.copies figure a { display: block; }
+.copies img { width: auto; height: calc(107 * var(--u)); margin: 0 auto; }
+.copies figcaption { margin-top: .6em; text-align: center; }
+
+/* после отчёта */
+.ob-end { width: min(1040px, 100% - 2 * var(--gut)); margin: clamp(64px, 8vw, 120px) auto; }
+.ob-end h2 { max-width: 20ch; font: 600 clamp(1.9rem, 1.3rem + 2.2vw, 3rem)/1.1 var(--serif); letter-spacing: -.015em; text-wrap: balance; }
+.ob-end > p { margin-top: 18px; max-width: 60ch; color: var(--text-2); }
+.ob-end .btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+
+@media screen and (max-width: 760px) {
+  .ob { padding-block: 8px; }
+  .ob-acts a:not(.btn), .ob .brand span { display: none; }
+  .rep { display: block; }
+  .sheet { --u: min(1.9px, .48vw); width: auto; height: auto; padding: 40px 20px 58px; margin-bottom: 14px; font-size: 18px; line-height: 1.55; box-shadow: none; }
+  .sheet h2 { font-size: 1.85em; }
+  .sheet h2 small { font-size: .56em; }
+  .pf { left: 20px; right: 20px; bottom: 20px; font-size: 13px; }
+  .sheet figcaption, .src, .two > aside { font-size: 15px; }
+  .two { display: block; }
+  .two > aside { margin: 1.1em 0 0; padding-top: .9em; border-top: 1px solid var(--line-p2); }
+  .two > * + .tx { margin-top: 1.3em; }
+  .face { float: none; width: 68%; margin: 0 0 1.2em; }
+  .scan-x { overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: thin; scrollbar-color: var(--paper-edge) transparent; }
+  .scan-x .scan { width: 720px; }
+  .s1909 .scan-x .scan { width: auto; }
+  .famx .fam { width: 780px; max-width: none; margin-top: 1em; }
+  .tbl.big thead { display: none; }
+  .tbl.big tr { display: block; padding: .9em 0; border-bottom: 1px solid var(--line-p2); }
+  .tbl.big td { display: block; padding: 0; border: 0; }
+  .tbl.big td + td { margin-top: .3em; }
+  .cover { min-height: 150vw; padding: 26px 18px 0; display: flex; flex-direction: column; }
+  .cover h2 { position: static; font-size: 18.6vw; }
+  .cover .sub { position: static; width: auto; margin-top: 14px; font-size: 1.1em; }
+  .cover img { position: static; width: calc(100% + 36px); max-width: none; margin: 6px -18px 0; height: auto; aspect-ratio: 3 / 4; }
+  .cover .who { left: 18px; width: 62%; bottom: 18px; font-size: 14px; }
+  .pair { grid-template-columns: 1fr; gap: 20px; }
+  .pair figure { grid-template-columns: 104px minmax(0, 1fr); gap: 16px; }
+  .cov, .duo { grid-template-columns: 1fr; gap: 24px; }
+  .ten, .reg { columns: 1; }
+  .ten.one { width: auto; }
+  .ten span { font-size: 15px; }
+  .recs li { grid-template-columns: 1fr; gap: 10px; padding: 18px 0; }
+  .recs .scan { margin-inline: -20px; }
+  .recs span, .reg i { font-size: 15px; }
+  .recs p { font-size: 1em; }
+  .mos { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .mos div:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .mos div > figure + figure { margin-top: 18px; }
+  .mark { display: block; }
+  .mark > * + * { margin-top: 20px; }
+  .gosp { display: block; }
+  .gosp figure { margin-bottom: 1.3em; }
+  .cmp { display: block; }
+  .cmp > span { display: none; }
+  .cmp > div::before { content: attr(data-l); display: block; margin: 14px 0 6px; font: 400 15px/1.4 var(--sans); color: var(--ink-2); }
+  .mos div:last-child figure + figure { margin-top: 0; }
+  .two > .marg { width: auto; }
+  .gain li { grid-template-columns: 1fr; gap: .3em; padding: 1em 0; }
+  .gain li.hd { display: none; }
+  .gain i { display: inline; font: 400 15px/1.4 var(--sans); color: var(--ink-2); }
+  .tree::before { left: 46px; top: 20px; bottom: 80px; }
+  .tree li, .tree li.next { grid-template-columns: 92px minmax(0, 1fr); gap: 0 16px; min-height: 0; margin-bottom: 30px; }
+  .tree img { height: 116px; }
+  .tree li .w { display: none; }
+  .tree li .wife, .tree li.solo .wife { grid-column: 2; margin-top: 12px; }
+  .tree li.next { align-items: start; }
+  .tree li.next::before { width: 34px; height: 34px; }
+  .tree span { font-size: 15px; }
+  .tbl { font-size: 16px; }
+  .ages { font-size: 16px; }
+  .ages th { font-size: 14px; }
+  .ages th:first-child { width: 84px; }
+  .t8::before { top: 12px; }
+  .t8 li.next { grid-template-columns: 92px minmax(0, 1fr); gap: 0 16px; }
+  .t8 li.next::before { grid-row: 1 / span 2; width: 14px; height: 14px; margin-top: 6px; box-shadow: 0 0 0 5px var(--sheet); }
+  .t8 li.next .wife { grid-column: 2; margin-top: 6px; }
+  .t8 img { width: 100%; height: 116px; }
+  .life li { grid-template-columns: 64px minmax(0, 1fr); gap: .3em 12px; padding: .9em 0; }
+  .life .src { grid-column: 2; padding: 0; }
+  .ways li { display: block; }
+  .ways p, .ways .src { margin-top: .35em; padding: 0; }
+  .copies { gap: 28px; }
+  .copies img { width: 100%; height: auto; }
+}
+
+@page { size: A4; margin: 0; }
+@media print {
+  :root { --u: 1mm; }
+  html, body { margin: 0 !important; padding: 0 !important; min-height: 0 !important; background: var(--sheet) !important; }
+  body > svg { display: none; }
+  .ob, .ob-in, .ob-end, .viewer, .toast { display: none !important; }
+  .rep { display: block; }
+  .sheet { height: 296.7mm; box-shadow: none; break-after: page; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet:last-child { break-after: auto; }
+  /* маска в PDF даёт волосяную линию по верху снимка, поэтому здесь её заменяет накладка */
+  .cover img { -webkit-mask-image: none; mask-image: none; }
+  .cover::before { content: ""; position: absolute; z-index: 1; inset: 69.5mm 0 auto; height: 24mm; background: linear-gradient(#f8f1e1 2mm, rgb(248 241 225 / 0)); }
+}

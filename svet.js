@@ -1,0 +1,883 @@
+/* =====================================================================
+   «Исток» · мир «Свет над архивом» — общий скрипт главной и открытки.
+   Без библиотек. Всё содержимое видно и без скрипта; скрипт добавляет
+   лампу над столом документов, лупу расшифровки, веер поколений, книгу,
+   просмотр с увеличением и пояснениями, конверт с сертификатом, заявку
+   и заказ через Telegram.
+   ===================================================================== */
+(function () {
+  'use strict';
+  var d = document, h = d.documentElement, W = window;
+  var RM = h.classList.contains('rm');
+  var FINE = !!(W.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+  var TG = 'https://t.me/+79220089761';
+
+  function $(s, r) { return (r || d).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function seg(p, a, b) { return clamp((p - a) / (b - a), 0, 1); }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function on(el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt || false); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+  /* общий цикл прокрутки: все обработчики в одном кадре */
+  var scrollFns = [], resizeFns = [], ticking = false;
+  function onScrollFrame() { ticking = false; for (var i = 0; i < scrollFns.length; i++) scrollFns[i](); }
+  on(W, 'scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScrollFrame); } }, { passive: true });
+  var rzT = 0;
+  on(W, 'resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { for (var i = 0; i < resizeFns.length; i++) resizeFns[i](); onScrollFrame(); }, 120); });
+
+  /* ---------- копирование и тост ---------- */
+  function copyText(s, cb) {
+    var legacy = function () {
+      var ok = false;
+      try {
+        var t = d.createElement('textarea');
+        t.value = s; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.left = '0'; t.style.opacity = '0';
+        d.body.appendChild(t); t.select(); t.setSelectionRange(0, s.length);
+        ok = d.execCommand('copy');
+        d.body.removeChild(t);
+      } catch (e) { ok = false; }
+      cb(!!ok);
+    };
+    try {
+      if (navigator.clipboard && W.isSecureContext) navigator.clipboard.writeText(s).then(function () { cb(true); }, legacy);
+      else legacy();
+    } catch (e) { legacy(); }
+  }
+  var toastEl = $('#toast'), toastT = 0;
+  function toast(text) {
+    if (!toastEl) return;
+    toastEl.textContent = text; toastEl.classList.add('is-on');
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('is-on'); }, 3600);
+  }
+
+  /* ---------- шапка ---------- */
+  var topBar = $('.top');
+  if (topBar) { scrollFns.push(function () { topBar.classList.toggle('is-solid', W.scrollY > 40); }); }
+
+  /* ---------- меню на телефоне ---------- */
+  (function () {
+    var btn = $('#menuBtn'), sheet = $('#menuSheet'), scrim = $('#scrim');
+    if (!btn || !sheet) return;
+    function open() {
+      sheet.hidden = false; scrim.hidden = false;
+      requestAnimationFrame(function () { sheet.classList.add('is-open'); scrim.classList.add('is-on'); });
+      btn.setAttribute('aria-expanded', 'true');
+      var f = $('a', sheet); if (f) f.focus({ preventScroll: true });
+    }
+    function close(back) {
+      sheet.classList.remove('is-open'); scrim.classList.remove('is-on');
+      btn.setAttribute('aria-expanded', 'false');
+      setTimeout(function () { sheet.hidden = true; scrim.hidden = true; }, 460);
+      if (back) btn.focus({ preventScroll: true });
+    }
+    on(btn, 'click', function () { if (sheet.classList.contains('is-open')) close(true); else open(); });
+    on(scrim, 'click', function () { close(true); });
+    on($('[data-close]', sheet), 'click', function () { close(true); });
+    $$('a', sheet).forEach(function (a) { on(a, 'click', function () { close(false); }); });
+    on(d, 'keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('is-open')) close(true); });
+  })();
+
+  /* =====================================================================
+     ЛАМПА первого экрана
+     ===================================================================== */
+  function initLamp(sec) {
+    var stage = $('.stage', sec), docEl = $('.stage-doc', sec), dark = $('.stage-dark', sec);
+    var lines = $$('.stage-lines li', sec), copy = $('.hero-copy', sec), hint = $('.hero-hint', sec), found = $('.found', sec);
+    var scrimEl = $('.hero-scrim', sec);
+    if (!stage || !dark) return;
+    /* темнота рисуется на холсте в 320 точек шириной: дёшево для видеокарты при любой прокрутке */
+    var cv = d.createElement('canvas'), cx = cv.getContext('2d'), desk = sec.classList.contains('desk-hero');
+    if (!cx) return;
+    dark.appendChild(cv);
+    var SH = desk ? [[0, 0], [.36, .06], [.7, .38], [1, .66]] : [[0, 0], [.3, .1], [.64, .62], [1, .955]];
+    var dim = null;
+    if (docEl && $('.stage-lines', docEl)) { dim = d.createElement('div'); dim.className = 'stage-dim'; docEl.insertBefore(dim, $('.stage-lines', docEl)); }
+    var AR = parseFloat(docEl && docEl.getAttribute('data-ar')) || (1000 / 1044);
+    /* на телефоне у «стола» своя раскладка — и своё соотношение сторон */
+    var ARm = parseFloat(docEl && docEl.getAttribute('data-ar-m')) || 0;
+    var home = (sec.getAttribute('data-home') || '').split(',').map(parseFloat);
+    var homeM = (sec.getAttribute('data-home-m') || '').split(',').map(parseFloat);
+    var scrollMode = sec.hasAttribute('data-scroll') && !RM;
+    var rD = parseFloat(sec.getAttribute('data-r')) || .27, rM = parseFloat(sec.getAttribute('data-r-m')) || .36;
+    var wan = parseFloat(sec.getAttribute('data-wander')) || 1;
+    var Ws = 0, Hs = 0, cover = 1, R0 = 200, mobile = false, grow = 0;
+    var L = { x: 0, y: 0, tx: 0, ty: 0, user: false, last: -1e9 };
+
+    function homeXY() {
+      var hm = mobile ? homeM : home;
+      var hx = isFinite(hm[0]) ? hm[0] : (mobile ? .5 : .64), hy = isFinite(hm[1]) ? hm[1] : (mobile ? .3 : .42);
+      return [Ws * hx, Hs * hy];
+    }
+    function size() {
+      Ws = stage.clientWidth; Hs = stage.clientHeight; mobile = Ws < 760;
+      if (docEl) {
+        var dW, dH, ar = (mobile && ARm) ? ARm : AR;
+        if (mobile || !scrollMode) {
+          if (Ws / Hs > ar) { dW = Ws; dH = Ws / ar; } else { dH = Hs; dW = Hs * ar; }
+          cover = 1;
+        } else {
+          dH = Hs * .76; dW = dH * ar;
+          if (dW > Ws * .9) { dW = Ws * .9; dH = dW / ar; }
+          cover = Math.max(Ws / dW, Hs / dH) * 1.04;
+        }
+        docEl.style.width = Math.round(dW) + 'px'; docEl.style.height = Math.round(dH) + 'px';
+        if (!scrollMode) docEl.style.transform = 'translate(-50%,-50%)';
+      }
+      R0 = Math.max(120, Math.min(Ws, Hs) * (mobile ? rM : rD));
+      cv.width = 320; cv.height = Math.max(1, Math.round(320 * Hs / Ws));
+      if (!L.user) { var p = homeXY(); L.tx = p[0]; L.ty = p[1]; if (!L.x) { L.x = L.tx; L.y = L.ty; } }
+      if (RM) paint(0);
+    }
+    function paint(t) {
+      var fl = RM ? 1 : 1 + .02 * Math.sin(t * 8.3) + .012 * Math.sin(t * 21.7 + 1);
+      var sc = fl * (1 + grow * 7);
+      var k = cv.width / Ws, x = L.x * k, y = L.y * k, r = R0 * sc * k, i, g, A = 1 - grow;
+      cx.clearRect(0, 0, cv.width, cv.height);
+      if (A > .004) {
+        g = cx.createRadialGradient(x, y, 0, x, y, r);
+        for (i = 0; i < SH.length; i++) g.addColorStop(SH[i][0], 'rgba(18,13,9,' + (SH[i][1] * A).toFixed(3) + ')');
+        cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+      }
+      A = 1 - grow * .9;
+      g = cx.createRadialGradient(x, y, 0, x, y, r * 1.25);
+      g.addColorStop(0, 'rgba(255,196,120,' + (.16 * A).toFixed(3) + ')'); g.addColorStop(.55, 'rgba(255,196,120,' + (.05 * A).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,196,120,0)');
+      cx.fillStyle = g; cx.fillRect(0, 0, cv.width, cv.height);
+      if (sec._onFrame) sec._onFrame(L.x, L.y, R0 * sc, grow, t);
+    }
+    size();
+    resizeFns.push(size);
+
+    var raf = 0, running = false;
+    function frame(now) {
+      var t = now / 1000;
+      var idle = !L.user || (now - L.last > 3400);
+      if (idle) {
+        var p = homeXY();
+        L.tx = p[0] + Ws * (mobile ? .2 : .16) * wan * Math.sin(t * .31);
+        L.ty = p[1] + Hs * (mobile ? .09 : .14) * wan * Math.sin(t * .43 + 1.2);
+      }
+      L.x += (L.tx - L.x) * .085; L.y += (L.ty - L.y) * .085;
+      paint(t);
+      if (running) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!running && !RM) { running = true; raf = requestAnimationFrame(frame); } }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+    function move(x, y) { var b = stage.getBoundingClientRect(); L.tx = x - b.left; L.ty = y - b.top; L.user = true; L.last = performance.now(); }
+    if (!RM) {
+      on(stage, 'pointermove', function (e) { if (e.pointerType === 'mouse') move(e.clientX, e.clientY); });
+      on(stage, 'pointerleave', function (e) { if (e.pointerType === 'mouse') L.user = false; });
+      on(stage, 'touchstart', function (e) { var t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
+      on(stage, 'touchmove', function (e) { var t = e.touches[0]; if (t) move(t.clientX, t.clientY); }, { passive: true });
+      if ('IntersectionObserver' in W) {
+        new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) start(); else stop(); }); }).observe(stage);
+      } else start();
+    } else {
+      var p0 = homeXY(); L.x = L.tx = p0[0]; L.y = L.ty = p0[1]; paint(0);
+    }
+
+    /* прокрутка: свет раскрывается, лист встаёт целиком, строки проявляются */
+    if (scrollMode) {
+      var apply = function () {
+        var r = sec.getBoundingClientRect(), total = Math.max(1, sec.offsetHeight - Hs);
+        var p = clamp(-r.top / total, 0, 1);
+        var c = seg(p, 0, .18);
+        if (copy) { copy.style.opacity = (1 - c).toFixed(3); copy.style.transform = 'translateY(' + (-46 * c).toFixed(1) + 'px)'; copy.style.visibility = c >= 1 ? 'hidden' : ''; }
+        /* затемнение под текстом уходит вместе с текстом: стол открывается целиком */
+        if (scrimEl) scrimEl.style.opacity = (1 - c).toFixed(3);
+        if (hint) hint.style.opacity = (1 - seg(p, 0, .08)).toFixed(3);
+        var g = seg(p, .04, .4); grow = g * g;
+        if (docEl) {
+          var e = easeInOut(seg(p, .32, .58)), s = mobile ? 1 : cover + (1 - cover) * e;
+          var up = mobile ? 0 : -.055 * Hs * e;
+          docEl.style.transform = 'translate(-50%,-50%) translateY(' + up.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
+          if (dim) dim.style.opacity = (.4 * seg(p, .44, .64)).toFixed(3);
+        }
+        for (var i = 0; i < lines.length; i++) {
+          var a = .5 + i * .027, q = seg(p, a, a + .07), li = lines[i];
+          li.style.opacity = q.toFixed(3);
+          li.style.visibility = q > 0 ? 'visible' : 'hidden';
+          li.style.clipPath = 'inset(0 ' + (100 - 100 * q).toFixed(1) + '% 0 0)';
+        }
+        if (found) {
+          var f = seg(p, .87, .95);
+          found.style.opacity = f.toFixed(3); found.style.visibility = f > 0 ? 'visible' : 'hidden';
+          found.style.transform = 'translate(-50%,' + (18 * (1 - f)).toFixed(1) + 'px)';
+        }
+        if (!running) paint(performance.now() / 1000);
+      };
+      scrollFns.push(apply); apply();
+    }
+    return L;
+  }
+  var heroLamp = null;
+  $$('[data-lamp]').forEach(function (s, i) { var L = initLamp(s); if (i === 0) heroLamp = s; });
+
+  /* мягкий свет лампы над всей страницей — только мышь, только вне первого экрана */
+  (function () {
+    var lamp = $('.page-lamp');
+    if (!lamp || !FINE || RM) return;
+    var mx = -999, my = -999, pend = false, heroIn = true;
+    on(W, 'pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      mx = e.clientX; my = e.clientY;
+      if (!pend) { pend = true; requestAnimationFrame(function () { pend = false; lamp.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)'; }); }
+    }, { passive: true });
+    if (heroLamp && 'IntersectionObserver' in W) {
+      new IntersectionObserver(function (es) { heroIn = es[0].isIntersecting; lamp.classList.toggle('on', !heroIn); }, { threshold: .02 }).observe($('.stage', heroLamp));
+    } else lamp.classList.add('on');
+  })();
+
+  /* =====================================================================
+     Семь поколений: веерное древо-пример (перенесено с основного сайта)
+     ===================================================================== */
+  (function () {
+    var svg = $('#rodFan'); if (!svg) return;
+    var wrap = svg.parentNode, NS = 'http://www.w3.org/2000/svg';
+    var GENS = 7, START = 195, SPAN = 330;                /* веер на 330°, внизу просвет под годы */
+    var R = [40, 80, 117, 152, 185, 216, 245, 272];
+    var YEARS = ['', '1950', '1920', '1890', '1860', '1830', '1800', '1770'];
+    var ROLE = [null, ['Отец', 'Мать'], ['Дедушка', 'Бабушка'], ['Прадед', 'Прабабушка']];
+    var TIP = [null, ['Отец', 'Мать'], ['Дедушка', 'Бабушка'], ['Прадед', 'Прабабушка'], ['Прапрадед', 'Прапрабабушка']];
+    var SRC = ['', 'семейный архив', 'похозяйственная книга', 'метрическая книга', 'метрическая книга', 'ревизская сказка 1858 г.', 'ревизская сказка 1834 г.', 'исповедная ведомость'];
+    var FOUND = [0, 1, 1, 1, .94, .8, .62, .42];          /* доля найденных по поколениям — пример */
+    var LINE_END = 40;                                     /* предок 7-го поколения на прямой линии */
+    function el(tag, at, par) { var e = d.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+    function pt(r, a) { var t = a * Math.PI / 180; return [Math.round(r * Math.sin(t) * 100) / 100, Math.round(-r * Math.cos(t) * 100) / 100]; }
+    function P(p) { return p[0] + ' ' + p[1]; }
+    function sector(r1, r2, a1, a2) {
+      var L = (a2 - a1) > 180 ? 1 : 0;
+      return 'M' + P(pt(r1, a1)) + 'L' + P(pt(r2, a1)) + 'A' + r2 + ' ' + r2 + ' 0 ' + L + ' 1 ' + P(pt(r2, a2)) + 'L' + P(pt(r1, a2)) + 'A' + r1 + ' ' + r1 + ' 0 ' + L + ' 0 ' + P(pt(r1, a1)) + 'Z';
+    }
+    function arc(r, a1, a2, rev) {
+      var L = (a2 - a1) > 180 ? 1 : 0;
+      return rev ? 'M' + P(pt(r, a2)) + 'A' + r + ' ' + r + ' 0 ' + L + ' 0 ' + P(pt(r, a1)) : 'M' + P(pt(r, a1)) + 'A' + r + ' ' + r + ' 0 ' + L + ' 1 ' + P(pt(r, a2));
+    }
+    function onLine(g, i) { return i === (LINE_END >> (GENS - g)); }
+    function isFound(g, i) { return onLine(g, i) || Math.floor((i + 1) * FOUND[g]) > Math.floor(i * FOUND[g]); }
+    var defs = el('defs', {}, svg), root = el('g', {}, svg), rings = el('g', {}, root);
+    var segs = el('g', { 'class': 'rf-segs' }, root), labels = el('g', { 'class': 'rf-labels' }, root);
+    var found = 0;
+    el('path', { d: arc(R[0], START, START + SPAN), 'class': 'rf-ring' }, rings);
+    for (var g = 1; g <= GENS; g++) {
+      var n = Math.pow(2, g), step = SPAN / n, gap = Math.min(.45, step * .08);
+      for (var i = 0; i < n; i++) {
+        var a1 = START + i * step, a2 = a1 + step, f = isFound(g, i), line = onLine(g, i);
+        if (f) found++;
+        var sg = el('path', { d: sector(R[g - 1] + .7, R[g] - .7, a1 + gap, a2 - gap), 'class': 'rf-seg ' + (f ? 'is-found' : 'is-blank') + (line ? ' is-line' : ''), 'data-g': g, 'data-i': i }, segs);
+        sg.style.setProperty('--d', (g * 90 + Math.round(i / n * 200)) + 'ms');
+        sg.style.setProperty('--g', g);
+        if (ROLE[g]) {
+          var mid = (R[g - 1] + R[g]) / 2, am = ((a1 + a2) / 2) % 360, bottom = am > 90 && am < 270, id = 'rf' + g + '_' + i;
+          el('path', { id: id, d: arc(mid, a1, a2, bottom) }, defs);
+          var t = el('text', { 'class': 'rf-role g' + g + (line ? ' on-line' : '') }, labels);
+          var tp = el('textPath', { href: '#' + id, startOffset: '50%', 'text-anchor': 'middle' }, t);
+          tp.textContent = ROLE[g][i % 2];
+        }
+      }
+      el('path', { d: arc(R[g], START, START + SPAN), 'class': 'rf-ring' }, rings);
+      var yr = el('text', { x: 0, y: (R[g - 1] + R[g]) / 2 + 4, 'class': 'rf-year' }, labels);
+      yr.textContent = YEARS[g];
+    }
+    /* нить прямой линии: от «Вы» через семь поколений к 1615 году */
+    var tpts = [pt(R[0], START + ((LINE_END >> (GENS - 1)) + .5) * SPAN / 2)];
+    for (var gg = 1; gg <= GENS; gg++) { var ii = LINE_END >> (GENS - gg); tpts.push(pt((R[gg - 1] + R[gg]) / 2, START + (ii + .5) * SPAN / Math.pow(2, gg))); }
+    tpts.push(pt(R[GENS], START + (LINE_END + .5) * SPAN / 128));
+    var td = 'M' + P(tpts[0]);
+    for (var k = 1; k < tpts.length - 1; k++) { var mm = [(tpts[k][0] + tpts[k + 1][0]) / 2, (tpts[k][1] + tpts[k + 1][1]) / 2]; td += 'Q' + P(tpts[k]) + ' ' + P(mm); }
+    td += 'L' + P(tpts[tpts.length - 1]);
+    el('path', { d: td, 'class': 'rf-thread', pathLength: '1' }, root);
+    el('circle', { r: R[0] - 4, 'class': 'rf-center' }, root);
+    var me = el('text', { 'class': 'rf-me', x: 0, y: 7 }, root); me.textContent = 'Вы';
+    var ang = START + (LINE_END + .5) * SPAN / 128, outer = R[GENS];
+    el('path', { d: 'M' + P(pt(outer + 2, ang)) + 'L' + P(pt(outer + 24, ang)), 'class': 'rf-ray' }, root);
+    var lp = pt(outer + 36, ang);
+    var anc = el('text', { 'class': 'rf-1615', x: lp[0], y: lp[1] + 6 }, root); anc.textContent = '1615';
+
+    /* подсказка: кто это и где его ищут */
+    var tip = d.createElement('div'); tip.className = 'rf-tip'; tip.setAttribute('aria-hidden', 'true'); wrap.appendChild(tip);
+    function describe(s) {
+      var g = +s.getAttribute('data-g'), i = +s.getAttribute('data-i'), n = Math.pow(2, g), male = i % 2 === 0;
+      var role = TIP[g] ? TIP[g][male ? 0 : 1] : (male ? 'Пращур' : 'Праматерь') + ' в ' + g + '-м колене';
+      var side = g === 1 ? '' : (i < n / 2 ? 'по линии отца · ' : 'по линии матери · ');
+      var year = 'род. около ' + (parseInt(YEARS[g], 10) - 2 + (i % 5)) + ' г.';
+      var isF = s.classList.contains('is-found'), isL = s.classList.contains('is-line');
+      return '<b>' + role + '</b><span>' + side + year + '</span>' +
+        (isF ? '<em>Найден: ' + SRC[g] + (isL ? '. Прямая линия к 1615 году' : '') + '</em>' : '<em class="blank">Белое пятно — перспектива поиска есть</em>');
+    }
+    function hot(s) { $$('.rf-seg.is-hot', segs).forEach(function (x) { if (x !== s) x.classList.remove('is-hot'); }); if (s) s.classList.add('is-hot'); }
+    function show(e, s) {
+      tip.innerHTML = describe(s);
+      var r = wrap.getBoundingClientRect(), x = e.clientX - r.left, yy = e.clientY - r.top, w = tip.offsetWidth || 230;
+      tip.style.left = Math.max(8, Math.min(r.width - w - 8, x + 16)) + 'px';
+      tip.style.top = Math.max(8, yy + 18) + 'px';
+      tip.classList.add('on'); hot(s);
+    }
+    function hide() { tip.classList.remove('on'); hot(null); }
+    on(segs, 'mousemove', function (e) { var s = e.target.closest('.rf-seg'); if (s) show(e, s); });
+    on(segs, 'mouseleave', hide);
+    on(segs, 'click', function (e) { var s = e.target.closest('.rf-seg'); if (s) show(e, s); });
+    on(d, 'click', function (e) { if (!e.target.closest || !e.target.closest('.rf-seg')) hide(); });
+
+    /* веер собирается, когда до него докрутили; счётчик бежит до числа найденных */
+    var cnt = $('#rodCount');
+    function setCount(v) { if (cnt) cnt.textContent = v; }
+    if (RM || !('IntersectionObserver' in W)) { svg.classList.add('is-on', 'no-anim'); setCount(found); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return;
+      io.disconnect(); svg.classList.add('is-on');
+      var t0 = performance.now() + 250, dur = 1500;
+      (function tick(now) { var p = clamp((now - t0) / dur, 0, 1); setCount(Math.round(found * easeOut(p))); if (p < 1) requestAnimationFrame(tick); })(performance.now());
+    }, { threshold: .3 });
+    io.observe(svg);
+  })();
+
+  /* цель из «С чего начнём?» сразу отмечается в заявке */
+  on(d, 'click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-goal]'); if (!a) return;
+    var box = $('#leadForm input[data-goal-key="' + a.getAttribute('data-goal') + '"]'); if (box) box.checked = true;
+  });
+
+  /* =====================================================================
+     Вкладки (документы, отчёты)
+     ===================================================================== */
+  function tabs(list, onChange) {
+    var ts = $$('[role="tab"]', list);
+    function sel(i, focus) {
+      ts.forEach(function (t, k) {
+        var on_ = k === i;
+        t.setAttribute('aria-selected', on_ ? 'true' : 'false');
+        t.tabIndex = on_ ? 0 : -1;
+        var p = d.getElementById(t.getAttribute('aria-controls')); if (p) p.hidden = !on_;
+      });
+      if (focus) ts[i].focus();
+      if (onChange) onChange(i);
+    }
+    ts.forEach(function (t, i) {
+      on(t, 'click', function () { sel(i); });
+      on(t, 'keydown', function (e) {
+        var k = e.key, n = ts.length;
+        if (k === 'ArrowRight' || k === 'ArrowDown') { e.preventDefault(); sel((i + 1) % n, true); }
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') { e.preventDefault(); sel((i - 1 + n) % n, true); }
+        else if (k === 'Home') { e.preventDefault(); sel(0, true); }
+        else if (k === 'End') { e.preventDefault(); sel(n - 1, true); }
+      });
+    });
+    return sel;
+  }
+  $$('.doc-tabs').forEach(function (l) { tabs(l); });
+
+  /* =====================================================================
+     Лупа-лампа над документом: под светом — расшифровка
+     ===================================================================== */
+  $$('.lens-doc').forEach(function (doc) {
+    var x = parseFloat(doc.style.getPropertyValue('--lx')) || 50, y = parseFloat(doc.style.getPropertyValue('--ly')) || 30;
+    var pend = false, nx = x, ny = y;
+    function put() { pend = false; x = nx; y = ny; doc.style.setProperty('--lx', x.toFixed(2) + '%'); doc.style.setProperty('--ly', y.toFixed(2) + '%'); }
+    function setPos(cx, cy) {
+      var r = doc.getBoundingClientRect();
+      nx = clamp((cx - r.left) / r.width * 100, 0, 100); ny = clamp((cy - r.top) / r.height * 100, 0, 100);
+      if (!pend) { pend = true; requestAnimationFrame(put); }
+    }
+    on(doc, 'pointermove', function (e) { if (e.pointerType === 'mouse') setPos(e.clientX, e.clientY); });
+    on(doc, 'pointerdown', function (e) { if (e.pointerType !== 'mouse') setPos(e.clientX, e.clientY); });
+    on(doc, 'touchmove', function (e) { var t = e.touches[0]; if (t) setPos(t.clientX, t.clientY); }, { passive: true });
+    on(doc, 'keydown', function (e) {
+      var st = 4, k = e.key;
+      if (k === 'ArrowLeft') nx = x - st; else if (k === 'ArrowRight') nx = x + st;
+      else if (k === 'ArrowUp') ny = y - st; else if (k === 'ArrowDown') ny = y + st; else return;
+      e.preventDefault(); nx = clamp(nx, 0, 100); ny = clamp(ny, 0, 100); put();
+    });
+    var modes = (doc.closest('.doc-panel') || doc.parentNode).querySelector('.lens-modes');
+    if (modes) $$('input', modes).forEach(function (r) {
+      on(r, 'change', function () { if (r.checked) doc.setAttribute('data-mode', r.value); });
+    });
+  });
+
+  function plural(n, one, few, many) { var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
+
+  /* ---------- карточки Красного Креста: выбранная выходит на свет ---------- */
+  (function () {
+    var fan = $('#fan'); if (!fan) return;
+    var bs = $$('button', fan);
+    bs.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.classList.contains('is-up') ? 'true' : 'false');
+      on(b, 'click', function () { bs.forEach(function (x) { x.classList.toggle('is-up', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
+    });
+  })();
+
+  /* =====================================================================
+     Ящик описи: листы проезжают под лампой
+     ===================================================================== */
+  $$('.drawer').forEach(function (dr) {
+    var track = $('.track', dr), figs = $$('figure', track), nav = $$('.track-nav button', dr);
+    if (!track) return;
+    var pinned = false, dist = 0, pace = parseFloat(dr.getAttribute('data-pin')) || 1; /* pace < 1: полоска едет быстрее прокрутки */
+    function lit() {
+      var cx = W.innerWidth / 2;
+      figs.forEach(function (f) {
+        var r = f.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - cx) / (W.innerWidth * .5);
+        f.style.setProperty('--lit', clamp(1 - dd * dd * 1.1, .05, 1).toFixed(3));
+      });
+    }
+    function layout() {
+      var want = dr.hasAttribute('data-pin') && !RM && W.innerWidth >= 900;
+      dr.classList.toggle('is-pinned', want); pinned = want;
+      if (want) {
+        track.style.transform = '';
+        dist = Math.max(0, track.scrollWidth - W.innerWidth);
+        dr.style.height = (dist * pace + W.innerHeight) + 'px';
+      } else { dr.style.height = ''; track.style.transform = ''; }
+      move();
+    }
+    function move() {
+      if (pinned) {
+        var r = dr.getBoundingClientRect(), total = Math.max(1, dr.offsetHeight - W.innerHeight);
+        var p = clamp(-r.top / total, 0, 1);
+        track.style.transform = 'translate3d(' + (-p * dist).toFixed(1) + 'px,0,0)';
+      }
+      lit();
+    }
+    on(track, 'scroll', lit, { passive: true });
+    nav.forEach(function (b) {
+      on(b, 'click', function () { track.scrollBy({ left: (+b.getAttribute('data-dir')) * Math.min(520, track.clientWidth * .8), behavior: RM ? 'auto' : 'smooth' }); });
+    });
+    scrollFns.push(move); resizeFns.push(layout);
+    if (d.readyState === 'complete') layout(); else on(W, 'load', layout);
+    layout();
+  });
+
+  /* =====================================================================
+     Отчёт-книга: развороты двух отчётов
+     ===================================================================== */
+  (function () {
+    var root = $('#bookRoot'); if (!root) return;
+    var reports = $$('.book-report', root), ctrl = $('#bookCtrl'), pos = $('#bookPos'), tEl = $('#bookTitle'), xEl = $('#bookText');
+    var cur = 0, idx = [], sub = 0, one = W.matchMedia('(max-width: 699px)');
+    reports.forEach(function () { idx.push(0); });
+    function pagesOf(s) { return $$('.book-page:not(.book-blank)', s); }
+    function show() {
+      var rep = reports[cur], book = $('.book', rep), sp = $$('.book-spread', rep), i = idx[cur], s = sp[i], bs = ctrl ? $$('button', ctrl) : [];
+      sp.forEach(function (x, k) { x.classList.toggle('is-on', k === i); });
+      /* на телефоне показываем по одной странице: разворот там нечитаемо мелкий */
+      book.classList.toggle('is-single', one.matches);
+      var pg = pagesOf(s); sub = clamp(sub, 0, pg.length - 1);
+      pg.forEach(function (x, k) { x.classList.toggle('is-off', one.matches && k !== sub); });
+      if (one.matches) {
+        var all = 0, at = 0;
+        sp.forEach(function (x, k) { var n = pagesOf(x).length; if (k < i) at += n; all += n; });
+        at += sub;
+        var al = $('img', pg[sub]).getAttribute('alt') || '', dot = al.indexOf('. ');
+        if (tEl) tEl.textContent = dot > 0 ? al.slice(0, dot) : al;
+        if (xEl) xEl.textContent = dot > 0 ? al.slice(dot + 2) : '';
+        if (pos) pos.textContent = (at + 1) + ' из ' + all;
+        if (bs[0]) { bs[0].disabled = at === 0; bs[1].disabled = at === all - 1; }
+        return;
+      }
+      book.classList.toggle('is-cover', s.getAttribute('data-kind') === 'cover');
+      book.classList.toggle('is-end', s.getAttribute('data-kind') === 'end');
+      if (tEl) tEl.textContent = s.getAttribute('data-title');
+      if (xEl) xEl.textContent = s.getAttribute('data-text');
+      if (pos) pos.innerHTML = 'Разворот ' + (i + 1) + ' из ' + sp.length + '<span class="book-pages-n">' + s.getAttribute('data-pages') + '</span>';
+      if (bs[0]) { bs[0].disabled = i === 0; bs[1].disabled = i === sp.length - 1; }
+    }
+    function go(dir) {
+      var sp = $$('.book-spread', reports[cur]), k = idx[cur];
+      if (one.matches && sub + dir >= 0 && sub + dir < pagesOf(sp[k]).length) { sub += dir; show(); return; }
+      var to = clamp(k + dir, 0, sp.length - 1);
+      if (to !== k) sub = dir < 0 ? 9 : 0;
+      idx[cur] = to; show();
+    }
+    if (ctrl) { ctrl.hidden = false; $$('button', ctrl).forEach(function (b) { on(b, 'click', function () { go(+b.getAttribute('data-dir')); }); }); }
+    var tl = $('.book-tabs', root); if (tl) tabs(tl, function (i) { cur = i; sub = 0; show(); });
+    /* листать пальцем */
+    reports.forEach(function (rep) {
+      var bk = $('.book', rep), sx = 0, sy = 0;
+      on(bk, 'touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+      on(bk, 'touchend', function (e) { var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1); }, { passive: true });
+      /* страницу можно открыть крупно */
+      $$('.book-page img', rep).forEach(function (img) {
+        img.style.cursor = 'zoom-in';
+        on(img, 'click', function () {
+          var ss = (img.getAttribute('srcset') || '').split(',').pop().trim().split(' ')[0] || img.src;
+          var al = img.getAttribute('alt') || '', dot = al.indexOf('. ');
+          openViewer(ss, dot > 0 ? al.slice(0, dot) : al, dot > 0 ? al.slice(dot + 2) : '');
+        });
+      });
+    });
+    if (one.addEventListener) one.addEventListener('change', show);
+    show();
+  })();
+
+  /* =====================================================================
+     Этапы: свет идёт вниз
+     ===================================================================== */
+  (function () {
+    var list = $('#steps'); if (!list || RM) return;
+    var items = $$('li', list);
+    function upd() {
+      var line = W.innerHeight * .62, n = 0;
+      items.forEach(function (li) { var lit_ = li.getBoundingClientRect().top < line; li.classList.toggle('is-lit', lit_); if (lit_) n++; });
+      var r = list.getBoundingClientRect();
+      list.style.setProperty('--beam', clamp((line - r.top) / r.height, 0, 1).toFixed(3));
+    }
+    scrollFns.push(upd); upd();
+  })();
+
+  /* =====================================================================
+     Цены: Россия ₽ / Другая страна €
+     ===================================================================== */
+  (function () {
+    var sec = $('#ceny'); if (!sec || !$('input[name="cur"]', sec)) return;
+    function set(v, save) {
+      sec.setAttribute('data-cur', v);
+      $$('input[name="cur"]', sec).forEach(function (r) { r.checked = r.value === v; });
+      $$('[data-rub]', sec).forEach(function (e) { e.hidden = v !== 'rub'; });
+      $$('[data-eur]', sec).forEach(function (e) { e.hidden = v !== 'eur'; });
+      $$('[data-cur-show]', sec).forEach(function (e) { e.hidden = e.getAttribute('data-cur-show') !== v; });
+      if (save) store('istok_cur', v);
+    }
+    $$('input[name="cur"]', sec).forEach(function (r) { on(r, 'change', function () { if (r.checked) set(r.value, true); }); });
+    $$('[data-set-cur]').forEach(function (a) { on(a, 'click', function () { set(a.getAttribute('data-set-cur'), true); }); });
+    var saved = store('istok_cur'); if (saved === 'eur' || saved === 'rub') set(saved);
+  })();
+
+  /* =====================================================================
+     Фильм о семье: нажали на вопрос, и в кадре на него отвечают.
+     Файл грузится только после нажатия, играет всегда один ролик.
+     Если вопросов рядом нет, кадр берёт ролик из своего data-video.
+     ===================================================================== */
+  $$('.kino').forEach(function (k) {
+    var box = k.closest('.sprosi, .rod'), qs = box ? $$('.sp-q a, .rod-t a', box) : [], im = $$('img', k), at = 0, v;
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'btn kino-play';
+    b.textContent = k.getAttribute('data-play') || (qs.length ? 'Послушать ответ' : 'Смотреть, ' + k.getAttribute('data-len'));
+    k.appendChild(b);
+    function play() {
+      var src = qs.length ? qs[at].getAttribute('href') : k.getAttribute('data-video');
+      if (!v) {
+        v = d.createElement('video'); v.controls = true; v.setAttribute('playsinline', '');
+        on(v, 'play', function () { $$('.kino video').forEach(function (o) { if (o !== v) o.pause(); }); });
+        on(v, 'timeupdate', function () { if (qs[at] && v.duration) qs[at].style.setProperty('--p', (v.currentTime / v.duration).toFixed(3)); });
+        on(v, 'ended', function () { k.classList.remove('is-play'); if (qs[at]) qs[at].style.removeProperty('--p'); });
+        k.appendChild(v);
+      }
+      if (v.getAttribute('src') !== src) v.src = src;
+      k.classList.add('is-play');
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    }
+    on(b, 'click', function () { play(); v.focus(); });
+    qs.forEach(function (q, i) {
+      on(q, 'click', function (e) {
+        e.preventDefault();
+        qs[at].removeAttribute('aria-current'); qs[at].style.removeProperty('--p'); im[at].classList.remove('is-on');
+        at = i;
+        q.setAttribute('aria-current', 'true'); im[i].classList.add('is-on');
+        play();
+        k.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+      });
+    });
+  });
+
+  /* живой кадр без звука: грузится после страницы, вне экрана стоит */
+  $$('video[data-live]').forEach(function (v) {
+    if (RM || !W.IntersectionObserver || (navigator.connection && navigator.connection.saveData)) return;
+    on(v, 'playing', function () { v.classList.add('is-on'); });
+    function start() {
+      new IntersectionObserver(function (es) {
+        if (!es[es.length - 1].isIntersecting) return v.pause();
+        if (!v.getAttribute('src')) v.src = v.getAttribute('data-live');
+        var p = v.play(); if (p && p.catch) p.catch(function () {});
+      }).observe(v);
+    }
+    if (d.readyState === 'complete') start(); else on(W, 'load', start);
+  });
+
+  /* ---------- предзаполнение заявки из ссылок ---------- */
+  if (/[?&]kabinet/.test(W.location.search) && $('#f-family')) $('#f-family').value = 'Интересует личный кабинет. ';
+  on(d, 'click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-prefill]'); if (!a) return;
+    var ta = $('#f-family'); if (!ta) return;
+    var pre = a.getAttribute('data-prefill');
+    if (!ta.value.trim() || ta.getAttribute('data-pre') === ta.value) { ta.value = pre; ta.setAttribute('data-pre', pre); }
+  });
+
+  /* =====================================================================
+     Заявка: сервера в предпросмотре нет — честно показываем текст для Telegram
+     ===================================================================== */
+  (function () {
+    var form = $('#leadForm'); if (!form) return;
+    var fb = $('#leadFallback'), ta = $('#leadText'), err = $('#f-err'), copyB = $('#leadCopy');
+    function bad(id, on_) { var f = d.getElementById(id); if (f) f.closest('.field') && f.closest('.field').classList.toggle('is-bad', on_); if (f) f.setAttribute('aria-invalid', on_ ? 'true' : 'false'); }
+    on(form, 'submit', function (e) {
+      e.preventDefault();
+      var name = form.name.value.trim(), contact = form.contact.value.trim(), fam = form.family.value.trim(), ok = form.consent.checked;
+      var goals = $$('input[name="goal"]:checked', form).map(function (x) { return x.value; });
+      var msgs = [];
+      bad('f-name', !name); bad('f-contact', !contact);
+      if (!name) msgs.push('впишите, как вас зовут');
+      if (!contact) msgs.push('оставьте телефон или @telegram');
+      if (!ok) msgs.push('отметьте согласие на обработку данных');
+      if (msgs.length) {
+        err.textContent = 'Чтобы отправить заявку, ' + msgs.join(', ') + '.'; err.hidden = false;
+        var first = !name ? form.name : !contact ? form.contact : form.consent; first.focus();
+        return;
+      }
+      err.hidden = true;
+      var txt = 'Здравствуйте! ' + (form.getAttribute('data-subject') || 'Заявка на бесплатную оценку') + ' с сайта «Исток».\n' +
+        'Имя: ' + name + '\n' + 'Как связаться: ' + contact + '\n' +
+        (goals.length ? 'Что хочу найти: ' + goals.join(', ') + '\n' : '') +
+        (fam ? (form.getAttribute('data-about') || 'Что известно о семье') + ': ' + fam + '\n' : '') +
+        'Согласие на обработку персональных данных: да';
+      ta.value = txt;
+      form.hidden = true; fb.hidden = false; fb.focus({ preventScroll: true });
+      fb.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
+    });
+    on(copyB, 'click', function () {
+      copyText(ta.value, function (ok) {
+        $('span', copyB).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте';
+        if (!ok) { ta.focus(); ta.setSelectionRange(0, ta.value.length); }
+        else toast('Текст заявки скопирован — вставьте его в чат Telegram.');
+      });
+    });
+    on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = 'Скопировать'; form.name.focus(); });
+  })();
+
+  /* =====================================================================
+     Просмотр документа крупно
+     ===================================================================== */
+  var viewer = $('#viewer');
+  var vPic = viewer && $('.vw-pic', viewer), vNote = viewer && $('.vw-note', viewer), vZoom = viewer && $('.vw-zoom', viewer);
+  var vImg = null, zoomed = false;
+  if (vPic) { vImg = d.createElement('img'); vImg.alt = ''; vImg.decoding = 'async'; vPic.appendChild(vImg); }
+  /* увеличение: нажатая точка листа встаёт в центр, дальше лист можно двигать */
+  function setZoom(z, cx, cy) {
+    if (!vPic || !vImg) return;
+    var r = vImg.getBoundingClientRect();
+    zoomed = z; vPic.classList.toggle('is-zoom', z);
+    if (vZoom) { vZoom.setAttribute('aria-pressed', z ? 'true' : 'false'); $('span', vZoom).textContent = z ? 'Уменьшить' : 'Увеличить'; }
+    if (z) {
+      var fx = cx == null ? .5 : clamp((cx - r.left) / r.width, 0, 1), fy = cy == null ? .3 : clamp((cy - r.top) / r.height, 0, 1);
+      vImg.style.width = Math.round(Math.max(r.width * 2.4, vPic.clientWidth * 1.6)) + 'px';
+      vPic.scrollLeft = fx * vImg.offsetWidth - vPic.clientWidth / 2;
+      vPic.scrollTop = fy * vImg.offsetHeight - vPic.clientHeight / 2;
+    } else { vImg.style.width = ''; vPic.scrollLeft = 0; vPic.scrollTop = 0; }
+  }
+  if (vPic) {
+    var drag = null, moved = false;
+    on(vPic, 'pointerdown', function (e) { moved = false; if (!zoomed || e.pointerType !== 'mouse' || e.button) return; e.preventDefault(); drag = { x: e.clientX, y: e.clientY, l: vPic.scrollLeft, t: vPic.scrollTop }; });
+    on(W, 'pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) { moved = true; vPic.classList.add('is-drag'); }
+      vPic.scrollLeft = drag.l - dx; vPic.scrollTop = drag.t - dy;
+    });
+    on(W, 'pointerup', function () { drag = null; vPic.classList.remove('is-drag'); });
+    on(vPic, 'click', function (e) { if (moved) { moved = false; return; } if (e.target === vImg) setZoom(!zoomed, e.clientX, e.clientY); });
+    on(vZoom, 'click', function () { setZoom(!zoomed); });
+  }
+  function openViewer(src, cap, ref, ex) {
+    if (!viewer || typeof viewer.showModal !== 'function') { W.open(src, '_blank', 'noopener'); return; }
+    var fc = $('figcaption', viewer);
+    if (!vImg) { vImg = $('img', viewer); if (!vImg) { vImg = d.createElement('img'); fc.parentNode.insertBefore(vImg, fc); } }
+    setZoom(false);
+    vImg.src = src; vImg.alt = cap || '';
+    fc.innerHTML = '<b>' + esc(cap || '') + '</b>' + (ref ? esc(ref) : '');
+    /* пояснение к документу: «что это, как читать, что даёт семье» */
+    var tpl = ex ? d.getElementById(ex) : null;
+    /* другой лист того же дела: рассказ остаётся на месте, меняется только картинка */
+    var same = viewer.open && tpl && vNote && vNote.getAttribute('data-ex') === ex;
+    if (vNote && !same) { vNote.innerHTML = ''; if (tpl && tpl.content) vNote.appendChild(tpl.content.cloneNode(true)); vNote.hidden = !tpl; vNote.setAttribute('data-ex', ex || ''); }
+    if (vNote) $$('.vn-leaves a', vNote).forEach(function (l) { if (l.getAttribute('href') === src) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+    viewer.classList.toggle('has-note', !!tpl);
+    if (!viewer.open) viewer.showModal();
+    if (vNote && !same) vNote.scrollTop = 0;
+  }
+  if (viewer) {
+    on($('[data-close]', viewer), 'click', function () { viewer.close(); });
+    on(viewer, 'click', function (e) { if (e.target === viewer) viewer.close(); });
+    on(viewer, 'close', function () { setZoom(false); if (vImg) vImg.removeAttribute('src'); });
+  }
+  on(d, 'click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-view]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    openViewer(a.getAttribute('href'), a.getAttribute('data-cap'), a.getAttribute('data-ref'), a.getAttribute('data-explain'));
+  });
+
+  /* =====================================================================
+     Подарок на главной: конверт открывается, имя сразу на сертификате
+     ===================================================================== */
+  (function () {
+    var env = $('#env'); if (!env) return;
+    var inp = $('#giftFor'), go = $('#giftGo'), outs = $$('[data-gift="for"]'), envTo = $$('[data-gift="env"]');
+    function upd() {
+      var v = ((inp && inp.value) || '').trim(), f = v || 'мамы и папы', cls = f.length > 28 ? 'xlong' : f.length > 17 ? 'long' : '';
+      outs.forEach(function (el) { el.textContent = f; el.className = cls; });
+      envTo.forEach(function (el) { el.textContent = f; });
+    }
+    on(inp, 'input', upd);
+    /* имя переносим в конструктор открытки без адресной строки */
+    on(go, 'click', function () { try { var v = ((inp && inp.value) || '').trim(); if (v) sessionStorage.setItem('istok_gift_for', v); } catch (e) {} });
+    if (RM || !('IntersectionObserver' in W)) { env.classList.add('is-open'); return; }
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { env.classList.add('is-open'); io.disconnect(); } }, { threshold: .55 });
+    io.observe(env);
+  })();
+
+  /* =====================================================================
+     ОТКРЫТКА: бонус, живой сертификат, заказ через Telegram
+     ===================================================================== */
+  (function () {
+    var page = $('body.svet-gift'); if (!page) return;
+    try { if (!sessionStorage.getItem('istok_utm') && !/[?&]utm_/.test(location.search)) sessionStorage.setItem('istok_utm', JSON.stringify({ utm_campaign: 'srbija' })); } catch (e) {}
+
+    /* дней до Нового года */
+    var now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1), days = Math.ceil((ny - now) / 864e5);
+    $$('[data-days]').forEach(function (el) {
+      if (days <= 45) { el.innerHTML = 'До&nbsp;Нового года — <b>' + days + '</b>&nbsp;' + plural(days, 'день', 'дня', 'дней'); el.hidden = false; }
+    });
+
+    /* бонус для читателей канала: ?b=10 | card | meet; без b, но с utm_source=serbia — открытка */
+    var BONUS = {
+      '10': 'скидка 10&nbsp;% на&nbsp;любой пакет',
+      'card': 'печатная открытка-сертификат с&nbsp;доставкой по&nbsp;Сербии в&nbsp;подарок',
+      'meet': 'личная встреча: покажем настоящий отчёт-книгу'
+    };
+    var bonus = null;
+    try {
+      var qs = new URLSearchParams(location.search);
+      bonus = BONUS[qs.get('b')] || (/serbia/i.test(qs.get('utm_source') || '') ? BONUS.card : null);
+    } catch (e) {}
+    if (bonus) {
+      $$('[data-promo]').forEach(function (el) {
+        var t = $('[data-promo-text]', el) || el;
+        t.innerHTML = 'Для читателей «Сербия — LIVE»: по&nbsp;слову <b>СЕРБИЯ</b> — ' + bonus;
+        el.hidden = false;
+      });
+    }
+    var bonusPlain = bonus ? bonus.replace(/&nbsp;/g, ' ') : '';
+
+    /* конструктор сертификата */
+    var PKG = {
+      first: ['Первый шаг', '390 €', 'Исследование «Первый шаг» · одно поколение'],
+      line: ['Линия', '790 €', 'Исследование «Линия» · одна линия рода'],
+      rod: ['Род', '1 290 €', 'Исследование «Род» · несколько линий и древо'],
+      card: ['Подарочная карта', '', '']
+    };
+    var inFor = $('#inFor'), inFrom = $('#inFrom'), sums = $('#cardSums');
+    var cFor = $$('[data-out="for"]'), cFrom = $$('[data-out="from"]'), cPkg = $$('[data-out="pkg"]');
+    var pickName = $('#pickName'), pickPrice = $('#pickPrice'), note = $('#orderNote');
+    var sum = 250, touched = false;
+    function pkg() { var r = $('input[name="pkg"]:checked'); return r ? r.value : 'line'; }
+    function forText() { return ((inFor && inFor.value) || '').trim() || 'мамы и папы'; }
+    function render() {
+      var f = forText(), cls = f.length > 28 ? 'xlong' : f.length > 17 ? 'long' : '';
+      cFor.forEach(function (el) { el.textContent = f; el.className = cls; });
+      var fr = ((inFrom && inFrom.value) || '').trim();
+      cFrom.forEach(function (el) { el.textContent = fr ? 'от ' + fr : 'с любовью'; });
+      var k = pkg();
+      if (sums) sums.hidden = k !== 'card';
+      var pk = k === 'card' ? 'Подарочная карта · ' + sum + ' € на любое исследование' : PKG[k][2];
+      cPkg.forEach(function (el) { el.textContent = pk; });
+      if (pickName) pickName.textContent = PKG[k][0];
+      if (pickPrice) pickPrice.textContent = k === 'card' ? sum + ' €' : 'от ' + PKG[k][1];
+    }
+    function setPkg(k) { var r = $('input[name="pkg"][value="' + k + '"]'); if (r) { r.checked = true; touched = true; render(); } }
+    function tailMsg() { return (bonusPlain ? '\nБонус для читателей «Сербия — LIVE»: ' + bonusPlain + '.' : '') + '\nКодовое слово: СЕРБИЯ'; }
+    function orderMsg() {
+      var tail = tailMsg();
+      if (!touched) return 'Здравствуйте! Хочу подарить сертификат «История вашего рода». Подскажите, какой пакет подойдёт.' + tail;
+      var k = pkg(), fr = ((inFrom && inFrom.value) || '').trim();
+      var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + PKG[k][0] + '» (от ' + PKG[k][1] + ')';
+      return 'Здравствуйте! Хочу подарочный сертификат «История вашего рода».\nКому: для ' + forText() + (fr ? '\nОт кого: ' + fr : '') + '\nПакет: ' + what + tail;
+    }
+    var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
+    function showSheet(msg) {
+      if (!sheet || typeof sheet.showModal !== 'function') { location.href = TG; return; }
+      sheetText.value = msg; $('span', sheetCopy).textContent = 'Скопировать';
+      sheet.showModal(); sheetText.focus(); sheetText.setSelectionRange(0, msg.length);
+    }
+    if (sheet) {
+      on($('[data-close]', sheet), 'click', function () { sheet.close(); });
+      on(sheet, 'click', function (e) { if (e.target === sheet) sheet.close(); });
+      on(sheetCopy, 'click', function () {
+        sheetText.focus(); sheetText.setSelectionRange(0, sheetText.value.length);
+        copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте'; });
+      });
+    }
+    function order(custom) {
+      var msg = custom ? custom + tailMsg() : orderMsg();
+      copyText(msg, function (ok) {
+        if (!ok) { showSheet(msg); return; }
+        if (note) { note.textContent = 'Текст заказа скопирован — вставьте его в чат Telegram.'; note.className = 'order-note ok'; }
+        toast('Текст заказа скопирован. Открываем Telegram — вставьте текст в чат.');
+        setTimeout(function () { location.href = TG; }, 900);
+      });
+    }
+    if (inFor) {
+      /* имя, вписанное на главной в «Родословная в подарок» */
+      try { var preFor = sessionStorage.getItem('istok_gift_for'); if (preFor && !inFor.value) { inFor.value = preFor; touched = true; } } catch (e) {}
+      var touch = function () { touched = true; render(); };
+      on(inFor, 'input', touch); on(inFrom, 'input', touch);
+      $$('input[name="pkg"]').forEach(function (r) { on(r, 'change', touch); });
+      if (sums) $$('button', sums).forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-sum') === String(sum) ? 'true' : 'false');
+        on(b, 'click', function () {
+          $$('button', sums).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          sum = +b.getAttribute('data-sum'); touch();
+        });
+      });
+      on($('#orderBtn'), 'click', function () { touched = true; order(); });
+      render();
+    }
+    $$('[data-pick]').forEach(function (a) { on(a, 'click', function () { setPkg(a.getAttribute('data-pick')); }); });
+    /* все ссылки на Telegram на этой странице идут через заказ */
+    on(d, 'click', function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest('a[href*="t.me/"]');
+      if (!a || a.hasAttribute('data-direct')) return;
+      e.preventDefault();
+      var k = a.getAttribute('data-pkg'); if (k) setPkg(k);
+      order(a.getAttribute('data-msg'));
+    });
+
+    /* пылинки в луче лампы — под Новый год они похожи на снег */
+    var hero = $('[data-lamp]'), cv = $('.motes', hero || d);
+    /* сертификат на первом экране: темнеет, когда лампу уводят от него */
+    var hc = $('.hero-cert', hero || d), hcx = 0, hcy = 0, shade = -1;
+    function hcPos() {
+      if (!hc || !hero) return;
+      var sb = $('.stage', hero).getBoundingClientRect(), r = hc.getBoundingClientRect();
+      hcx = r.left - sb.left + r.width / 2; hcy = r.top - sb.top + r.height / 2;
+    }
+    function hcShade(lx, ly, R) {
+      if (!hc) return;
+      var dist = Math.sqrt((lx - hcx) * (lx - hcx) + (ly - hcy) * (ly - hcy));
+      var v = Math.round(clamp((dist - R * .45) / (R * 1.3), 0, 1) * 70) / 100;
+      if (v !== shade) { shade = v; hc.style.setProperty('--shade', v); }
+    }
+    hcPos(); resizeFns.push(hcPos);
+    if (!hero || !cv || RM || !cv.getContext) return;
+    var ctx = cv.getContext('2d'), dpr = Math.min(W.devicePixelRatio || 1, 2), Wc = 0, Hc = 0, ps = [];
+    function sz() { Wc = cv.clientWidth; Hc = cv.clientHeight; cv.width = Wc * dpr; cv.height = Hc * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    function mk(y) { return { x: Math.random() * Wc, y: y == null ? Math.random() * Hc : y, r: Math.random() * 1.6 + .5, s: Math.random() * .35 + .12, w: Math.random() * 1.1 + .3, p: Math.random() * 6.28, a: Math.random() * .55 + .35 }; }
+    sz(); resizeFns.push(sz);
+    var N = Wc < 700 ? 70 : 140; for (var i = 0; i < N; i++) ps.push(mk());
+    hero._onFrame = function (lx, ly, R, grow) {
+      hcShade(lx, ly, R);
+      ctx.clearRect(0, 0, Wc, Hc);
+      var R2 = R * 1.15;
+      for (var i = 0; i < ps.length; i++) {
+        var f = ps[i]; f.y += f.s; f.p += .012; f.x += Math.sin(f.p) * f.w * .25;
+        if (f.y > Hc + 4) ps[i] = f = mk(-4);
+        var dx = f.x - lx, dy = f.y - ly, dist = Math.sqrt(dx * dx + dy * dy);
+        var lit_ = clamp(1 - dist / R2, 0, 1); if (lit_ <= 0) continue;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,226,170,' + (f.a * lit_).toFixed(3) + ')'; ctx.fill();
+      }
+    };
+  })();
+})();
