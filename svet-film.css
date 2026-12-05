@@ -26,7 +26,7 @@
 .zvon-talk p { font: 400 clamp(19px, 1.6vw, 22px)/1.35 var(--serif); color: var(--ink-2); }
 .zvon-talk .her { margin-bottom: 12px; font: 400 italic clamp(27px, 2.8vw, 38px)/1.15 var(--serif); color: var(--ink); text-wrap: balance; }
 @media (min-width: 900px) { .zvon { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-/* две линии в одном масштабе: 2 минуты и 4 часа */
+/* две линии в одном масштабе: 2 минуты и 2 часа */
 .mera { margin-top: clamp(52px, 6vw, 88px); display: grid; gap: 26px; }
 .mera div { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: baseline; }
 .mera dt { font: 500 clamp(20px, 1.7vw, 24px)/1.3 var(--serif); }
@@ -75,9 +75,19 @@
 .final .ref { margin-top: 12px; }
 @media (min-width: 1000px) { .final { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } .final .kino { order: -1; } }
 
+/* ---------- фильм можно продолжить: диск, ссылка, оформление ---------- */
+.hran { display: grid; gap: clamp(36px, 5vw, 96px); align-items: start; }
+.hran .lead { margin-top: 22px; max-width: 44ch; }
+.hran-l { border-top: 1.5px solid var(--ink); }
+.hran-l li { padding: 22px 0; border-bottom: 1px solid var(--line-p); font-size: 18px; line-height: 1.55; text-wrap: pretty; }
+.hran-l b { font: 500 clamp(21px, 1.8vw, 25px)/1.25 var(--serif); }
+@media (min-width: 1000px) { .hran { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .hran-l { margin-top: 8px; } }
+
 /* ---------- цена ---------- */
 .cena { display: grid; gap: clamp(36px, 5vw, 88px); align-items: end; }
 .cena-sum { margin: clamp(28px, 4vw, 52px) 0 32px; font: 400 clamp(52px, 7.2vw, 104px)/.95 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
+/* вместо суммы: «рассчитываем под каждую семью» (студия и владелец, 5 декабря 2026) */
+.cena-slovo { max-width: 9em; font-size: clamp(38px, 4.4vw, 64px); font-style: italic; line-height: 1.04; white-space: normal; text-wrap: balance; }
 .cena-sum small { display: block; margin-top: 16px; font: 400 italic clamp(20px, 1.8vw, 25px)/1.3 var(--serif); letter-spacing: 0; color: var(--pencil); }
 .cena-note { display: grid; gap: 16px; max-width: 54ch; font-size: 18px; line-height: 1.55; }
 .cena-note .pay { margin-top: 10px; padding-top: 20px; border-top: 1px solid var(--line-p2); }
