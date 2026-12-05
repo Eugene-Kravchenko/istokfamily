@@ -10,6 +10,18 @@
   var d = document, h = d.documentElement, W = window;
   var RM = h.classList.contains('rm');
   var FINE = !!(W.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+  /* Высота экрана без прыжков. Во встроенных браузерах (Телеграм, ВК) нижняя панель прячется
+     при прокрутке, окно становится выше, и всё, что считалось от высоты окна, дёргалось.
+     На сенсорном экране высоту запоминаем один раз и меняем только при повороте (меняется ширина).
+     В стилях она идёт как var(--vh). */
+  var vhW = -1;
+  function lockVh() {
+    if (!FINE && W.innerWidth === vhW) return false;
+    vhW = W.innerWidth; h.style.setProperty('--vh', (W.innerHeight / 100).toFixed(2) + 'px');
+    return true;
+  }
+  lockVh();
   var TG = 'https://t.me/+79220089761';
 
   function $(s, r) { return (r || d).querySelector(s); }
@@ -27,7 +39,7 @@
   function onScrollFrame() { ticking = false; for (var i = 0; i < scrollFns.length; i++) scrollFns[i](); }
   on(W, 'scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScrollFrame); } }, { passive: true });
   var rzT = 0;
-  on(W, 'resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { for (var i = 0; i < resizeFns.length; i++) resizeFns[i](); onScrollFrame(); }, 120); });
+  on(W, 'resize', function () { if (!lockVh()) return; clearTimeout(rzT); rzT = setTimeout(function () { for (var i = 0; i < resizeFns.length; i++) resizeFns[i](); onScrollFrame(); }, 120); });
 
   /* ---------- копирование и тост ---------- */
   function copyText(s, cb) {
@@ -552,6 +564,8 @@
      ===================================================================== */
   $$('.kino').forEach(function (k) {
     var box = k.closest('.sprosi, .rod'), qs = box ? $$('.sp-q a, .rod-t a', box) : [], im = $$('img', k), at = 0, v;
+    /* подпись на кадре (главная): какой вопрос задали и кто отвечает */
+    var capQ = $('.kino-cap q', k), capWho = $('.kino-cap small', k);
     var b = d.createElement('button');
     b.type = 'button'; b.className = 'btn kino-play';
     b.textContent = k.getAttribute('data-play') || (qs.length ? 'Послушать ответ' : 'Смотреть, ' + k.getAttribute('data-len'));
@@ -576,6 +590,8 @@
         qs[at].removeAttribute('aria-current'); qs[at].style.removeProperty('--p'); im[at].classList.remove('is-on');
         at = i;
         q.setAttribute('aria-current', 'true'); im[i].classList.add('is-on');
+        if (capQ && $('b', q)) capQ.textContent = $('b', q).textContent;
+        if (capWho && $('span', q)) capWho.textContent = $('span', q).textContent.split(',')[0];
         play();
         k.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
       });

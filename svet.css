@@ -243,10 +243,12 @@ html { scrollbar-color: #5a4633 var(--night); }
    ЛАМПА: первый экран
    ===================================================================== */
 .lamp-hero { position: relative; }
-.js.motion .lamp-hero[data-scroll] { height: 270vh; }
-@media (max-width: 759px) { .js.motion .lamp-hero[data-scroll] { height: 230vh; } }
+/* var(--vh): высота окна, которую скрипт запомнил один раз (во встроенном браузере Телеграма
+   панель прячется при прокрутке, и всё, что считалось от высоты окна, прыгало) */
+.js.motion .lamp-hero[data-scroll] { height: 270vh; height: calc(var(--vh, 1vh) * 270); }
+@media (max-width: 759px) { .js.motion .lamp-hero[data-scroll] { height: 230vh; height: calc(var(--vh, 1vh) * 230); } }
 .stage {
-  position: relative; height: 100vh; height: 100svh; min-height: 560px;
+  position: relative; height: 100vh; height: 100svh; height: calc(var(--vh, 1vh) * 100); min-height: 560px;
   overflow: hidden; background: var(--night); touch-action: pan-y;
 }
 .js.motion .lamp-hero[data-scroll] .stage { position: sticky; top: 0; }
@@ -277,7 +279,7 @@ html { scrollbar-color: #5a4633 var(--night); }
 .stage-lines .ed { opacity: .65; font-size: .8em; }
 
 .hero-copy {
-  position: absolute; z-index: 5; left: var(--gut); bottom: clamp(64px, 11vh, 128px);
+  position: absolute; z-index: 5; left: var(--gut); bottom: clamp(64px, calc(var(--vh, 1vh) * 11), 128px);
   width: min(760px, 100% - 2 * var(--gut));
   pointer-events: none;
 }
@@ -291,7 +293,7 @@ html { scrollbar-color: #5a4633 var(--night); }
 .hero-facts li { display: flex; align-items: center; gap: 10px; }
 .hero-facts li + li::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--lamp); opacity: .8; }
 .hero-hint {
-  position: absolute; z-index: 5; right: var(--gut); bottom: clamp(64px, 11vh, 128px);
+  position: absolute; z-index: 5; right: var(--gut); bottom: clamp(64px, calc(var(--vh, 1vh) * 11), 128px);
   display: flex; align-items: center; gap: 12px;
   font: 400 14px/1.3 var(--sans); color: var(--text-2); text-shadow: 0 1px 3px #000, 0 0 14px #000;
   pointer-events: none;
@@ -302,7 +304,7 @@ html { scrollbar-color: #5a4633 var(--night); }
 @media (hover: none) { .hint-touch { display: inline; } .hint-mouse { display: none; } }
 
 .found {
-  position: absolute; z-index: 6; left: 50%; bottom: clamp(36px, 7vh, 80px);
+  position: absolute; z-index: 6; left: 50%; bottom: clamp(36px, calc(var(--vh, 1vh) * 7), 80px);
   width: min(720px, 100% - 32px); transform: translateX(-50%);
   display: grid; justify-items: center; gap: 10px;
   padding: 16px 22px; text-align: center;
@@ -709,7 +711,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 #yaschik figcaption b { margin-bottom: 8px; font-size: 25px; line-height: 1.15; text-wrap: balance; }
 @media (max-width: 759px) {
   #yaschik .track { align-items: flex-start; }
-  #yaschik .leaf img:not(.line) { height: auto; max-height: min(48vh, 380px); }
+  #yaschik .leaf img:not(.line) { height: auto; max-height: min(calc(var(--vh, 1vh) * 48), 380px); }
 }
 /* цены лежат вторым листом поверх отчёта */
 #ceny { box-shadow: 0 -26px 44px -30px rgba(38, 27, 18, .75); }
@@ -736,7 +738,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 @media (max-width: 759px) {
   .track { scroll-padding-inline: var(--gut); }
   .track figure { width: min(82vw, 360px); scroll-snap-align: start; }
-  .track .leaf img { height: auto; max-height: min(50vh, 400px); max-width: 100%; }
+  .track .leaf img { height: auto; max-height: min(calc(var(--vh, 1vh) * 50), 400px); max-width: 100%; }
   .track figcaption { max-width: 280px; }
 }
 
@@ -898,6 +900,18 @@ a.cab-mock:hover { transform: translateY(-6px); }
 .kino-play { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; background: rgba(18, 14, 10, .88); color: var(--paper-hi); }
 .kino-play:hover { background: var(--lamp); color: var(--night); }
 .kino.is-play .kino-play { display: none; }
+/* подпись на кадре главной: откуда отрывок и на какой вопрос отвечают — понятно и без заголовка рядом */
+.kino-cap {
+  position: absolute; z-index: 2; inset: 0; margin: 0; padding: 18px 22px 86px;
+  display: flex; flex-direction: column; pointer-events: none; transition: opacity .4s;
+  background: linear-gradient(180deg, rgba(11, 7, 4, .7), rgba(11, 7, 4, 0) 22%),
+    linear-gradient(0deg, rgba(11, 7, 4, .92) 0, rgba(11, 7, 4, .62) 32%, rgba(11, 7, 4, 0) 56%);
+}
+.kino-cap span { font: 500 13.5px/1.2 var(--sans); color: var(--paper-hi); opacity: .9; }
+.kino-cap q { margin-top: auto; font: 400 italic clamp(21px, 2vw, 25px)/1.22 var(--serif); color: var(--paper-hi); text-wrap: balance; }
+.kino-cap small { margin-top: 6px; font: 400 14px/1.3 var(--sans); color: var(--text-2); }
+.kino-cap ~ .kino-play { z-index: 3; }
+.kino.is-play .kino-cap { opacity: 0; }
 .sp-q { border-top: 1px solid var(--line-d2); }
 .sp-q a {
   position: relative; display: grid; gap: 4px; padding: 17px 0 18px; text-decoration: none;

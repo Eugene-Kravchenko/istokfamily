@@ -1,7 +1,7 @@
 /* «Фильм о семье»: страница услуги. Вопросы с ответами (.sprosi, .kino) живут в svet.css, они нужны и на главной. */
 
 /* ---------- первый экран: бабушка в саду ---------- */
-.film-hero { position: relative; display: grid; align-items: center; min-height: min(100svh, 960px); padding: 110px 0 64px; overflow: clip; background: var(--night); }
+.film-hero { position: relative; display: grid; align-items: center; min-height: min(100svh, 960px); min-height: min(calc(var(--vh, 1vh) * 100), 960px); padding: 110px 0 64px; overflow: clip; background: var(--night); }
 .sad { position: absolute; inset: 0 0 0 auto; width: min(60%, 1060px); }
 .sad img, .sad video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
 .sad video { opacity: 0; transition: opacity .8s; }
@@ -139,7 +139,7 @@
 @media (max-width: 899px) {
   /* на телефоне сад сверху, заголовок заходит на его нижний край */
   .film-hero { display: block; min-height: 0; padding: 0 0 48px; }
-  .sad { position: relative; width: 100%; height: min(112vw, 56svh); }
+  .sad { position: relative; width: 100%; height: min(112vw, 56svh); height: min(112vw, calc(var(--vh, 1vh) * 56)); }
   .sad::after { background: linear-gradient(0deg, var(--night) 2%, rgba(18, 14, 10, 0) 44%), linear-gradient(180deg, rgba(18, 14, 10, .7), rgba(18, 14, 10, 0) 24%); }
   .film-hero .wrap { margin-top: -58px; }
   .film-h { font-size: clamp(38px, 10.6vw, 60px); }
