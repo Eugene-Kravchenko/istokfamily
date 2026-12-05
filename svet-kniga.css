@@ -282,6 +282,9 @@ body { background: var(--night); }
 .big-ph img { max-height: calc(170 * var(--u)); width: auto; max-width: 100%; margin: 0 auto; }
 .zn { margin: calc(1.6 * var(--u)) 0 0 !important; font: italic 500 calc(3.9 * var(--u))/1.35 var(--dis); color: var(--ac); }
 .zap .zi a + a img { border-left: calc(.25 * var(--u)) dashed var(--ln); }
+/* старые записи 1840–1860-х: высокие узкие столбцы, перевод справа от снимка */
+.zs .zb { display: grid; grid-template-columns: 52fr 48fr; gap: calc(4.5 * var(--u)); align-items: start; margin-top: calc(2.6 * var(--u)); }
+.zs .zi { margin-top: 0; } .zs .pv { margin-top: 0; } .zs .pv th { width: calc(27 * var(--u)); }
 /* ревизии целиком */
 .tz.rv { margin-top: calc(4 * var(--u)); font-size: calc(3.15 * var(--u)); }
 .tz.rv td { padding-top: calc(1.15 * var(--u)); padding-bottom: calc(1.15 * var(--u)); }
@@ -300,3 +303,7 @@ figure.kl { margin-top: calc(5 * var(--u)); } figure.kl img { max-height: calc(1
 .big-ph { margin-top: calc(6 * var(--u)); } .big-ph img { display: block; }
 .got .arch { display: block; margin-top: .35em; font: italic 500 calc(3.5 * var(--u))/1.3 var(--dis); color: var(--ac); }
 .doc.w85, .doc.w70 { margin-left: auto !important; margin-right: auto !important; } .doc.w85 { width: 85%; } .doc.w70 { width: 70%; }
+/* силуэт для тех, чьих фотографий нет */
+.sil { margin: 0; } .sil svg { display: block; width: 100%; height: auto; } .sil .o1 { fill: none; stroke: var(--ac); stroke-width: 1.6; } .sil .o2 { fill: none; stroke: var(--ac); stroke-width: .6; } .sil .f { fill: var(--cloth); } .sil .s { fill: none; stroke: var(--pap); stroke-width: 1.2; stroke-linecap: round; }
+.sil figcaption { margin-top: calc(3 * var(--u)); text-align: center; }
+.zap + .why { margin-top: calc(6 * var(--u)); }
