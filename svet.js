@@ -454,6 +454,12 @@
       lit();
     }
     on(track, 'scroll', lit, { passive: true });
+    /* мышью полоску можно потянуть вбок; щелчок после протяжки лист не открывает */
+    var dn = false, sx = 0, sl = 0, moved = false;
+    on(track, 'pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; dn = true; moved = false; sx = e.clientX; sl = track.scrollLeft; });
+    on(W, 'pointermove', function (e) { if (!dn) return; var dx = e.clientX - sx; if (Math.abs(dx) > 6) { moved = true; track.classList.add('is-drag'); } if (moved) track.scrollLeft = sl - dx; });
+    on(W, 'pointerup', function () { if (!dn) return; dn = false; track.classList.remove('is-drag'); });
+    on(track, 'click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
     nav.forEach(function (b) {
       on(b, 'click', function () { track.scrollBy({ left: (+b.getAttribute('data-dir')) * Math.min(520, track.clientWidth * .8), behavior: RM ? 'auto' : 'smooth' }); });
     });
@@ -504,7 +510,15 @@
       idx[cur] = to; show();
     }
     if (ctrl) { ctrl.hidden = false; $$('button', ctrl).forEach(function (b) { on(b, 'click', function () { go(+b.getAttribute('data-dir')); }); }); }
-    var tl = $('.book-tabs', root); if (tl) tabs(tl, function (i) { cur = i; sub = 0; show(); });
+    /* «Открыть целиком» и «Скачать PDF» ведут на отчёт открытой вкладки */
+    var links = $$('#bookLinks a', root);
+    function setLinks() {
+      var r = reports[cur]; if (links.length < 2 || !r.getAttribute('data-html')) return;
+      links[0].setAttribute('href', r.getAttribute('data-html'));
+      links[1].setAttribute('href', r.getAttribute('data-pdf'));
+      links[1].setAttribute('download', r.getAttribute('data-dl'));
+    }
+    var tl = $('.book-tabs', root); if (tl) tabs(tl, function (i) { cur = i; sub = 0; setLinks(); show(); });
     /* листать пальцем */
     reports.forEach(function (rep) {
       var bk = $('.book', rep), sx = 0, sy = 0;
@@ -622,15 +636,19 @@
   });
 
   /* =====================================================================
-     Заявка: сервера в предпросмотре нет — честно показываем текст для Telegram
+     Заявка. Если у формы есть data-endpoint, заявка уходит сама (имя, контакт и что интересует)
+     и посетитель видит «Спасибо». Нет адреса или он не ответил — честно показываем текст для Telegram.
+     Поле «что известно о семье» есть только на странице фильма; на главной — скрытое «что интересует».
      ===================================================================== */
   (function () {
     var form = $('#leadForm'); if (!form) return;
-    var fb = $('#leadFallback'), ta = $('#leadText'), err = $('#f-err'), copyB = $('#leadCopy');
+    var fb = $('#leadFallback'), sent = $('#leadSent'), ta = $('#leadText'), err = $('#f-err'), copyB = $('#leadCopy'), btn = $('button[type="submit"]', form);
     function bad(id, on_) { var f = d.getElementById(id); if (f) f.closest('.field') && f.closest('.field').classList.toggle('is-bad', on_); if (f) f.setAttribute('aria-invalid', on_ ? 'true' : 'false'); }
+    function show(box) { form.hidden = true; box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }
+    function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
     on(form, 'submit', function (e) {
       e.preventDefault();
-      var name = form.name.value.trim(), contact = form.contact.value.trim(), fam = form.family.value.trim(), ok = form.consent.checked;
+      var name = form.name.value.trim(), contact = form.contact.value.trim(), fam = form.family ? form.family.value.trim() : '', ok = form.consent.checked;
       var goals = $$('input[name="goal"]:checked', form).map(function (x) { return x.value; });
       var msgs = [];
       bad('f-name', !name); bad('f-contact', !contact);
@@ -643,14 +661,26 @@
         return;
       }
       err.hidden = true;
-      var txt = 'Здравствуйте! ' + (form.getAttribute('data-subject') || 'Заявка на бесплатную оценку') + ' с сайта «Исток».\n' +
+      var subj = form.getAttribute('data-subject') || 'Заявка на бесплатную оценку';
+      var about = form.getAttribute('data-about') || (form.family && form.family.type === 'hidden' ? 'Комментарий' : 'Что известно о семье');
+      var txt = 'Здравствуйте! ' + subj + ' с сайта «Исток».\n' +
         'Имя: ' + name + '\n' + 'Как связаться: ' + contact + '\n' +
         (goals.length ? 'Что хочу найти: ' + goals.join(', ') + '\n' : '') +
-        (fam ? (form.getAttribute('data-about') || 'Что известно о семье') + ': ' + fam + '\n' : '') +
+        (fam ? about + ': ' + fam + '\n' : '') +
         'Согласие на обработку персональных данных: да';
       ta.value = txt;
-      form.hidden = true; fb.hidden = false; fb.focus({ preventScroll: true });
-      fb.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
+      var url = form.getAttribute('data-endpoint');
+      if (!url || !W.fetch) { show(fb); return; }
+      btn.disabled = true;
+      var ctl = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+      var q = W.location.search.slice(1);
+      fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ subject: subj, name: name, contact: contact, about: fam, goals: goals.join(', '), consent: true, page: W.location.pathname, utm: q, text: txt })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(tm); btn.disabled = false;
+        if (j && j.ok) { goal('lead'); show(sent); } else show(fb);
+      }).catch(function () { clearTimeout(tm); btn.disabled = false; show(fb); });
     });
     on(copyB, 'click', function () {
       copyText(ta.value, function (ok) {
@@ -661,6 +691,21 @@
     });
     on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = 'Скопировать'; form.name.focus(); });
   })();
+
+  /* ---------- тарифы на телефоне: «Что входит» раскрывается по нажатию ---------- */
+  $$('.ledger > li').forEach(function (li, i) {
+    var ul = $('.what ul', li), sh = $('.short', li); if (!ul || !sh) return;
+    ul.id = ul.id || 'incl-' + i;
+    var b = d.createElement('button');
+    b.type = 'button'; b.className = 'more'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', ul.id);
+    b.innerHTML = 'Что входит <svg class="ico" aria-hidden="true"><use href="#i-down"/></svg>';
+    sh.parentNode.insertBefore(b, sh.nextSibling);
+    on(b, 'click', function () { var o = li.classList.toggle('is-open'); b.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  });
+
+  /* ---------- картинки не тащатся мышью и не открываются отдельной вкладкой (замечание 5 декабря 2026) ---------- */
+  on(d, 'dragstart', function (e) { if (e.target && (e.target.tagName === 'IMG' || (e.target.closest && e.target.closest('a[data-view], .leaf')))) e.preventDefault(); });
+  on(d, 'contextmenu', function (e) { var t = e.target; if (t && (t.tagName === 'IMG' || (t.closest && t.closest('a[data-view], .leaf, .book-page, .stage-doc')))) e.preventDefault(); });
 
   /* =====================================================================
      Просмотр документа крупно

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
-<link rel="stylesheet" href="/svet.css?v=23">
+<link rel="stylesheet" href="/svet.css?v=24">
 <link rel="canonical" href="https://istokfamily.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -56,9 +56,9 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <header class="top" id="top">
   <a class="brand" href="#main" aria-label="Исток, родословное бюро&nbsp;— в начало"><b>Исток</b><span>родословное бюро</span></a>
   <nav class="nav" aria-label="Разделы">
-    <a href="#rod">Что ищем</a>
-    <a href="#otchet">Отчёт-книга</a>
-    <a href="#ceny">Цены</a>
+    <a href="#otchet">Пример книги</a>
+    <a href="#ceny">Тарифы</a>
+    <a href="#etapy">Как работаем</a>
     <a href="#yaschik">Истории</a>
     <a href="#kabinet">Кабинет</a>
     <a href="#film">Фильм</a>
@@ -98,13 +98,13 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 
     <div class="hero-copy">
       <h1 class="h-display">Где-то в&nbsp;архиве <em>ваша фамилия</em> ждёт уже триста&nbsp;лет</h1>
-      <p class="lead">Найдём предков вашей семьи в&nbsp;архивах России: в&nbsp;метрических книгах, переписях, ревизских сказках, военных картотеках. Сначала бесплатно скажем, что реально найти.</p>
+      <p class="lead">Найдём предков вашей семьи в&nbsp;архивах России и&nbsp;соседних стран: в&nbsp;метрических книгах, переписях, ревизских сказках, военных картотеках. Сначала бесплатно скажем, что реально найти.</p>
       <div class="hero-act">
         <a class="btn btn-lamp" href="#zayavka">Бесплатная оценка <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost" href="#rod">Что мы находим</a>
+        <a class="btn btn-ghost" href="#otchet">Посмотреть пример книги</a>
       </div>
       <ul class="hero-facts" aria-label="Коротко о бюро">
-        <li>С 2023 года</li>
+        <li>Ищем предков с&nbsp;2020 года</li>
         <li>90+ семейных проектов</li>
         <li>Самый ранний предок&nbsp;— около 1615&nbsp;года</li>
       </ul>
@@ -112,34 +112,288 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <p class="hero-hint" aria-hidden="true"><i></i><span class="hint-mouse">Ведите мышью по&nbsp;столу</span><span class="hint-touch">Проведите пальцем по&nbsp;столу</span></p>
     <div class="found">
       <p>У&nbsp;каждой семьи свои документы. <b>Скажем бесплатно, какие сохранились о&nbsp;вашей.</b></p>
-      <a class="go" href="#rod">Что можно найти <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="go" href="#otchet">Пример книги <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
 
-<!-- ============================ СЕМЬ ПОКОЛЕНИЙ ============================ -->
-<section class="s g-paper" id="rod" aria-labelledby="rod-h">
-  <div class="wrap rod">
-    <div class="rod-copy">
-      <h2 class="h2" id="rod-h">Семь поколений&nbsp;— <em>254&nbsp;предка</em></h2>
-      <p class="lead muted">Столько людей стоит за&nbsp;каждым из&nbsp;нас всего за&nbsp;двести лет. Многие из&nbsp;них записаны в&nbsp;архивах: кто в&nbsp;метрической книге, кто в&nbsp;ревизской сказке, кто в&nbsp;карточке военного лазарета. С&nbsp;чего начнём?</p>
-      <ol class="paths">
-        <li><a href="#otchet" data-goal="rod"><b>Весь род вглубь</b><span>несколько линий, XVIII век, отчёт-книга</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a href="#ceny" data-goal="line"><b>Одну фамильную линию</b><span>от&nbsp;вас к&nbsp;XIX веку и&nbsp;глубже</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a href="#voina" data-goal="war"><b>Прадеда на&nbsp;войне</b><span>карточки Красного Креста, наградные списки</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a href="#zayavka" data-goal="fate" data-prefill="Хочу узнать судьбу родственника: "><b>Судьбу родственника в&nbsp;XX&nbsp;веке</b><span>пропавшие без вести, репрессированные, переселённые</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a href="#chitaem" data-goal="read"><b>Прочитать старый документ</b><span>скоропись, метрики, ревизские сказки</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        <li><a href="#podarok" data-goal="gift"><b>Родословную в&nbsp;подарок</b><span>именной сертификат для&nbsp;родителей</span><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-      </ol>
+<!-- Варианты первого экрана на выбор владельцу (5 декабря 2026): ?hero=semya и ?hero=kniga.
+     Без параметра — прежний стол. Когда владелец выберет, оставить один вариант, а шаблоны и скрипт ниже удалить. -->
+<template id="hero-semya">
+  <h1 class="h-display">Найдём ваших предков <em>в&nbsp;подлинных документах</em></h1>
+  <p class="lead">В&nbsp;метрических книгах, переписях, ревизских сказках и&nbsp;военных картотеках России и&nbsp;соседних стран. Сначала бесплатно скажем, что реально найти о&nbsp;вашей семье.</p>
+  <div class="stage-doc desk" data-ar="1.6" data-ar-m="0.5">
+    <img src="/img/stol/t-1747.webp" width="720" height="587" alt="" style="--x:3%;--y:5%;--w:27%;--r:-5deg;--xm:-9%;--ym:7%;--wm:46%">
+    <img class="d-plan" src="/img/stol/t-1762.webp" width="720" height="540" alt="" style="--x:3%;--y:52%;--w:26%;--r:-3deg">
+    <img src="/img/stol/t-1782.webp" width="560" height="947" alt="" style="--x:31%;--y:44%;--w:15%;--r:6deg;--xm:1%;--ym:63%;--wm:30%;--rm:5deg">
+    <img src="/img/stol/t-1850.webp" width="720" height="590" alt="" style="--x:36%;--y:3%;--w:24%;--r:-4deg;--xm:22%;--ym:44%;--wm:46%;--rm:-4deg">
+    <img class="d-foto" src="/img/stol/t-troe.webp" width="640" height="853" alt="" style="--x:62%;--y:8%;--w:19%;--r:3deg;--xm:29%;--ym:9%;--wm:40%;--rm:-2deg">
+    <img src="/img/stol/t-1916.webp" width="560" height="657" alt="" style="--x:83%;--y:-4%;--w:19%;--r:7deg;--xm:64%;--ym:8%;--wm:42%;--rm:7deg">
+    <img src="/img/stol/t-1897.webp" width="720" height="582" alt="" style="--x:52%;--y:58%;--w:28%;--r:-4deg;--xm:40%;--ym:62%;--wm:58%;--rm:-3deg">
+    <img src="/img/stol/t-1943.webp" width="720" height="540" alt="" style="--x:81%;--y:46%;--w:21%;--r:-6deg;--xm:62%;--ym:37%;--wm:44%;--rm:6deg">
+    <ol class="stage-lines desk-tags" aria-label="Документы одной семьи, Тупиковых, с 1747 по 1943 год">
+      <li style="--x:4%;--y:38%;--xm:3%;--ym:29%"><b>1747 · Василий, сын Фёдора</b> <span>ревизская сказка</span></li>
+      <li class="d-plan" style="--x:4%;--y:83%"><b>1762 · уезжают из&nbsp;Тюмени</b> <span>список переселенцев</span></li>
+      <li style="--x:31%;--y:80%;--xm:3%;--ym:86%"><b>1782 · Василий, Мавра и&nbsp;дети</b> <span>ревизская сказка</span></li>
+      <li style="--x:38%;--y:36%;--xm:24%;--ym:58%"><b>1850 · родился Григорий</b> <span>метрическая книга</span></li>
+      <li style="--x:56%;--y:91%;--xm:44%;--ym:81%"><b>1897 · двор Григория</b> <span>перепись: сын Фёдор, внук Семён</span></li>
+      <li style="--x:76%;--y:33%;--xm:37%;--ym:32.5%"><b>1916 · Семён ранен на&nbsp;Стоходе</b> <span>журнал полка</span></li>
+      <li style="--x:61%;--y:52%;--xm:29%;--ym:38%"><b>Фёдор, Семён и&nbsp;Аксинья</b> <span>фото, около 1917 года</span></li>
+      <li style="--x:78%;--y:75%;--xm:55%;--ym:56%"><b>1943 · Семён в&nbsp;колхозе</b> <span>похозяйственная книга</span></li>
+    </ol>
+  </div>
+  <p class="found-t">Это одна семья&nbsp;— Тупиковы, от&nbsp;ревизской сказки 1747&nbsp;года до&nbsp;колхозной книги 1943-го. <b>Скажем бесплатно, что сохранилось о&nbsp;вашей.</b></p>
+</template>
+<template id="hero-kniga">
+  <h1 class="h-display">Книга о&nbsp;вашем роде <em>из&nbsp;подлинных документов</em></h1>
+  <p class="lead">Найдём предков вашей семьи в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;соберём о&nbsp;них книгу: древо, глава о&nbsp;каждом предке, документы с&nbsp;расшифровкой. Сначала бесплатно скажем, что реально найти.</p>
+  <div class="stage-doc desk" data-ar="1.6" data-ar-m="0.5">
+    <img src="/img/kniga-str/polnoe-006-560.webp" width="560" height="396" alt="" style="--x:2%;--y:7%;--w:27%;--r:-4deg;--xm:-4%;--ym:4%;--wm:58%;--rm:-4deg">
+    <img src="/img/kniga-str/do-1800-010-560.webp" width="560" height="793" alt="" style="--x:31%;--y:2%;--w:16%;--r:3deg;--xm:-6%;--ym:37%;--wm:40%;--rm:4deg">
+    <img src="/img/kniga-str/ekspertiza-016-560.webp" width="560" height="793" alt="" style="--x:49%;--y:5%;--w:16%;--r:-3deg;--xm:63%;--ym:3%;--wm:40%;--rm:6deg">
+    <img class="d-plan" src="/img/kniga-str/polnoe-132-560.webp" width="560" height="793" alt="" style="--x:4%;--y:49%;--w:15%;--r:4deg">
+    <img src="/img/kniga-str/sudba-021-560.webp" width="560" height="793" alt="" style="--x:23%;--y:54%;--w:15%;--r:-4deg;--xm:62%;--ym:40%;--wm:40%;--rm:-5deg">
+    <img src="/img/kniga-str/polnoe-098-560.webp" width="560" height="793" alt="" style="--x:42%;--y:50%;--w:15%;--r:5deg;--xm:28%;--ym:53%;--wm:40%;--rm:-2deg">
+    <img src="/img/kniga-str/do-1800-014-560.webp" width="560" height="793" alt="" style="--x:81%;--y:55%;--w:15%;--r:-6deg;--xm:2%;--ym:72%;--wm:36%;--rm:3deg">
+    <img class="d-book" src="/img/kniga-str/polnoe-001-560.webp" width="560" height="793" alt="" style="--x:66%;--y:2%;--w:21%;--r:2deg;--xm:27%;--ym:13%;--wm:46%;--rm:2deg">
+    <ol class="stage-lines desk-tags" aria-label="Что внутри книги о роде">
+      <li style="--x:4%;--y:38%;--xm:2%;--ym:27%"><b>Древо прямой линии</b> <span>от&nbsp;вас до&nbsp;самого раннего предка</span></li>
+      <li style="--x:31%;--y:41%;--xm:2%;--ym:63%"><b>Карта</b> <span>где жила семья</span></li>
+      <li style="--x:50%;--y:44%;--xm:54%;--ym:33%"><b>Глава о&nbsp;каждом предке</b> <span>жизнь по&nbsp;годам</span></li>
+      <li class="d-plan" style="--x:3%;--y:86%"><b>Все документы</b> <span>архив, фонд, опись, дело</span></li>
+      <li style="--x:25%;--y:92%;--xm:46%;--ym:69%"><b>Документ и&nbsp;расшифровка</b> <span>на&nbsp;одном листе</span></li>
+      <li style="--x:45%;--y:86%;--xm:30%;--ym:82%"><b>Фотографии семьи</b> <span>рядом с&nbsp;документами</span></li>
+      <li class="d-plan" style="--x:65%;--y:93%"><b>Имя почерком писаря</b> <span>из&nbsp;подлинного документа</span></li>
+      <li style="--x:69%;--y:53%;--xm:31%;--ym:47%"><b>Обложка</b> <span>с&nbsp;фамилией вашего рода</span></li>
+    </ol>
+  </div>
+  <p class="found-t">На&nbsp;столе&nbsp;— страницы настоящих книг о&nbsp;семье Тупиковых. <b>Скажем бесплатно, что можно найти о&nbsp;вашей.</b></p>
+</template>
+<script>
+/* подставляет вариант первого экрана по ссылке ?hero=…; работает до svet.js, поэтому лампа и прокрутка видят новый стол */
+(function () {
+  var m = /[?&]hero=(semya|kniga)(?:&|$)/.exec(location.search), t = m && document.getElementById('hero-' + m[1]);
+  var s = document.querySelector('.desk-hero');
+  if (!t || !s || !t.content) return;
+  var f = t.content, pairs = [['h1', 'h1'], ['.hero-copy .lead', '.lead'], ['.stage-doc', '.stage-doc'], ['.found p', '.found-t']];
+  pairs.forEach(function (p) { var a = s.querySelector(p[0]), b = f.querySelector(p[1]); if (a && b) a.parentNode.replaceChild(b.cloneNode(true), a); });
+  s.classList.add('hero-' + m[1]);
+  s.setAttribute('aria-label', s.querySelector('h1').textContent);
+})();
+</script>
+
+<!-- ============================ ОТЧЁТ-КНИГА ============================ -->
+<section class="s g-paper book-sec" id="otchet" aria-labelledby="book-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="book-h">Главное, что вы получите,&nbsp;— <em>книга о&nbsp;вашем роде</em></h2>
+      <p class="lead muted">Не&nbsp;таблица имён, а&nbsp;история семьи: документы целиком, расшифровки, карты и&nbsp;глава о&nbsp;каждом предке. Ниже четыре настоящих отчёта, по&nbsp;одному на&nbsp;каждое исследование. Это одна семья, Тупиковы: они разрешили показать книги целиком.</p>
     </div>
-    <figure class="rodfan-wrap" id="rodFanWrap">
-      <svg id="rodFan" class="rodfan" viewBox="-330 -330 660 660" role="img" aria-label="Пример веерного древа: в центре вы, вокруг семь поколений предков, всего 254 человека; прямая линия уходит к 1615 году"></svg>
-      <figcaption class="rodfan-legend">
-        <p class="rodfan-count"><b id="rodCount" class="num">0</b> из&nbsp;254 предков найдено</p>
-        <ul class="rodfan-keys"><li><i class="k-found"></i>найден в&nbsp;архивах</li><li><i class="k-blank"></i>белое пятно</li><li><i class="k-line"></i>прямая линия до&nbsp;1615 года</li></ul>
-        <p class="ref">Пример исследования на&nbsp;семь поколений. <span class="hint-mouse">Наведите</span><span class="hint-touch">Нажмите</span> на&nbsp;предка&nbsp;— покажем, где его ищут.</p>
-      </figcaption>
-    </figure>
+
+    <div id="bookRoot">
+      <div class="book-tabs" role="tablist" aria-label="Примеры отчётов">
+        <button class="book-tab bt-ekspertiza" type="button" role="tab" id="bt-ekspertiza" aria-controls="br-ekspertiza" aria-selected="true"><b>Экспертиза</b><small>50 страниц</small></button>
+        <button class="book-tab bt-do-1800" type="button" role="tab" id="bt-do-1800" aria-controls="br-do-1800" aria-selected="false" tabindex="-1"><b>До&nbsp;1800 года</b><small>96 страниц</small></button>
+        <button class="book-tab bt-polnoe" type="button" role="tab" id="bt-polnoe" aria-controls="br-polnoe" aria-selected="false" tabindex="-1"><b>Полное исследование</b><small>135 страниц</small></button>
+        <button class="book-tab bt-sudba" type="button" role="tab" id="bt-sudba" aria-controls="br-sudba" aria-selected="false" tabindex="-1"><b>Судьба предка</b><small>38 страниц</small></button>
+      </div>
+      <div class="book-report" id="br-ekspertiza" role="tabpanel" aria-labelledby="bt-ekspertiza" data-html="/otchet-ekspertiza/" data-pdf="/otchety/ekspertiza.pdf" data-dl="Пример отчёта Экспертиза.pdf">
+        <p class="book-name">Экспертиза <span>· 50 страниц</span></p>
+        <div class="book">
+          <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление." data-pages="с. 1">
+            <div class="book-page book-blank" aria-hidden="true"></div>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-001-560.webp" srcset="/img/kniga-str/ekspertiza-001-560.webp 560w, /img/kniga-str/ekspertiza-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление."></figure>
+          </div>
+          <div class="book-spread" data-title="Ваш вопрос · Короткий ответ" data-text="Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано." data-pages="с. 3–4">
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-003-560.webp" srcset="/img/kniga-str/ekspertiza-003-560.webp 560w, /img/kniga-str/ekspertiza-003.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ваш вопрос. Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-004-560.webp" srcset="/img/kniga-str/ekspertiza-004-560.webp 560w, /img/kniga-str/ekspertiza-004.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Короткий ответ. Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано."></figure>
+          </div>
+          <div class="book-spread" data-title="Родословное древо · 27 документов" data-text="Четыре поколения на одном листе и все документы, на которых держится ответ." data-pages="с. 7–8">
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-007-560.webp" srcset="/img/kniga-str/ekspertiza-007-560.webp 560w, /img/kniga-str/ekspertiza-007.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Родословное древо. Четыре поколения на одном листе и все документы, на которых держится ответ."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-008-560.webp" srcset="/img/kniga-str/ekspertiza-008-560.webp 560w, /img/kniga-str/ekspertiza-008.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="27 документов. Четыре поколения на одном листе и все документы, на которых держится ответ."></figure>
+          </div>
+          <div class="book-spread" data-title="Глава о предке · Жизнь по годам" data-text="У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах." data-pages="с. 16 и 19">
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-016-560.webp" srcset="/img/kniga-str/ekspertiza-016-560.webp 560w, /img/kniga-str/ekspertiza-016.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о предке. У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-019-560.webp" srcset="/img/kniga-str/ekspertiza-019-560.webp 560w, /img/kniga-str/ekspertiza-019.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Жизнь по годам. У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах."></figure>
+          </div>
+          <div class="book-spread" data-title="Карточка лазарета · Что ещё можно найти" data-text="Находки, которых семья не ждала, и честный список того, что можно искать дальше." data-pages="с. 35 и 48">
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-035-560.webp" srcset="/img/kniga-str/ekspertiza-035-560.webp 560w, /img/kniga-str/ekspertiza-035.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Карточка лазарета. Находки, которых семья не ждала, и честный список того, что можно искать дальше."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-048-560.webp" srcset="/img/kniga-str/ekspertiza-048-560.webp 560w, /img/kniga-str/ekspertiza-048.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что ещё можно найти. Находки, которых семья не ждала, и честный список того, что можно искать дальше."></figure>
+          </div>
+        </div>
+      </div>
+      <div class="book-report" id="br-do-1800" role="tabpanel" aria-labelledby="bt-do-1800" data-html="/otchet-do-1800/" data-pdf="/otchety/do-1800.pdf" data-dl="Пример отчёта До 1800 года.pdf" hidden>
+        <p class="book-name">До 1800 года <span>· 96 страниц</span></p>
+        <div class="book">
+          <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«До 1800 года»: одна фамилия, семь поколений. У этого отчёта зелёное оформление." data-pages="с. 1">
+            <div class="book-page book-blank" aria-hidden="true"></div>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-001-560.webp" srcset="/img/kniga-str/do-1800-001-560.webp 560w, /img/kniga-str/do-1800-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «До 1800 года»: одна фамилия, семь поколений. У этого отчёта зелёное оформление."></figure>
+          </div>
+          <div class="book-spread" data-title="Род в цифрах · Древо прямой линии" data-text="Семь поколений и 67 документов. На древе прямые предки вместе с жёнами, братьями и сёстрами." data-pages="с. 5–6">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-005-560.webp" srcset="/img/kniga-str/do-1800-005-560.webp 560w, /img/kniga-str/do-1800-005.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Род в цифрах. Семь поколений и 67 документов. На древе прямые предки вместе с жёнами, братьями и сёстрами."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-006-560.webp" srcset="/img/kniga-str/do-1800-006-560.webp 560w, /img/kniga-str/do-1800-006.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Древо прямой линии. Семь поколений и 67 документов. На древе прямые предки вместе с жёнами, братьями и сёстрами."></figure>
+          </div>
+          <div class="book-spread" data-title="Деревня на карте 1798 года · Большие Ярки" data-text="Где жила семья: старые карты, деревня по фамилии и село, которое из неё выросло." data-pages="с. 9–10">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-009-560.webp" srcset="/img/kniga-str/do-1800-009-560.webp 560w, /img/kniga-str/do-1800-009.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Деревня на карте 1798 года. Где жила семья: старые карты, деревня по фамилии и село, которое из неё выросло."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-010-560.webp" srcset="/img/kniga-str/do-1800-010-560.webp 560w, /img/kniga-str/do-1800-010.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Большие Ярки. Где жила семья: старые карты, деревня по фамилии и село, которое из неё выросло."></figure>
+          </div>
+          <div class="book-spread" data-title="Глава о предке · Три поколения на двух листах" data-text="Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения." data-pages="с. 14 и 16">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-014-560.webp" srcset="/img/kniga-str/do-1800-014-560.webp 560w, /img/kniga-str/do-1800-014.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о предке. Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-016-560.webp" srcset="/img/kniga-str/do-1800-016-560.webp 560w, /img/kniga-str/do-1800-016.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Три поколения на двух листах. Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения."></figure>
+          </div>
+          <div class="book-spread" data-title="Проект церкви 1914 года · Что ещё можно найти" data-text="Что окружало семью, и куда можно вести поиск дальше." data-pages="с. 12 и 93">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-012-560.webp" srcset="/img/kniga-str/do-1800-012-560.webp 560w, /img/kniga-str/do-1800-012.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Проект церкви 1914 года. Что окружало семью, и куда можно вести поиск дальше."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-093-560.webp" srcset="/img/kniga-str/do-1800-093-560.webp 560w, /img/kniga-str/do-1800-093.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что ещё можно найти. Что окружало семью, и куда можно вести поиск дальше."></figure>
+          </div>
+        </div>
+      </div>
+      <div class="book-report" id="br-polnoe" role="tabpanel" aria-labelledby="bt-polnoe" data-html="/otchet-polnoe/" data-pdf="/otchety/polnoe.pdf" data-dl="Пример отчёта Полное исследование.pdf" hidden>
+        <p class="book-name">Полное исследование <span>· 135 страниц</span></p>
+        <div class="book">
+          <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление." data-pages="с. 1">
+            <div class="book-page book-blank" aria-hidden="true"></div>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-001-560.webp" srcset="/img/kniga-str/polnoe-001-560.webp 560w, /img/kniga-str/polnoe-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление."></figure>
+          </div>
+          <div class="book-spread" data-title="Имена из подлинников · Древо прямой линии" data-text="Имена предков, вырезанные из старых документов, почерком писарей. На древе 71 человек, десять поколений." data-pages="с. 2 и 6">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-002-560.webp" srcset="/img/kniga-str/polnoe-002-560.webp 560w, /img/kniga-str/polnoe-002.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Имена из подлинников. Имена предков, вырезанные из старых документов, почерком писарей. На древе 71 человек, десять поколений."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-006-560.webp" srcset="/img/kniga-str/polnoe-006-560.webp 560w, /img/kniga-str/polnoe-006.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Древо прямой линии. Имена предков, вырезанные из старых документов, почерком писарей. На древе 71 человек, десять поколений."></figure>
+          </div>
+          <div class="book-spread" data-title="91 документ · Глава первая" data-text="Все документы, на которых держится книга, и первая глава: солдат Иван, начало XVIII века." data-pages="с. 7 и 9">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-007-560.webp" srcset="/img/kniga-str/polnoe-007-560.webp 560w, /img/kniga-str/polnoe-007.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="91 документ. Все документы, на которых держится книга, и первая глава: солдат Иван, начало XVIII века."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-009-560.webp" srcset="/img/kniga-str/polnoe-009-560.webp 560w, /img/kniga-str/polnoe-009.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава первая. Все документы, на которых держится книга, и первая глава: солдат Иван, начало XVIII века."></figure>
+          </div>
+          <div class="book-spread" data-title="Дорога Василия · Деревня Тупикова" data-text="Путь семьи на старых картах: переезд 1762 года и деревня, которую назвали по фамилии." data-pages="с. 18 и 26">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-018-560.webp" srcset="/img/kniga-str/polnoe-018-560.webp 560w, /img/kniga-str/polnoe-018.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Дорога Василия. Путь семьи на старых картах: переезд 1762 года и деревня, которую назвали по фамилии."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-026-560.webp" srcset="/img/kniga-str/polnoe-026-560.webp 560w, /img/kniga-str/polnoe-026.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Деревня Тупикова. Путь семьи на старых картах: переезд 1762 года и деревня, которую назвали по фамилии."></figure>
+          </div>
+          <div class="book-spread" data-title="Глава о прадеде · Война по датам" data-text="Прадед Семён и его Первая мировая, день за днём по журналу полка." data-pages="с. 98 и 101">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-098-560.webp" srcset="/img/kniga-str/polnoe-098-560.webp 560w, /img/kniga-str/polnoe-098.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о прадеде. Прадед Семён и его Первая мировая, день за днём по журналу полка."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-101-560.webp" srcset="/img/kniga-str/polnoe-101-560.webp 560w, /img/kniga-str/polnoe-101.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Война по датам. Прадед Семён и его Первая мировая, день за днём по журналу полка."></figure>
+          </div>
+          <div class="book-spread" data-title="Лесенка возрастов · Что осталось открытым" data-text="Как мы проверяем каждое родство и что ещё можно найти." data-pages="с. 129 и 131">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-129-560.webp" srcset="/img/kniga-str/polnoe-129-560.webp 560w, /img/kniga-str/polnoe-129.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Лесенка возрастов. Как мы проверяем каждое родство и что ещё можно найти."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-131-560.webp" srcset="/img/kniga-str/polnoe-131-560.webp 560w, /img/kniga-str/polnoe-131.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что осталось открытым. Как мы проверяем каждое родство и что ещё можно найти."></figure>
+          </div>
+        </div>
+      </div>
+      <div class="book-report" id="br-sudba" role="tabpanel" aria-labelledby="bt-sudba" data-html="/otchet-sudba/" data-pdf="/otchety/sudba.pdf" data-dl="Пример отчёта Судьба предка.pdf" hidden>
+        <p class="book-name">Судьба предка <span>· 38 страниц</span></p>
+        <div class="book">
+          <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Судьба предка»: один человек и его война. У этого отчёта оформление цвета хаки." data-pages="с. 1">
+            <div class="book-page book-blank" aria-hidden="true"></div>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-001-560.webp" srcset="/img/kniga-str/sudba-001-560.webp 560w, /img/kniga-str/sudba-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Судьба предка»: один человек и его война. У этого отчёта оформление цвета хаки."></figure>
+          </div>
+          <div class="book-spread" data-title="Ваш вопрос · Короткий ответ" data-text="Вопрос семьи и ответ на одной странице." data-pages="с. 3–4">
+            <figure class="book-page"><img src="/img/kniga-str/sudba-003-560.webp" srcset="/img/kniga-str/sudba-003-560.webp 560w, /img/kniga-str/sudba-003.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ваш вопрос. Вопрос семьи и ответ на одной странице."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-004-560.webp" srcset="/img/kniga-str/sudba-004-560.webp 560w, /img/kniga-str/sudba-004.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Короткий ответ. Вопрос семьи и ответ на одной странице."></figure>
+          </div>
+          <div class="book-spread" data-title="Дорога на фронт · Первые дни в Польше" data-text="Путь полка по точкам из журнала боевых действий." data-pages="с. 18–19">
+            <figure class="book-page"><img src="/img/kniga-str/sudba-018-560.webp" srcset="/img/kniga-str/sudba-018-560.webp 560w, /img/kniga-str/sudba-018.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Дорога на фронт. Путь полка по точкам из журнала боевых действий."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-019-560.webp" srcset="/img/kniga-str/sudba-019-560.webp 560w, /img/kniga-str/sudba-019.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Первые дни в Польше. Путь полка по точкам из журнала боевых действий."></figure>
+          </div>
+          <div class="book-spread" data-title="Карточка лазарета · Ночь на Стоходе" data-text="Карточка о ранении и та самая ночь, описанная в журнале полка." data-pages="с. 21 и 24">
+            <figure class="book-page"><img src="/img/kniga-str/sudba-021-560.webp" srcset="/img/kniga-str/sudba-021-560.webp 560w, /img/kniga-str/sudba-021.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Карточка лазарета. Карточка о ранении и та самая ночь, описанная в журнале полка."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-024-560.webp" srcset="/img/kniga-str/sudba-024-560.webp 560w, /img/kniga-str/sudba-024.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ночь на Стоходе. Карточка о ранении и та самая ночь, описанная в журнале полка."></figure>
+          </div>
+          <div class="book-spread" data-title="Награды на снимке · Двор Семёна в 1935 году" data-text="Что видно на фотографии и как семья жила после войны." data-pages="с. 27 и 30">
+            <figure class="book-page"><img src="/img/kniga-str/sudba-027-560.webp" srcset="/img/kniga-str/sudba-027-560.webp 560w, /img/kniga-str/sudba-027.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Награды на снимке. Что видно на фотографии и как семья жила после войны."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-030-560.webp" srcset="/img/kniga-str/sudba-030-560.webp 560w, /img/kniga-str/sudba-030.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Двор Семёна в 1935 году. Что видно на фотографии и как семья жила после войны."></figure>
+          </div>
+        </div>
+      </div>
+      <div class="book-cap" aria-live="polite"><b id="bookTitle">Обложка</b><p id="bookText">«Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление.</p></div>
+      <div class="book-ctrl" id="bookCtrl" hidden>
+        <button type="button" data-dir="-1" aria-label="Предыдущий разворот"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <output id="bookPos">1 из 5</output>
+        <button type="button" data-dir="1" aria-label="Следующий разворот"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+      <p class="book-links" id="bookLinks"><a class="go" href="/otchet-ekspertiza/">Открыть отчёт целиком <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="go" href="/otchety/ekspertiza.pdf" download="Пример отчёта Экспертиза.pdf">Скачать PDF</a></p>
+    </div>
+
+    <ul class="book-facts">
+      <li><b>Книга приходит в&nbsp;электронном виде</b><span>PDF, который удобно читать с&nbsp;телефона и&nbsp;пересылать родным. Печатную книгу в&nbsp;твёрдой обложке закажем в&nbsp;типографии по&nbsp;желанию.</span></li>
+      <li><b>Оформление на&nbsp;ваш вкус</b><span>Цвет книги и&nbsp;шрифт подберём под&nbsp;вашу семью. Посмотрите: у&nbsp;каждого отчёта выше своё оформление.</span></li>
+      <li><b>Отчёт каждый месяц</b><span>Книгу получаете в&nbsp;конце, а&nbsp;раз в&nbsp;месяц присылаем короткий отчёт: где искали, что нашли и&nbsp;что дальше.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================ ЦЕНЫ ============================ -->
+<section class="s g-paper" id="ceny" aria-labelledby="price-h" data-cur="rub">
+  <div class="wrap">
+    <div class="head">
+      <h2 class="h2" id="price-h">Тарифы исследований</h2>
+      <p class="lead muted">Пять исследований: от&nbsp;ответа на&nbsp;один вопрос до&nbsp;всех четырёх фамилий ваших бабушек и&nbsp;дедушек. Сначала&nbsp;— бесплатная оценка: скажем, что реально найти по&nbsp;вашей семье, и&nbsp;только потом обсудим стоимость. Платить можно частями, по&nbsp;этапам работы.</p>
+    </div>
+    <div class="price-top">
+      <div class="cur" role="radiogroup" aria-label="Где вы живёте">
+        <label><input type="radio" name="cur" value="rub" checked><span>Россия, ₽</span></label>
+        <label><input type="radio" name="cur" value="eur"><span>Другая страна, €</span></label>
+      </div>
+      <p class="small muted" data-cur-show="eur" hidden data-todo="Цены в евро: подтвердить">Цены в&nbsp;евро&nbsp;— для клиентов из&nbsp;других стран.</p>
+    </div>
+    <ol class="ledger">
+      <li>
+        <div><h3>Экспертиза</h3><span class="term">1–2 месяца</span></div>
+        <div class="what"><p class="short">Ответ на&nbsp;один вопрос о&nbsp;семье, одно-два поколения</p><ul><li>один вопрос о&nbsp;семье: например, кем были родители прадеда</li><li>одно или два поколения: рождение, свадьба, дети, братья и&nbsp;сёстры</li><li>ответ, можно&nbsp;ли идти дальше и&nbsp;сколько это стоит</li><li>отчёт в&nbsp;PDF и&nbsp;копии документов</li></ul><p class="ex">Пример: <a href="/otchet-ekspertiza/">готовый отчёт, 50&nbsp;страниц</a></p></div>
+        <p class="sum num"><span data-rub>от 35&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 390&nbsp;€</span></p>
+        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Экспертиза». ">Начать с&nbsp;оценки</a></div>
+      </li>
+      <li>
+        <div><h3>До&nbsp;1800 года</h3><span class="term">3–5 месяцев</span></div>
+        <div class="what"><p class="short">Одна фамилия вглубь, обычно пять–семь поколений</p><ul><li>одна фамилия, обычно пять–семь поколений, если сохранились книги</li><li>жёны и&nbsp;дети в&nbsp;каждом поколении, а&nbsp;не&nbsp;только прямые предки</li><li>схема семьи и&nbsp;отчёт со&nbsp;ссылками на&nbsp;архивы</li></ul><p class="ex">Пример: <a href="/otchet-do-1800/">готовый отчёт, 96&nbsp;страниц</a> и&nbsp;<a href="/img/revizskaya-1858.webp" data-view data-explain="ex-reviz" data-cap="Ревизская сказка 1858 года">ревизская сказка с&nbsp;расшифровкой</a></p></div>
+        <p class="sum num"><span data-rub>от 85&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 950&nbsp;€</span></p>
+        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «До&nbsp;1800 года». ">Начать с&nbsp;оценки</a></div>
+      </li>
+      <li>
+        <div><h3>Полное исследование</h3><span class="term">6–8 месяцев</span></div>
+        <div class="what"><p class="short">Одна фамилия до&nbsp;самых ранних документов</p><ul><li>одна фамилия до&nbsp;самых ранних документов, которые сохранились</li><li>откуда семья приехала и&nbsp;чем занималась</li><li>древо и&nbsp;подробный отчёт с&nbsp;источниками</li></ul><p class="ex">Пример: <a href="/otchet-polnoe/">готовый отчёт, 135&nbsp;страниц</a></p></div>
+        <p class="sum num"><span data-rub>от 150&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</span></p>
+        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Полное исследование». ">Начать с&nbsp;оценки</a></div>
+      </li>
+      <li>
+        <div><h3>Судьба предка</h3><span class="term">1–2 месяца</span></div>
+        <div class="what"><p class="short">Один человек: война, плен, ссылка, раскулачивание</p><ul><li>один человек: война, плен, ссылка или раскулачивание</li><li>документы и&nbsp;рассказ по&nbsp;датам</li><li>что ещё можно найти и&nbsp;в&nbsp;каком архиве</li></ul><p class="ex">Пример: <a href="/otchet-sudba/">готовый отчёт, 38&nbsp;страниц</a></p></div>
+        <p class="sum num"><span data-rub>от 45&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 490&nbsp;€</span></p>
+        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Судьба предка». ">Начать с&nbsp;оценки</a></div>
+      </li>
+      <li>
+        <div><h3>Четыре рода</h3><span class="term">около года</span></div>
+        <div class="what"><p class="short">Фамилии всех бабушек и&nbsp;дедушек, общее древо</p><ul><li>фамилии всех бабушек и&nbsp;дедушек</li><li>каждая до&nbsp;самых ранних документов, которые сохранились</li><li>общее древо</li></ul><p class="ex">Пример одной фамилии из&nbsp;четырёх: <a href="/otchet-polnoe/">готовый отчёт, 135&nbsp;страниц</a></p></div>
+        <p class="sum num"><span data-rub>от 480&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 5&nbsp;300&nbsp;€</span></p>
+        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Четыре рода». ">Начать с&nbsp;оценки</a></div>
+      </li>
+    </ol>
+    <div class="price-notes">
+      <div class="pay">
+        <p><b>Оплата</b> из&nbsp;любой страны, частями&nbsp;— по&nbsp;этапам работы. Детали обсудим в&nbsp;переписке.</p>
+        <p><b>Продолжить можно потом.</b> Перешли на&nbsp;следующее исследование в&nbsp;течение трёх месяцев&nbsp;— доплачиваете только разницу.</p>
+        <p><b>Несколько фамилий</b> дешевле: вторая со&nbsp;скидкой 20%, третья и&nbsp;четвёртая&nbsp;— 30%.</p>
+        <p><b>Книга в&nbsp;электронном виде</b> входит в&nbsp;любой тариф. Печатную книгу и&nbsp;настенное древо сделаем по&nbsp;желанию, цену скажем вместе с&nbsp;оценкой.</p>
+        <p><b>Личный кабинет</b>&nbsp;— по&nbsp;желанию, к&nbsp;любому тарифу за&nbsp;доплату. <a href="#kabinet">Что это</a></p>
+        <p><b>Фильм о&nbsp;семье</b>&nbsp;— отдельно или вместе с&nbsp;исследованием, стоимость рассчитываем под&nbsp;каждую семью. <a href="/film/">Подробнее</a></p>
+        <p data-cur-show="eur" hidden data-todo="Цены в евро: подтвердить">Подарочная карта на&nbsp;100, 250 или 500&nbsp;€ целиком идёт в&nbsp;оплату любого исследования.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ КАК РАБОТАЕМ ============================ -->
+<section class="s g-desk" id="etapy" aria-labelledby="steps-h" style="--pool-x:30%;--pool-y:30%">
+  <div class="wrap process-grid">
+    <div class="head">
+      <h2 class="h2" id="steps-h">Как мы работаем</h2>
+      <p class="lead muted">Шесть этапов от&nbsp;первого вопроса до&nbsp;готовой книги. Платить можно по&nbsp;этапам, а&nbsp;раз в&nbsp;месяц присылаем отчёт: где искали, что нашли и&nbsp;что дальше.</p>
+      <a class="go" href="#zayavka">Начать с&nbsp;бесплатной оценки <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <ol class="steps" id="steps">
+      <li><span class="n">1</span><div><h3>Заявка и&nbsp;бесплатная оценка</h3><p>Вы&nbsp;рассказываете, что знаете о&nbsp;семье. Мы&nbsp;честно говорим, что реально найти по&nbsp;вашим данным, и&nbsp;только потом обсуждаем стоимость. Если архивы не&nbsp;сохранились&nbsp;— предупредим заранее.</p><span class="tag">Часто хватает имён бабушек и&nbsp;дедушек</span></div></li>
+      <li><span class="n">2</span><div><h3>Анализ исходных данных</h3><p>Изучаем документы, фотографии и&nbsp;рассказы семьи. Определяем географию поиска и&nbsp;нужные архивы.</p></div></li>
+      <li><span class="n">3</span><div><h3>Архивные изыскания</h3><p>Метрические книги, ревизские сказки, исповедные ведомости, переписи. Работаем с&nbsp;архивами России и&nbsp;соседних стран: Украины, Беларуси, Молдовы, Прибалтики.</p><span class="tag">Раз в&nbsp;месяц&nbsp;— отчёт о&nbsp;том, что сделано</span></div></li>
+      <li><span class="n">4</span><div><h3>Расшифровка документов</h3><p>Читаем скоропись XVII–XVIII веков и&nbsp;дореволюционные записи и&nbsp;переводим их на&nbsp;понятный язык, строка в&nbsp;строку.</p></div></li>
+      <li><span class="n">5</span><div><h3>Родословная и&nbsp;отчёт</h3><p>Составляем родословную и&nbsp;отчёт, где у&nbsp;каждого факта есть ссылка на&nbsp;архивный источник.</p></div></li>
+      <li><span class="n">6</span><div><h3>Книга и&nbsp;материалы</h3><p>Присылаем книгу в&nbsp;электронном виде, копии документов и&nbsp;материалы исследования. Печатную книгу&nbsp;— по&nbsp;желанию. И&nbsp;остаёмся на&nbsp;связи.</p></div></li>
+    </ol>
   </div>
 </section>
 
@@ -297,145 +551,11 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   </div>
 </section>
 
-<!-- ============================ ОТЧЁТ-КНИГА ============================ -->
-<section class="s g-paper book-sec" id="otchet" aria-labelledby="book-h">
-  <div class="wrap">
-    <div class="head">
-      <h2 class="h2" id="book-h">Главное, что вы получите,&nbsp;— <em>отчёт-книга</em></h2>
-      <p class="lead muted">Не&nbsp;таблица имён, а&nbsp;история рода: документы, расшифровки, карты, главы о&nbsp;предках и&nbsp;хронология. Это страницы двух настоящих отчётов. Скрыты только фамилии и&nbsp;имена живых людей: мы&nbsp;работаем по&nbsp;соглашению о&nbsp;конфиденциальности.</p>
-    </div>
-
-    <div id="bookRoot">
-      <div class="book-tabs" role="tablist" aria-label="Отчёты">
-        <button class="book-tab" type="button" role="tab" id="bt-hronika" aria-controls="br-hronika" aria-selected="true"><b>Хроника семьи</b><small>готовая книга, 64 страницы</small></button>
-        <button class="book-tab" type="button" role="tab" id="bt-tri-roda" aria-controls="br-tri-roda" aria-selected="false" tabindex="-1"><b>Три рода</b><small>отчёт, 81 страница</small></button>
-      </div>
-      <div class="book-report" id="br-hronika" role="tabpanel" aria-labelledby="bt-hronika">
-        <p class="book-name">Хроника семьи <span>· готовая книга, 64 страницы</span></p>
-        <div class="book">
-          <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="Обложка готовой книги «Хроника семьи». Фамилию семьи на&nbsp;обложке не&nbsp;показываем." data-pages="с. 1">
-            <div class="book-page book-blank" aria-hidden="true"></div>
-            <figure class="book-page"><img src="/img/otchety/hronika-01-oblozhka-560.webp" srcset="/img/otchety/hronika-01-oblozhka-560.webp 560w, /img/otchety/hronika-01-oblozhka.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Обложка. Обложка готовой книги «Хроника семьи». Фамилию семьи на&nbsp;обложке не&nbsp;показываем."></figure>
-          </div>
-          <div class="book-spread" data-title="Род в цифрах · Две линии одной семьи" data-text="Главное на одной странице: поколения, найденные документы, ключевые даты. Родословная схема: две линии, которые сходятся в одной семье." data-pages="с. 3–4">
-            <figure class="book-page"><img src="/img/otchety/hronika-03-rod-v-cifrah-560.webp" srcset="/img/otchety/hronika-03-rod-v-cifrah-560.webp 560w, /img/otchety/hronika-03-rod-v-cifrah.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Род в цифрах. Главное на одной странице: поколения, найденные документы, ключевые даты."></figure>
-            <figure class="book-page"><img src="/img/otchety/hronika-04-dve-linii-560.webp" srcset="/img/otchety/hronika-04-dve-linii-560.webp 560w, /img/otchety/hronika-04-dve-linii.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Две линии одной семьи. Родословная схема: две линии, которые сходятся в одной семье."></figure>
-          </div>
-          <div class="book-spread" data-title="Дорога за Урал, 1909 · Станция Ояш" data-text="Как семья переселялась в Сибирь: маршрут от Тамбовской губернии до Оби. Станция, на которой сходили переселенцы. Снимок из альбома 1899 года." data-pages="с. 8–9">
-            <figure class="book-page"><img src="/img/otchety/hronika-08-doroga-za-ural-560.webp" srcset="/img/otchety/hronika-08-doroga-za-ural-560.webp 560w, /img/otchety/hronika-08-doroga-za-ural.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Дорога за Урал, 1909. Как семья переселялась в Сибирь: маршрут от Тамбовской губернии до Оби."></figure>
-            <figure class="book-page"><img src="/img/otchety/hronika-09-stanciya-oyash-560.webp" srcset="/img/otchety/hronika-09-stanciya-oyash-560.webp 560w, /img/otchety/hronika-09-stanciya-oyash.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Станция Ояш. Станция, на которой сходили переселенцы. Снимок из альбома 1899 года."></figure>
-          </div>
-          <div class="book-spread" data-title="Глава о предке · Две линии сходятся" data-text="Каждому предку&nbsp;— своя глава: документы, расшифровки, рассказ о жизни. Глава о том, как встретились две линии рода." data-pages="с. 15 и 30">
-            <figure class="book-page"><img src="/img/otchety/hronika-15-glava-560.webp" srcset="/img/otchety/hronika-15-glava-560.webp 560w, /img/otchety/hronika-15-glava.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Глава о предке. Каждому предку&nbsp;— своя глава: документы, расшифровки, рассказ о жизни."></figure>
-            <figure class="book-page"><img src="/img/otchety/hronika-30-dve-linii-shodyatsya-560.webp" srcset="/img/otchety/hronika-30-dve-linii-shodyatsya-560.webp 560w, /img/otchety/hronika-30-dve-linii-shodyatsya.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Две линии сходятся. Глава о том, как встретились две линии рода."></figure>
-          </div>
-          <div class="book-spread" data-title="Хронология рода · Куда ведут следы" data-text="События семьи на фоне истории страны и края. Каждая линия книги обрывается у порога другого архива: что можно искать дальше." data-pages="с. 33 и 35">
-            <figure class="book-page"><img src="/img/otchety/hronika-33-hronologiya-560.webp" srcset="/img/otchety/hronika-33-hronologiya-560.webp 560w, /img/otchety/hronika-33-hronologiya.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Хронология рода. События семьи на фоне истории страны и края."></figure>
-            <figure class="book-page"><img src="/img/otchety/hronika-35-kuda-vedut-sledy-560.webp" srcset="/img/otchety/hronika-35-kuda-vedut-sledy-560.webp 560w, /img/otchety/hronika-35-kuda-vedut-sledy.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1415" loading="lazy" alt="Куда ведут следы. Каждая линия книги обрывается у порога другого архива: что можно искать дальше."></figure>
-          </div>
-        </div>
-      </div>
-      <div class="book-report" id="br-tri-roda" role="tabpanel" aria-labelledby="bt-tri-roda" hidden>
-        <p class="book-name">Три рода <span>· отчёт, 81 страница</span></p>
-        <div class="book">
-          <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="Отчёт по трём родам из Бессарабии. Фамилии скрыты." data-pages="с. 1">
-            <div class="book-page book-blank" aria-hidden="true"></div>
-            <figure class="book-page"><img src="/img/otchety/promezh-01-oblozhka-560.webp" srcset="/img/otchety/promezh-01-oblozhka-560.webp 560w, /img/otchety/promezh-01-oblozhka.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Обложка. Отчёт по трём родам из Бессарабии. Фамилии скрыты."></figure>
-          </div>
-          <div class="book-spread" data-title="Земля и люди · Буджак на карте 1821 года" data-text="Часть первая: степной край между Дунаем и Днестром, где жили три рода. Генеральная карта Бессарабской области, 1821 год." data-pages="с. 4 и 6">
-            <figure class="book-page"><img src="/img/otchety/promezh-04-zemlya-i-lyudi-560.webp" srcset="/img/otchety/promezh-04-zemlya-i-lyudi-560.webp 560w, /img/otchety/promezh-04-zemlya-i-lyudi.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Земля и люди. Часть первая: степной край между Дунаем и Днестром, где жили три рода."></figure>
-            <figure class="book-page"><img src="/img/otchety/promezh-06-budzhak-1821-560.webp" srcset="/img/otchety/promezh-06-budzhak-1821-560.webp 560w, /img/otchety/promezh-06-budzhak-1821.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Буджак на карте 1821 года. Генеральная карта Бессарабской области, 1821 год."></figure>
-          </div>
-          <div class="book-spread" data-title="Бессарабская губерния в 1883 году · Аккерман на старых снимках" data-text="Карта Бессарабской губернии, литография 1883 года. Аккерманская крепость и Тургеневская пристань на открытках начала XX века." data-pages="с. 7 и 9">
-            <figure class="book-page"><img src="/img/otchety/promezh-07-bessarabiya-1883-560.webp" srcset="/img/otchety/promezh-07-bessarabiya-1883-560.webp 560w, /img/otchety/promezh-07-bessarabiya-1883.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Бессарабская губерния в 1883 году. Карта Бессарабской губернии, литография 1883 года."></figure>
-            <figure class="book-page"><img src="/img/otchety/promezh-09-akkerman-560.webp" srcset="/img/otchety/promezh-09-akkerman-560.webp 560w, /img/otchety/promezh-09-akkerman.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Аккерман на старых снимках. Аккерманская крепость и Тургеневская пристань на открытках начала XX века."></figure>
-          </div>
-          <div class="book-spread" data-title="Прямые предки по трём родам · Три рода&nbsp;— в цифрах" data-text="Древо прямых предков: три рода сходятся в одной семье, имена скрыты. Поколения, самые ранние годы рождения, три государства за сто лет, 50+ документов." data-pages="с. 21–22">
-            <figure class="book-page"><img src="/img/otchety/promezh-21-pryamye-predki-560.webp" srcset="/img/otchety/promezh-21-pryamye-predki-560.webp 560w, /img/otchety/promezh-21-pryamye-predki.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Прямые предки по трём родам. Древо прямых предков: три рода сходятся в одной семье. Имена скрыты."></figure>
-            <figure class="book-page"><img src="/img/otchety/promezh-22-tri-roda-v-cifrah-560.webp" srcset="/img/otchety/promezh-22-tri-roda-v-cifrah-560.webp 560w, /img/otchety/promezh-22-tri-roda-v-cifrah.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Три рода&nbsp;— в цифрах. Поколения, самые ранние годы рождения, три государства за сто лет, 50+ документов."></figure>
-          </div>
-          <div class="book-spread" data-title="Ранение под Луцком, 1916 год · Где сходятся линии" data-text="Карточки лазаретной картотеки 1916 года: ранение прадеда на австрийском фронте. Часть пятая отчёта: все три рода сходятся в одной семье." data-pages="с. 43 и 70">
-            <figure class="book-page"><img src="/img/otchety/promezh-43-ranenie-1916-560.webp" srcset="/img/otchety/promezh-43-ranenie-1916-560.webp 560w, /img/otchety/promezh-43-ranenie-1916.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Ранение под Луцком, 1916 год. Карточки лазаретной картотеки 1916 года: ранение прадеда на австрийском фронте."></figure>
-            <figure class="book-page"><img src="/img/otchety/promezh-70-gde-shodyatsya-linii-560.webp" srcset="/img/otchety/promezh-70-gde-shodyatsya-linii-560.webp 560w, /img/otchety/promezh-70-gde-shodyatsya-linii.webp 1000w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1000" height="1413" loading="lazy" alt="Где сходятся линии. Часть пятая отчёта: все три рода сходятся в одной семье."></figure>
-          </div>
-        </div>
-      </div>
-      <div class="book-cap" aria-live="polite"><b id="bookTitle">Обложка</b><p id="bookText">Обложка готовой книги «Хроника семьи». Фамилию семьи на&nbsp;обложке не&nbsp;показываем.</p></div>
-      <div class="book-ctrl" id="bookCtrl" hidden>
-        <button type="button" data-dir="-1" aria-label="Предыдущий разворот"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
-        <output id="bookPos">1 из 5</output>
-        <button type="button" data-dir="1" aria-label="Следующий разворот"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<!-- ============================ ЦЕНЫ ============================ -->
-<section class="s g-paper" id="ceny" aria-labelledby="price-h" data-cur="rub">
-  <div class="wrap">
-    <div class="head">
-      <h2 class="h2" id="price-h">Пакеты и&nbsp;цены</h2>
-      <p class="lead muted">Сначала&nbsp;— бесплатная оценка: скажем, что реально найти по&nbsp;вашей семье, и&nbsp;только потом обсудим стоимость. Платить можно частями, по&nbsp;этапам работы.</p>
-    </div>
-    <div class="price-top">
-      <div class="cur" role="radiogroup" aria-label="Где вы живёте">
-        <label><input type="radio" name="cur" value="rub" checked><span>Россия, ₽</span></label>
-        <label><input type="radio" name="cur" value="eur"><span>Другая страна, €</span></label>
-      </div>
-      <p class="small muted" data-cur-show="eur" hidden data-todo="Цены в евро: подтвердить">Цены в&nbsp;евро&nbsp;— для клиентов из&nbsp;других стран.</p>
-    </div>
-    <ol class="ledger">
-      <li>
-        <div><h3>Экспертиза</h3><span class="term">1–2 месяца</span></div>
-        <div class="what"><ul><li>один вопрос о&nbsp;семье: например, кем были родители прадеда</li><li>одно или два поколения: рождение, свадьба, дети, братья и&nbsp;сёстры</li><li>ответ, можно&nbsp;ли идти дальше и&nbsp;сколько это стоит</li><li>отчёт в&nbsp;PDF и&nbsp;копии документов</li></ul><p class="ex">Пример: <a href="/otchet-ekspertiza/">готовый отчёт, 35&nbsp;страниц</a></p></div>
-        <p class="sum num"><span data-rub>от 35&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 390&nbsp;€</span></p>
-        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Экспертиза». ">Начать с&nbsp;оценки</a></div>
-      </li>
-      <li>
-        <div><h3>До&nbsp;1800 года</h3><span class="term">3–5 месяцев</span></div>
-        <div class="what"><ul><li>одна фамилия, обычно пять–семь поколений, если сохранились книги</li><li>жёны и&nbsp;дети в&nbsp;каждом поколении, а&nbsp;не&nbsp;только прямые предки</li><li>схема семьи и&nbsp;отчёт со&nbsp;ссылками на&nbsp;архивы</li></ul><p class="ex">Пример: <a href="/otchet-do-1800/">готовый отчёт, 59&nbsp;страниц</a> и&nbsp;<a href="/img/revizskaya-1858.webp" data-view data-explain="ex-reviz" data-cap="Ревизская сказка 1858 года">ревизская сказка с&nbsp;расшифровкой</a></p></div>
-        <p class="sum num"><span data-rub>от 85&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 950&nbsp;€</span></p>
-        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «До&nbsp;1800 года». ">Начать с&nbsp;оценки</a></div>
-      </li>
-      <li>
-        <div><h3>Полное исследование</h3><span class="term">6–8 месяцев</span></div>
-        <div class="what"><ul><li>одна фамилия до&nbsp;самых ранних документов, которые сохранились</li><li>откуда семья приехала и&nbsp;чем занималась</li><li>древо и&nbsp;подробный отчёт с&nbsp;источниками</li></ul><p class="ex">Пример: <a href="/otchet-polnoe/">готовый отчёт, 90&nbsp;страниц</a></p></div>
-        <p class="sum num"><span data-rub>от 150&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</span></p>
-        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Полное исследование». ">Начать с&nbsp;оценки</a></div>
-      </li>
-      <li>
-        <div><h3>Судьба предка</h3><span class="term">1–2 месяца</span></div>
-        <div class="what"><ul><li>один человек: война, плен, ссылка или раскулачивание</li><li>документы и&nbsp;рассказ по&nbsp;датам</li><li>что ещё можно найти и&nbsp;в&nbsp;каком архиве</li></ul><p class="ex">Пример: <a href="/otchet-sudba/">готовый отчёт, 33&nbsp;страницы</a></p></div>
-        <p class="sum num"><span data-rub>от 45&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 490&nbsp;€</span></p>
-        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Судьба предка». ">Начать с&nbsp;оценки</a></div>
-      </li>
-      <li>
-        <div><h3>Четыре рода</h3><span class="term">около года</span></div>
-        <div class="what"><ul><li>фамилии всех бабушек и&nbsp;дедушек</li><li>каждая до&nbsp;самых ранних документов, которые сохранились</li><li>общее древо</li></ul><p class="ex">Пример: <a href="/img/drevo-nda.webp" data-view data-cap="Древо рода 1615–1974" data-ref="Тринадцать поколений одного рода. Имена размыты по соглашению о конфиденциальности.">древо на&nbsp;тринадцать поколений</a></p></div>
-        <p class="sum num"><span data-rub>от 480&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 5&nbsp;300&nbsp;€</span></p>
-        <div class="act"><a class="btn btn-line-ink" href="#zayavka" data-prefill="Интересует «Четыре рода». ">Начать с&nbsp;оценки</a></div>
-      </li>
-    </ol>
-    <div class="price-notes">
-      <div class="pay">
-        <p><b>Оплата</b> из&nbsp;любой страны, частями&nbsp;— по&nbsp;этапам работы. Детали обсудим в&nbsp;переписке.</p>
-        <p><b>Продолжить можно потом.</b> Перешли на&nbsp;следующее исследование в&nbsp;течение трёх месяцев&nbsp;— доплачиваете только разницу.</p>
-        <p><b>Несколько фамилий</b> дешевле: вторая со&nbsp;скидкой 20%, третья и&nbsp;четвёртая&nbsp;— 30%.</p>
-        <p><b>Печатная книга и&nbsp;настенное древо</b>&nbsp;— по&nbsp;желанию, после любого исследования. Цену скажем вместе с&nbsp;оценкой.</p>
-        <p><b>Личный кабинет</b>&nbsp;— по&nbsp;желанию, к&nbsp;любому пакету за&nbsp;доплату. <a href="#kabinet">Что это</a></p>
-        <p><b>Фильм о&nbsp;семье</b>&nbsp;— отдельно или вместе с&nbsp;исследованием, стоимость рассчитываем под&nbsp;каждую семью. <a href="/film/">Подробнее</a></p>
-        <p data-cur-show="eur" hidden data-todo="Цены в евро: подтвердить">Подарочная карта на&nbsp;100, 250 или 500&nbsp;€ целиком идёт в&nbsp;оплату любого исследования.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ============================ ИСТОРИИ ИЗ АРХИВА ============================ -->
 <div id="nahodki">
 
 <!-- Полоска документов -->
-<section class="s g-night drawer" id="yaschik" data-pin="0.6" aria-labelledby="drawer-h">
+<section class="s g-night drawer" id="yaschik" aria-labelledby="drawer-h">
   <div class="drawer-pin">
     <div class="wrap drawer-head">
       <h2 class="h2" id="drawer-h">Истории из&nbsp;архива</h2>
@@ -467,88 +587,61 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   </div>
 </section>
 
-<!-- Первая мировая -->
-<section class="s g-desk" id="voina" aria-labelledby="war-h" style="--pool-x:28%;--pool-y:50%">
-  <div class="wrap war">
-    <div>
-      <div class="fan" id="fan">
-        <button type="button" aria-label="Карточка Красного Креста 1917 года, синяя"><img src="/img/krest-1917-goluboj.webp" width="1000" height="1866" loading="lazy" alt="Карточка Красного Креста 1917 года: уведомление о приёме раненого нижнего чина в лазарет, синий бланк"></button>
-        <button type="button" class="is-up" aria-label="Карточка Красного Креста 1917 года, зелёная"><img src="/img/krest-1917-zelenyj.webp" width="1000" height="1690" loading="lazy" alt="Карточка Красного Креста 1917 года: уведомление о приёме раненого в лазарет, зелёный бланк"></button>
-        <button type="button" aria-label="Карточка Красного Креста 1917 года, красная"><img src="/img/krest-krasnyj.webp" width="1000" height="1890" loading="lazy" alt="Карточка Красного Креста 1917 года: уведомление о приёме раненого в лазарет, красный бланк"></button>
-      </div>
-      <p class="fan-cap">Карточки Красного Креста, 1917 год: уведомления о&nbsp;приёме раненых нижних чинов в&nbsp;лазарет. Нажмите на&nbsp;карточку&nbsp;— она выйдет на&nbsp;свет.</p>
-    </div>
-    <div>
-      <h2 class="h2" id="war-h">Прадед воевал в&nbsp;<em>Первую мировую?</em></h2>
-      <p class="lead muted" style="margin-top:20px">О&nbsp;солдате Первой мировой часто сохранилось больше, чем думает семья. Ищем по&nbsp;карточкам Красного Креста и&nbsp;наградным спискам.</p>
-      <ul class="war-list">
-        <li><span>был&nbsp;ли ранен и&nbsp;в&nbsp;какой лазарет попал;</span></li>
-        <li><span>чем награждён&nbsp;— по&nbsp;Георгиевским спискам;</span></li>
-        <li><span>откуда был родом: губерния, уезд, волость.</span></li>
-      </ul>
-      <div class="war-more">
-        <a class="btn btn-lamp" href="#zayavka" data-prefill="Хочу найти прадеда&nbsp;— участника Первой мировой. ">Спросить про поиск прадеда <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <div class="war-thumbs">
-          <a class="leaf" href="/img/georgievskij-spisok.webp" data-view data-cap="Наградной (Георгиевский) список, Первая мировая"><img src="/img/georgievskij-spisok.webp" width="1100" height="1679" loading="lazy" alt="Наградной Георгиевский список времён Первой мировой"><span>Георгиевский список</span></a>
-          <a class="leaf" href="/img/dnevnik-1-mirovaya.webp" data-view data-cap="Дневник времён Первой мировой"><img src="/img/dnevnik-1-mirovaya.webp" width="1100" height="1275" loading="lazy" alt="Страница дневника времён Первой мировой"><span>Дневник</span></a>
-          <a class="leaf" href="/img/otchety/promezh-43-ranenie-1916.webp" data-view data-cap="Из отчёта «Три рода», с. 43: ранение под Луцком, 1916 год" data-ref="Карточки лазаретной картотеки 1916 года: ранение прадеда на австрийском фронте."><img src="/img/otchety/promezh-43-ranenie-1916-560.webp" width="560" height="791" loading="lazy" alt="Страница отчёта: карточки лазаретной картотеки 1916 года о ранении прадеда под Луцком"><span>Из&nbsp;отчёта: Луцк, 1916</span></a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 </div>
 
-<!-- ============================ КАК РАБОТАЕМ ============================ -->
-<section class="s g-paper" id="etapy" aria-labelledby="steps-h">
-  <div class="wrap process-grid">
+<!-- ============================ ДОВЕРИЕ ============================ -->
+<section class="s g-paper" id="doverie" aria-labelledby="trust-h">
+  <div class="wrap">
     <div class="head">
-      <h2 class="h2" id="steps-h">Как мы работаем</h2>
-      <p class="lead muted">Шесть этапов от&nbsp;первого вопроса до&nbsp;книги в&nbsp;руках. Платить можно по&nbsp;этапам, а&nbsp;находки присылаем по&nbsp;ходу работы.</p>
-      <a class="go" href="#zayavka">Начать с&nbsp;бесплатной оценки <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <h2 class="h2" id="trust-h">Почему нам можно доверять</h2>
     </div>
-    <ol class="steps" id="steps">
-      <li><span class="n">1</span><div><h3>Заявка и&nbsp;бесплатная оценка</h3><p>Вы&nbsp;рассказываете, что знаете о&nbsp;семье. Мы&nbsp;честно говорим, что реально найти по&nbsp;вашим данным, и&nbsp;только потом обсуждаем стоимость. Если архивы не&nbsp;сохранились&nbsp;— предупредим заранее.</p><span class="tag">Часто хватает имён бабушек и&nbsp;дедушек</span></div></li>
-      <li><span class="n">2</span><div><h3>Анализ исходных данных</h3><p>Изучаем документы, фотографии и&nbsp;рассказы семьи. Определяем географию поиска и&nbsp;нужные архивы.</p></div></li>
-      <li><span class="n">3</span><div><h3>Архивные изыскания</h3><p>Метрические книги, ревизские сказки, исповедные ведомости, переписи&nbsp;— работаем с&nbsp;подлинниками в&nbsp;архивах России.</p></div></li>
-      <li><span class="n">4</span><div><h3>Расшифровка документов</h3><p>Читаем скоропись XVII–XVIII веков и&nbsp;дореволюционные записи и&nbsp;переводим их на&nbsp;понятный язык, строка в&nbsp;строку.</p></div></li>
-      <li><span class="n">5</span><div><h3>Родословная и&nbsp;отчёт</h3><p>Составляем родословную и&nbsp;отчёт, где у&nbsp;каждого факта есть ссылка на&nbsp;архивный источник.</p></div></li>
-      <li><span class="n">6</span><div><h3>Передача книги и&nbsp;материалов</h3><p>Передаём книгу, документы и&nbsp;материалы исследования. И&nbsp;остаёмся на&nbsp;связи.</p></div></li>
-    </ol>
+    <div class="trust">
+      <div>
+      <p class="trust-say">Мы&nbsp;ищем предков с&nbsp;<b>2020</b> года, бюро «Исток» работает с&nbsp;<b>2023</b>-го. За&nbsp;это время мы&nbsp;провели <b>90+</b> семейных проектов. Самый ранний предок, до&nbsp;которого мы&nbsp;дошли, жил около <b>1615</b> года&nbsp;— тринадцать поколений назад.</p>
+      <figure class="trust-fig"><a class="leaf" href="/img/kniga-str/polnoe-132.webp" data-view data-cap="«Все документы»: страница из отчёта «Полное исследование»" data-ref="У каждого документа указаны архив, фонд, опись и дело."><img src="/img/kniga-str/polnoe-132-560.webp" width="560" height="793" loading="lazy" alt="Страница отчёта «Все документы»: сорок источников, у каждого архивный шифр"></a><figcaption><b>В&nbsp;конце каждой книги&nbsp;— список всех документов</b><span>У&nbsp;каждого указаны архив, фонд, опись и&nbsp;дело. По&nbsp;этому списку любой исследователь проверит нашу работу.</span></figcaption></figure>
+      </div>
+      <ul class="trust-list">
+        <li><b>Честная оценка до&nbsp;оплаты</b><span>Сначала говорим, что реально найти. Если архивы не&nbsp;сохранились&nbsp;— предупредим заранее.</span></li>
+        <li><b>Отчёт каждый месяц</b><span>Раз в&nbsp;месяц пишем, что сделано: где искали, что нашли и&nbsp;что дальше. Вы&nbsp;всегда знаете, как идёт работа.</span></li>
+        <li><b>Оплата частями</b><span>По&nbsp;этапам работы, а&nbsp;не&nbsp;вся сумма вперёд.</span></li>
+        <li><b>Соглашение о&nbsp;неразглашении</b><span>По&nbsp;желанию подписываем NDA. Фамилии клиентов без&nbsp;их разрешения нигде не&nbsp;публикуем.</span></li>
+        <li><b>Каждый факт&nbsp;— с&nbsp;источником</b><span>В&nbsp;отчёте у&nbsp;находок есть ссылки на&nbsp;архив, фонд, опись и&nbsp;дело.</span></li>
+      </ul>
+    </div>
   </div>
 </section>
 
 <!-- ============================ ЛИЧНЫЙ КАБИНЕТ ============================ -->
+<!-- Карточка кабинета: живая линия рода с лицами и одной фразой о каждом (просьба владельца 5 декабря 2026: «более завлекающую»).
+     Семья настоящая, Тупиковы, показаны с разрешения; факты взяты из svet-rod.js. -->
 <section class="s g-desk" id="kabinet" aria-labelledby="cab-h" style="--pool-x:72%;--pool-y:46%">
   <div class="wrap cab">
     <div>
-      <h2 class="h2" id="cab-h">Личный кабинет: <em>каждый шаг на&nbsp;виду</em></h2>
-      <p class="lead muted" style="margin-top:20px">Обычно в&nbsp;генеалогии&nbsp;— долгое молчание и&nbsp;отчёт в&nbsp;самом конце. В&nbsp;кабинете видно, на&nbsp;каком этапе работа, находки появляются по&nbsp;мере поиска, а&nbsp;исследователю можно написать прямо там.</p>
+      <h2 class="h2" id="cab-h">Личный кабинет: <em>ваш род живёт онлайн</em></h2>
+      <p class="lead muted" style="margin-top:20px">Книгу вы&nbsp;получите в&nbsp;любом случае. Кабинет&nbsp;— для тех, кто хочет следить за&nbsp;поиском и&nbsp;хранить историю семьи не&nbsp;в&nbsp;одном файле, а&nbsp;в&nbsp;живом древе, которое можно открыть с&nbsp;телефона и&nbsp;показать родным.</p>
       <ul class="cab-list">
-        <li><b>Этап в&nbsp;реальном времени</b><span>Что уже сделано и&nbsp;что будет дальше.</span></li>
-        <li><b>Находки по&nbsp;мере поступления</b><span>Каждый найденный документ&nbsp;— сразу в&nbsp;кабинете, с&nbsp;расшифровкой.</span></li>
-        <li><b>Переписка с&nbsp;исследователем</b><span>Вопросы, семейные рассказы, уточнения&nbsp;— в&nbsp;одном месте.</span></li>
-        <li><b>Семейный архив</b><span>Фотографии и&nbsp;документы, которые вы&nbsp;прислали, не&nbsp;потеряются в&nbsp;почте.</span></li>
+        <li><b>Живое древо с&nbsp;лицами</b><span>Нажали на&nbsp;предка&nbsp;— видно его фото, имя почерком писаря, документы и&nbsp;рассказ о&nbsp;жизни.</span></li>
+        <li><b>Поиск на&nbsp;глазах</b><span>Этап работы, находки с&nbsp;расшифровкой по&nbsp;мере поступления и&nbsp;отчёт за&nbsp;каждый месяц.</span></li>
+        <li><b>Книга внутри</b><span>Главы о&nbsp;предках удобно читать с&nbsp;телефона, документы открываются крупно.</span></li>
+        <li><b>Для всей семьи</b><span>Родные добавляют фото и&nbsp;воспоминания. Вопрос исследователю&nbsp;— прямо у&nbsp;документа.</span></li>
       </ul>
-      <p class="cab-price"><b>Подключается к&nbsp;любому пакету за&nbsp;доплату.</b> <span data-todo="Цена кабинета: вписать">Стоимость скажем вместе с&nbsp;бесплатной оценкой.</span></p>
-      <div class="cab-act"><a class="btn btn-lamp" href="/kabinet/">Открыть демо-кабинет <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <p class="cab-price"><b>Подключается к&nbsp;любому тарифу за&nbsp;доплату.</b> <span data-todo="Цена кабинета: вписать">Стоимость скажем вместе с&nbsp;бесплатной оценкой.</span></p>
+      <div class="cab-act"><a class="btn btn-lamp" href="/kabinet/">Открыть пример кабинета <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="go" href="#zayavka" data-prefill="Интересует личный кабинет. ">Спросить про кабинет <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
-    <a class="cab-mock" href="/kabinet/" aria-label="Открыть демо-кабинет семьи Тупиковых">
-      <div class="cm" aria-hidden="true">
-        <div class="cm-top">
-          <img class="cm-face" src="/img/kabinet/t-fedor.webp" width="220" height="220" loading="lazy" alt=""><div><b>Семья Тупиковых</b><span>демо-кабинет</span></div>
-          <span class="cm-stage">Этап 5 из&nbsp;6</span>
-        </div>
-        <ol class="cm-steps"><li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="now"></li><li></li></ol>
-        <p class="cm-now">Сейчас: древо и&nbsp;отчёт</p>
+    <a class="cab-mock" href="/kabinet/" aria-label="Открыть пример кабинета семьи Тупиковых">
+      <div class="cm cm2" aria-hidden="true">
+        <span class="cm-stamp">Пример</span>
+        <div class="cm-head"><b>Тупиковы</b><span>тринадцать поколений, от&nbsp;солдата Ивана до&nbsp;наших дней</span></div>
+        <ol class="cm-line">
+          <li><img src="/img/kabinet/k-anna.webp" width="440" height="440" loading="lazy" alt=""><div><b>Анна Семёновна <i>1917–2005</i></b><p>В&nbsp;двенадцать лет села верхом на&nbsp;конную косилку.</p></div></li>
+          <li class="is-new"><img src="/img/kabinet/k-sem.webp" width="440" height="440" loading="lazy" alt=""><div><b>Семён Фёдорович <i>1891–1945</i></b><p>Ранен ночью 25&nbsp;июля 1916 года в&nbsp;атаке на&nbsp;реке Стоход.</p><em>новая находка</em></div></li>
+          <li><img src="/img/kabinet/k-fed.webp" width="440" height="440" loading="lazy" alt=""><div><b>Фёдор Григорьевич <i>1869–1936</i></b><p>Поставил в&nbsp;Больших Ярках дом под&nbsp;железной крышей.</p></div></li>
+          <li class="cm-hand"><span class="cm-h"><img src="/img/kabinet/h-grig.webp" width="548" height="190" loading="lazy" alt=""></span><div><b>Григорий Иванович <i>1850–1917</i></b><p>Имя почерком писаря, из&nbsp;подлинного документа.</p></div></li>
+          <li class="cm-more"><span></span><div><b>ещё шесть поколений</b><p>до&nbsp;солдата Ивана, начало XVIII века</p></div></li>
+        </ol>
         <figure class="cm-find"><img src="/img/kabinet/s-1916.webp" width="620" height="104" loading="lazy" alt=""><figcaption>Семён в&nbsp;списке раненых, июль 1916&nbsp;года</figcaption></figure>
-        <ul class="cm-docs">
-          <li><img src="/img/kabinet/s-stohod.webp" width="620" height="90" loading="lazy" alt=""><div><b>Журнал полка</b><span>та самая атака, по&nbsp;часам</span></div><em class="new">новое</em></li>
-          <li><i class="cm-wait"></i><div><b>Дело о&nbsp;раскулачивании, 1930</b><span>запрос отправлен</span></div><em class="wait">ждём архив</em></li>
-        </ul>
-        <div class="cm-msg"><b>Исследователь</b><p>Нашли ночь, когда ранили Семёна. Журнал полка описывает эту атаку.</p></div>
+        <div class="cm-msg"><b>Исследователь</b><p>Нашли ночь, когда ранили Семёна. Журнал полка описывает эту атаку по&nbsp;часам.</p></div>
       </div>
     </a>
   </div>
@@ -614,88 +707,60 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   </div>
 </section>
 
-<!-- ============================ ДОВЕРИЕ ============================ -->
-<section class="s g-paper" id="doverie" aria-labelledby="trust-h">
-  <div class="wrap">
-    <div class="head">
-      <h2 class="h2" id="trust-h">Почему нам можно доверять</h2>
-    </div>
-    <div class="trust">
-      <div>
-      <p class="trust-say">Мы&nbsp;работаем с&nbsp;<b>2023</b> года, и&nbsp;за&nbsp;это время провели <b>90+</b> семейных проектов. Самый ранний предок, до&nbsp;которого мы&nbsp;дошли в&nbsp;одном из&nbsp;исследований, жил около <b>1615</b> года&nbsp;— тринадцать поколений назад.</p>
-      <figure class="trust-fig"><a class="leaf" href="/img/drevo-nda.webp" data-view data-cap="Древо рода 1615–1974" data-ref="Имена размыты по соглашению о конфиденциальности."><img src="/img/drevo-nda.webp" width="2000" height="1414" loading="lazy" alt="Древо рода 1615–1974 годов, имена размыты"></a><figcaption class="ref">Древо рода 1615–1974 из&nbsp;одного исследования. Имена размыты (NDA).</figcaption></figure>
-      </div>
-      <ul class="trust-list">
-        <li><b>Честная оценка до&nbsp;оплаты</b><span>Сначала говорим, что реально найти. Если архивы не&nbsp;сохранились&nbsp;— предупредим заранее.</span></li>
-        <li><b>Оплата частями</b><span>По&nbsp;этапам работы, а&nbsp;не&nbsp;вся сумма вперёд.</span></li>
-        <li><b>Соглашение о&nbsp;неразглашении</b><span>По&nbsp;желанию подписываем NDA. Фамилии клиентов нигде не&nbsp;публикуем.</span></li>
-        <li><b>Каждый факт&nbsp;— с&nbsp;источником</b><span>В&nbsp;отчёте у&nbsp;находок есть ссылки на&nbsp;архив, фонд, опись и&nbsp;дело.</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
 <!-- ============================ ВОПРОСЫ ============================ -->
-<section class="s g-night" id="voprosy" aria-labelledby="faq-h">
+<section class="s g-paper" id="voprosy" aria-labelledby="faq-h">
   <div class="wrap">
     <div class="head">
       <h2 class="h2" id="faq-h">Частые вопросы</h2>
     </div>
     <div class="faq">
       <details><summary>Сколько стоит исследование?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>От&nbsp;<b>35&nbsp;000&nbsp;₽</b> за&nbsp;экспертизу до&nbsp;<b>480&nbsp;000&nbsp;₽</b> за&nbsp;фамилии всех бабушек и&nbsp;дедушек. Точную стоимость называем после бесплатной оценки, когда понятно, какие архивы сохранились. Платить можно частями, по&nbsp;этапам.</p></div></details>
-      <details><summary>Сколько придётся ждать?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Экспертиза занимает один-два месяца, одна фамилия до&nbsp;1800 года&nbsp;— три–пять, все четыре фамилии&nbsp;— около года. Ждать молча не&nbsp;придётся: находки присылаем по&nbsp;ходу работы, а&nbsp;в&nbsp;личном кабинете виден каждый шаг.</p></div></details>
+      <details><summary>Сколько придётся ждать?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Экспертиза занимает один-два месяца, одна фамилия до&nbsp;1800 года&nbsp;— три–пять, все четыре фамилии&nbsp;— около года. Ждать молча не&nbsp;придётся: раз в&nbsp;месяц присылаем отчёт о&nbsp;том, что сделано, а&nbsp;важные находки показываем сразу.</p></div></details>
       <details><summary>А&nbsp;если вы&nbsp;ничего не&nbsp;найдёте?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Поэтому мы&nbsp;и&nbsp;начинаем с&nbsp;бесплатной оценки: ещё до&nbsp;оплаты честно говорим, что реально найти по&nbsp;вашим данным. Если архивы не&nbsp;сохранились&nbsp;— предупредим заранее. А&nbsp;если в&nbsp;архивах ничего не&nbsp;найдётся, <b>вернём деньги полностью</b>.</p></div></details>
       <details><summary>С&nbsp;каких данных начинать?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Часто хватает имён бабушек и&nbsp;дедушек и&nbsp;места, откуда семья. Пригодится всё: старые документы, фотографии, семейные рассказы. Не&nbsp;страшно, если знаете немного&nbsp;— для этого и&nbsp;нужна оценка.</p></div></details>
       <details><summary>Я&nbsp;живу не&nbsp;в&nbsp;России. Это сложно?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Нет. Работаем онлайн: ехать в&nbsp;Россию не&nbsp;нужно, все материалы присылаем. Оплатить можно из&nbsp;любой страны&nbsp;— детали обсудим в&nbsp;переписке.</p><p>Исследование можно подарить родителям в&nbsp;Россию: мы&nbsp;сами с&nbsp;ними свяжемся и&nbsp;бережно расспросим о&nbsp;семье. Работаем и&nbsp;с&nbsp;архивами за&nbsp;пределами России&nbsp;— например, по&nbsp;Бессарабии.</p></div></details>
-      <details><summary>Что такое личный кабинет?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Это онлайн-доступ к&nbsp;ходу исследования: текущий этап, находки по&nbsp;мере поступления с&nbsp;расшифровкой и&nbsp;переписка с&nbsp;исследователем. Подключается к&nbsp;любому пакету за&nbsp;доплату&nbsp;— стоимость скажем вместе с&nbsp;оценкой. <a href="/kabinet/">Посмотреть демо</a>.</p></div></details>
+      <details><summary>Что такое личный кабинет?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Это онлайн-доступ к&nbsp;ходу исследования: текущий этап, находки по&nbsp;мере поступления с&nbsp;расшифровкой и&nbsp;переписка с&nbsp;исследователем. Подключается к&nbsp;любому тарифу за&nbsp;доплату&nbsp;— стоимость скажем вместе с&nbsp;оценкой. <a href="/kabinet/">Посмотреть демо</a>.</p></div></details>
       <details><summary>Безопасны&nbsp;ли мои данные?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Фамилии клиентов мы&nbsp;не&nbsp;публикуем: даже на&nbsp;страницах отчётов на&nbsp;этом сайте они скрыты. По&nbsp;желанию подписываем соглашение о&nbsp;неразглашении (NDA). Как обрабатываем данные&nbsp;— в&nbsp;<a href="/politika/">политике конфиденциальности</a>.</p></div></details>
-      <details><summary>Что я&nbsp;получу в&nbsp;итоге?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Отчёт с&nbsp;источниками, нарисованное древо семьи и&nbsp;копии документов. Объём зависит от&nbsp;исследования: в&nbsp;<a href="#ceny">примерах</a> от&nbsp;33 до&nbsp;90&nbsp;страниц. Печатную книгу и&nbsp;большое настенное древо можно добавить.</p></div></details>
+      <details><summary>Что я&nbsp;получу в&nbsp;итоге?<i><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></i></summary><div class="a"><p>Книгу о&nbsp;вашем роде в&nbsp;электронном виде (PDF): рассказ о&nbsp;предках с&nbsp;источниками, нарисованное древо и&nbsp;копии документов. Объём зависит от&nbsp;исследования: в&nbsp;<a href="#otchet">примерах</a> от&nbsp;38 до&nbsp;135&nbsp;страниц. Цвет и&nbsp;шрифт книги подберём под&nbsp;вашу семью. Печатную книгу и&nbsp;большое настенное древо можно добавить.</p></div></details>
     </div>
   </div>
 </section>
 
 <!-- ============================ ЗАЯВКА ============================ -->
+<!-- Короткая заявка (замечание друзей владельца 5 декабря 2026: длинной формой никто не пользуется, исследователь всё равно всё расспросит сам).
+     Только имя и телефон или Telegram. Если у формы есть data-endpoint, заявка уходит сама; иначе честно показываем текст для Telegram. -->
 <section class="s g-desk" id="zayavka" aria-labelledby="lead-h" style="--pool-x:66%;--pool-y:40%">
   <div class="wrap lead-grid">
     <div>
-      <h2 class="h2" id="lead-h">Расскажите о&nbsp;семье&nbsp;— <em>оценим бесплатно</em></h2>
-      <p class="lead muted" style="margin-top:20px">Скажем, что реально найти по&nbsp;вашим данным и&nbsp;в&nbsp;каких архивах. Это бесплатно.</p>
+      <!-- Пока у формы нет data-endpoint, заявка не уходит сама (посетитель пересылает текст в Telegram), поэтому слова нейтральные.
+           Когда подключим приём заявок (istok-site-v4/zayavki-google), вернуть: «Оставьте телефон — мы сами напишем», кнопка «Жду сообщения». -->
+      <h2 class="h2" id="lead-h">Оставьте телефон&nbsp;— <em>оценим бесплатно</em></h2>
+      <p class="lead muted" style="margin-top:20px">Расспросим о&nbsp;семье и&nbsp;скажем, что реально найти и&nbsp;в&nbsp;каких архивах.</p>
       <div class="contact-lines">
+        <a href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg><span>Написать в&nbsp;Telegram<small>если удобнее начать самим</small></span></a>
         <a href="tel:+79220089761"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span>+7 922 008-97-61<small>Пн–Сб, 10:00–20:00</small></span></a>
-        <a href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg><span>Написать в&nbsp;Telegram<small>ответим в&nbsp;рабочее время</small></span></a>
       </div>
     </div>
     <div class="paper" id="leadBox">
-      <form class="form" id="leadForm" novalidate data-todo="Подключить /api/lead при переносе">
+      <form class="form form-short" id="leadForm" novalidate data-todo="Подключить автоматическую отправку: вписать адрес в data-endpoint">
         <div class="field">
           <label for="f-name">Как вас зовут</label>
           <input id="f-name" name="name" type="text" autocomplete="name" required>
         </div>
         <div class="field">
-          <label for="f-contact">Как с&nbsp;вами связаться <small>— телефон или @telegram</small></label>
+          <label for="f-contact">Телефон или @telegram</label>
           <input id="f-contact" name="contact" type="text" autocomplete="tel" inputmode="text" required placeholder="+7 900 000-00-00 или @имя">
         </div>
-        <fieldset class="field goals">
-          <legend class="lbl">Что хотите найти <small>— можно отметить несколько</small></legend>
-          <div class="goal-chips">
-            <label><input type="checkbox" name="goal" value="весь род вглубь" data-goal-key="rod"><span>Весь род вглубь</span></label>
-            <label><input type="checkbox" name="goal" value="одну фамильную линию" data-goal-key="line"><span>Одну линию</span></label>
-            <label><input type="checkbox" name="goal" value="прадеда на войне" data-goal-key="war"><span>Прадеда на&nbsp;войне</span></label>
-            <label><input type="checkbox" name="goal" value="судьбу родственника в XX веке" data-goal-key="fate"><span>Судьбу родственника в&nbsp;XX&nbsp;веке</span></label>
-            <label><input type="checkbox" name="goal" value="прочитать старый документ" data-goal-key="read"><span>Прочитать документ</span></label>
-            <label><input type="checkbox" name="goal" value="родословную в подарок" data-goal-key="gift"><span>Подарок</span></label>
-            <label><input type="checkbox" name="goal" value="фильм о семье" data-goal-key="film"><span>Фильм о&nbsp;семье</span></label>
-          </div>
-        </fieldset>
-        <div class="field">
-          <label for="f-family">Что известно о&nbsp;семье <small>— необязательно</small></label>
-          <textarea id="f-family" name="family" placeholder="Фамилии, имена бабушек и дедушек, откуда родом, какие документы есть дома"></textarea>
-        </div>
+        <input type="hidden" name="family" id="f-family">
         <label class="check"><input type="checkbox" name="consent" id="f-consent" required><span>Даю <a href="/soglasie/">согласие на&nbsp;обработку персональных данных</a> и&nbsp;принимаю <a href="/politika/">политику конфиденциальности</a>.</span></label>
         <p class="err" id="f-err" role="alert" hidden></p>
         <button class="btn btn-ink" type="submit">Отправить заявку <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <p class="form-foot">Отвечаем в&nbsp;рабочее время: Пн–Сб, 10:00–20:00.</p>
       </form>
+      <div class="sent" id="leadSent" hidden tabindex="-1">
+        <h3 class="h3">Спасибо, заявка у&nbsp;нас</h3>
+        <p class="muted">Напишем или позвоним в&nbsp;рабочее время: Пн–Сб, 10:00–20:00. Если хотите, начните разговор сами: <a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a>.</p>
+      </div>
       <div class="fallback" id="leadFallback" hidden tabindex="-1">
         <h3 class="h3">Заявка готова, осталось отправить</h3>
         <p class="muted">Скопируйте текст и&nbsp;вставьте его в&nbsp;чат Telegram. Если Telegram не&nbsp;открывается, позвоните или пришлите&nbsp;СМС: <a href="tel:+79220089761">+7&nbsp;922&nbsp;008-97-61</a>.</p>
@@ -747,12 +812,12 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="sheet-menu" id="menuSheet" role="dialog" aria-modal="true" aria-label="Меню" hidden>
   <button class="sheet-x" type="button" data-close><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span class="vh">Закрыть меню</span></button>
   <ul>
-    <li><a href="#rod">Что мы ищем</a></li>
+    <li><a href="#otchet">Пример книги</a></li>
+    <li><a href="#ceny">Тарифы исследований</a></li>
+    <li><a href="#etapy">Как мы работаем</a></li>
     <li><a href="#chitaem">Как мы читаем документы</a></li>
-    <li><a href="#otchet">Отчёт-книга</a></li>
-    <li><a href="#ceny">Пакеты и цены</a></li>
     <li><a href="#yaschik">Истории из архива</a></li>
-    <li><a href="#etapy">Как работаем</a></li>
+    <li><a href="#doverie">Почему нам доверяют</a></li>
     <li><a href="#kabinet">Личный кабинет</a></li>
     <li><a href="#film">Фильм о семье</a></li>
     <li><a href="#podarok">Родословная в подарок</a></li>
@@ -1018,6 +1083,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=18"></script>
+<script src="/svet.js?v=19"></script>
 </body>
 </html>
