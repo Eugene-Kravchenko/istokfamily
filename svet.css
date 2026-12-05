@@ -897,6 +897,10 @@ a.cab-mock:hover { transform: translateY(-6px); }
 .kino img.is-on { opacity: 1; }
 .kino video { opacity: 0; }
 .kino.is-play video { opacity: 1; }
+/* на весь экран ролик показываем целиком: кадр вертикальный, а экран обычно горизонтальный,
+   и «cover» растягивал его втрое и обрезал (замечание владельца 5 декабря 2026) */
+.kino video:fullscreen { object-fit: contain; background: #000; opacity: 1; }
+.kino video:-webkit-full-screen { object-fit: contain; background: #000; opacity: 1; }
 .kino-play { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; background: rgba(18, 14, 10, .88); color: var(--paper-hi); }
 .kino-play:hover { background: var(--lamp); color: var(--night); }
 .kino.is-play .kino-play { display: none; }
