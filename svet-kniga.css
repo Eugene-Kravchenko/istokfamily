@@ -307,3 +307,7 @@ figure.kl { margin-top: calc(5 * var(--u)); } figure.kl img { max-height: calc(1
 .sil { margin: 0; } .sil svg { display: block; width: 100%; height: auto; } .sil .o1 { fill: none; stroke: var(--ac); stroke-width: 1.6; } .sil .o2 { fill: none; stroke: var(--ac); stroke-width: .6; } .sil .f { fill: var(--cloth); } .sil .s { fill: none; stroke: var(--pap); stroke-width: 1.2; stroke-linecap: round; }
 .sil figcaption { margin-top: calc(3 * var(--u)); text-align: center; }
 .zap + .why { margin-top: calc(6 * var(--u)); }
+/* пара силуэтов на заставке главы вместо документа: муж и жена лицом друг к другу */
+.ch .pic.sp { margin-bottom: calc(4 * var(--u)) !important; }
+.ch .pic.sp svg { position: absolute; left: calc(25 * var(--u)); top: calc(5 * var(--u)); width: calc(100% - 48 * var(--u)); height: calc(100% - 5 * var(--u)); }
+.sp .o1 { fill: none; stroke: var(--ac); stroke-width: 1.6; } .sp .o2 { fill: none; stroke: var(--ac); stroke-width: .6; } .sp .f { fill: var(--cloth); } .sp .s { fill: none; stroke: var(--pap); stroke-width: 1.2; stroke-linecap: round; }
