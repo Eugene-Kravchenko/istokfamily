@@ -38,6 +38,16 @@
 @media (max-width: 999px) { #sprosi .head { margin-bottom: 0; } }
 #sprosi .go { margin-top: 26px; }
 
+/* ---------- капля в море: отрывки и целый фильм в одном масштабе, ниже что остаётся у семьи (владелец, 5 декабря 2026) ---------- */
+.kaplya .mera { margin-top: 0; }
+/* полоса фильма разбита на главы */
+.mera .glavy::after { background: repeating-linear-gradient(90deg, var(--pencil) 0 calc(10% - 4px), transparent 0 10%); }
+.itog-h { margin-top: clamp(56px, 7vw, 96px); font: 400 clamp(28px, 2.6vw, 38px)/1.1 var(--serif); }
+.itog { margin-top: 22px; display: grid; border-top: 1.5px solid var(--ink); }
+.itog li { padding: 22px 0; border-bottom: 1px solid var(--line-p); font-size: 18px; line-height: 1.55; text-wrap: pretty; }
+.itog b { display: block; margin-bottom: 6px; font: 500 clamp(21px, 1.8vw, 25px)/1.25 var(--serif); }
+@media (min-width: 900px) { .itog { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; } }
+
 /* ---------- фотографии из альбома: вопрос и ответ под каждой ---------- */
 .albom { display: grid; gap: 56px; }
 .albom .lead { margin-top: 22px; max-width: 44ch; }
