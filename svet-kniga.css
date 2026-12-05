@@ -311,3 +311,14 @@ figure.kl { margin-top: calc(5 * var(--u)); } figure.kl img { max-height: calc(1
 .ch .pic.sp { margin-bottom: calc(4 * var(--u)) !important; }
 .ch .pic.sp svg { position: absolute; left: calc(25 * var(--u)); top: calc(5 * var(--u)); width: calc(100% - 48 * var(--u)); height: calc(100% - 5 * var(--u)); }
 .sp .o1 { fill: none; stroke: var(--ac); stroke-width: 1.6; } .sp .o2 { fill: none; stroke: var(--ac); stroke-width: .6; } .sp .f { fill: var(--cloth); } .sp .s { fill: none; stroke: var(--pap); stroke-width: 1.2; stroke-linecap: round; }
+
+/* дорога полка по журналу: список станций с датами и схема первых дней в Польше */
+.rl { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--r, 7), auto); grid-template-columns: 1fr 1fr; column-gap: calc(8 * var(--u)); margin: calc(5 * var(--u)) 0 0; padding: 0; list-style: none; font-size: calc(3.9 * var(--u)); line-height: 1.36; }
+.rl li { display: grid; grid-template-columns: calc(25 * var(--u)) minmax(0, 1fr); gap: calc(2 * var(--u)); padding: calc(1.5 * var(--u)) 0 calc(1.6 * var(--u)); border-bottom: calc(.2 * var(--u)) solid var(--ln); }
+.rl b { font: 600 calc(4.4 * var(--u))/1.25 var(--dis); color: var(--ac); }
+.rl.one { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; margin-top: 0; }
+.rpl { display: grid; grid-template-columns: 52fr 48fr; gap: calc(6 * var(--u)); align-items: start; margin-top: calc(5 * var(--u)); }
+.rpl .rmf { margin: 0; }
+.rm rect.tw { fill: var(--tx2); } .rm .sc { fill: none; stroke: var(--tx); stroke-width: .5; }
+.rpl .rm text { font-size: 4.1px; } .rpl .rm text.y { font-size: 3.2px; } .rpl + .rmf { margin-top: calc(7 * var(--u)); }
+.rl.one li { grid-template-columns: calc(23 * var(--u)) minmax(0, 1fr); }
