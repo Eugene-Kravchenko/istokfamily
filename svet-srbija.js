@@ -18,6 +18,20 @@
   function plural(n, one, few, many) { var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
   function clean(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max || 40); }
 
+  /* Яндекс Метрика: шаги к заказу. Счётчик вставляет сборка сайта; без него (предпросмотр, черновик) молчим.
+     Цели sr_name, sr_package, sr_order; те же шаги — в параметрах визита, они видны и без настройки целей */
+  var STEP = { sr_name: 'вписал имя', sr_package: 'выбрал пакет', sr_order: 'нажал «Заказать»' }, sent = {};
+  function goal(id, once) {
+    if (once && sent[id]) return;
+    sent[id] = true;
+    try {
+      if (!W.ym || !W.ISTOK_YM) return;
+      var p = {}; p[STEP[id]] = 1;
+      W.ym(W.ISTOK_YM, 'reachGoal', id);
+      W.ym(W.ISTOK_YM, 'params', { 'Сербия, шаги': p });
+    } catch (e) {}
+  }
+
   /* =====================================================================
      1. Бонус и метки из ссылки. Если в ссылке их нет — берём из прошлого
         захода (30 дней), чтобы человек, вернувшийся позже, не потерял бонус.
@@ -121,23 +135,23 @@
   }
 
   on(inFor, 'input', function () { named = !!forText(); render(); });
-  on(inFor, 'change', function () { if (forText()) ink(); });
+  on(inFor, 'change', function () { if (forText()) { ink(); goal('sr_name', true); } });
   on(inFrom, 'input', render);
   chips.forEach(function (c) {
     on(c, 'click', function () {
       if (!inFor) return;
-      inFor.value = c.getAttribute('data-for'); named = true; render(); ink();
+      inFor.value = c.getAttribute('data-for'); named = true; render(); ink(); goal('sr_name', true);
     });
   });
-  $$('input[name="pkg"]').forEach(function (r) { on(r, 'change', function () { pkgChosen = true; render(); }); });
+  $$('input[name="pkg"]').forEach(function (r) { on(r, 'change', function () { pkgChosen = true; render(); goal('sr_package', true); }); });
   if (sums) $$('button', sums).forEach(function (b) {
     b.setAttribute('aria-pressed', b.getAttribute('data-sum') === String(sum) ? 'true' : 'false');
     on(b, 'click', function () {
       $$('button', sums).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      sum = +b.getAttribute('data-sum'); pkgChosen = true; render();
+      sum = +b.getAttribute('data-sum'); pkgChosen = true; render(); goal('sr_package', true);
     });
   });
-  function setPkg(k) { var r = $('input[name="pkg"][value="' + k + '"]'); if (r) { r.checked = true; pkgChosen = true; render(); } }
+  function setPkg(k) { var r = $('input[name="pkg"][value="' + k + '"]'); if (r) { r.checked = true; pkgChosen = true; render(); goal('sr_package', true); } }
   $$('[data-pick]').forEach(function (a) { on(a, 'click', function () { setPkg(a.getAttribute('data-pick')); }); });
 
   /* на телефоне клавиатура закрывает пол-экрана: стараемся держать имя на сертификате в виду */
@@ -252,6 +266,7 @@
     });
   }
   function order(custom) {
+    goal('sr_order');
     var msg = custom ? custom + tailMsg() : orderMsg();
     copyText(msg, function (ok) {
       if (!ok) { showSheet(msg); return; }
