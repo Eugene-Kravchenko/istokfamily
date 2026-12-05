@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="preload" as="image" href="/img/revizskaya-1858.webp" imagesrcset="/img/thumb/revizskaya-1858.webp 760w, /img/revizskaya-1858.webp 1600w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="/svet.css?v=12">
+<link rel="stylesheet" href="/svet.css?v=21">
 <link rel="canonical" href="https://istokfamily.com/podarok/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -76,7 +76,7 @@
           <p class="cert-kind">Подарочный сертификат</p>
           <p class="cert-title">История вашего рода</p>
           <p class="cert-for">для<b data-out="for">мамы и&nbsp;папы</b></p>
-          <p class="cert-pkg" data-out="pkg">Исследование «Линия» · одна линия рода</p>
+          <p class="cert-pkg" data-out="pkg">Исследование «До&nbsp;1800 года» · одна фамилия</p>
           <p class="cert-foot"><span data-out="from">с&nbsp;любовью</span><i>Новый год · 2027</i></p>
         </div>
       </div>
@@ -116,9 +116,10 @@
         </div>
         <fieldset class="pk">
           <legend>Что дарите</legend>
-          <label><input type="radio" name="pkg" value="first"><span class="opt"><b>Первый шаг</b><em data-todo="Цены в евро: подтвердить">от 390&nbsp;€</em><small>одно поколение семьи · 3–4 недели</small></span></label>
-          <label><input type="radio" name="pkg" value="line" checked><span class="opt"><b>Линия <i class="tag">лучший подарок</i></b><em data-todo="Цены в евро: подтвердить">от 790&nbsp;€</em><small>одна линия до&nbsp;1800 года, если сохранились книги · 2–3 месяца</small></span></label>
-          <label><input type="radio" name="pkg" value="rod"><span class="opt"><b>Род</b><em data-todo="Цены в евро: подтвердить">от 1&nbsp;290&nbsp;€</em><small>несколько линий вглубь XVIII века, древо и&nbsp;отчёт-книга · 3–6 месяцев</small></span></label>
+          <label><input type="radio" name="pkg" value="first"><span class="opt"><b>Экспертиза</b><em data-todo="Цены в евро: подтвердить">от 390&nbsp;€</em><small>ответ на&nbsp;один вопрос о&nbsp;семье · 1–2 месяца</small></span></label>
+          <label><input type="radio" name="pkg" value="sud"><span class="opt"><b>Судьба предка</b><em data-todo="Цены в евро: подтвердить">от 490&nbsp;€</em><small>один человек: война, плен, ссылка · 1–2 месяца</small></span></label>
+          <label><input type="radio" name="pkg" value="line" checked><span class="opt"><b>До&nbsp;1800 года <i class="tag">лучший подарок</i></b><em data-todo="Цены в евро: подтвердить">от 950&nbsp;€</em><small>одна фамилия, если сохранились книги · 3–5 месяцев</small></span></label>
+          <label><input type="radio" name="pkg" value="rod"><span class="opt"><b>Полное исследование</b><em data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</em><small>одна фамилия до&nbsp;самых ранних документов · 6–8 месяцев</small></span></label>
           <label><input type="radio" name="pkg" value="card"><span class="opt"><b>Подарочная карта</b><em>100–500&nbsp;€</em><small>сумма целиком идёт в&nbsp;оплату любого исследования</small></span></label>
           <div class="sums" id="cardSums" role="group" aria-label="Сумма подарочной карты" hidden>
             <button type="button" data-sum="100">100&nbsp;€</button>
@@ -135,12 +136,12 @@
             <p class="cert-kind">Подарочный сертификат</p>
             <p class="cert-title">История вашего рода</p>
             <p class="cert-for">для<b data-out="for">мамы и&nbsp;папы</b></p>
-            <p class="cert-pkg" data-out="pkg">Исследование «Линия» · одна линия рода</p>
+            <p class="cert-pkg" data-out="pkg">Исследование «До&nbsp;1800 года» · одна фамилия</p>
             <p class="cert-foot"><span data-out="from">с&nbsp;любовью</span><i>Новый год · 2027</i></p>
           </div>
         </div>
         <div class="order-box">
-          <p class="order-pick"><span>Ваш выбор: <b id="pickName">Линия</b></span><em id="pickPrice">от 790&nbsp;€</em></p>
+          <p class="order-pick"><span>Ваш выбор: <b id="pickName">До&nbsp;1800 года</b></span><em id="pickPrice">от 950&nbsp;€</em></p>
           <button class="btn btn-lamp" type="button" id="orderBtn"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg> Заказать в&nbsp;Telegram</button>
           <p class="order-note" id="orderNote" role="status">Скопируем текст заказа и&nbsp;откроем Telegram&nbsp;— останется вставить его в&nbsp;чат. Кодовое слово СЕРБИЯ уже будет в&nbsp;тексте.</p>
           <p class="order-note">Удобнее голосом? <a href="tel:+79220089761">+7 922 008-97-61</a>, Пн–Сб, 10:00–20:00.</p>
@@ -184,7 +185,7 @@
         <div class="pic"><a class="leaf" href="/img/otchety/hronika-01-oblozhka.webp" data-view data-cap="Отчёт-книга «Хроника семьи», обложка" data-ref="Фамилия рода скрыта."><img src="/img/otchety/hronika-01-oblozhka-560.webp" width="560" height="792" loading="lazy" alt="Обложка отчёта-книги «Хроника семьи», фамилия скрыта"></a></div>
         <p class="when">В&nbsp;конце</p>
         <h3>Отчёт-книга и&nbsp;древо</h3>
-        <p>История рода с&nbsp;документами, расшифровками и&nbsp;ссылками на&nbsp;архивы. В&nbsp;пакете «Род»&nbsp;— ещё и&nbsp;оформленное древо.</p>
+        <p>История рода с&nbsp;документами, расшифровками и&nbsp;ссылками на&nbsp;архивы. В&nbsp;полном исследовании&nbsp;— ещё и&nbsp;древо.</p>
       </li>
     </ol>
   </div>
@@ -237,21 +238,27 @@
     </div>
     <ol class="ledger">
       <li>
-        <div><h3>Первый шаг</h3><span class="term">3–4 недели</span></div>
-        <ul><li>один вопрос о&nbsp;семье: например, кем были родители прадеда</li><li>одно поколение целиком: рождение, свадьба, дети, братья и&nbsp;сёстры</li><li>военные документы, если они сохранились</li><li>отчёт и&nbsp;схема семьи в&nbsp;PDF, копии документов</li></ul>
+        <div><h3>Экспертиза</h3><span class="term">1–2 месяца</span></div>
+        <ul><li>один вопрос о&nbsp;семье: например, кем были родители прадеда</li><li>одно или два поколения: рождение, свадьба, дети, братья и&nbsp;сёстры</li><li>отчёт в&nbsp;PDF и&nbsp;копии документов</li></ul>
         <p class="sum num" data-todo="Цены в евро: подтвердить">от 390&nbsp;€</p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="first">Выбрать</a></div>
       </li>
+      <li>
+        <div><h3>Судьба предка</h3><span class="term">1–2 месяца</span></div>
+        <ul><li>один человек: война, плен, ссылка или раскулачивание</li><li>документы и&nbsp;рассказ по&nbsp;датам</li></ul>
+        <p class="sum num" data-todo="Цены в евро: подтвердить">от 490&nbsp;€</p>
+        <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="sud">Выбрать</a></div>
+      </li>
       <li class="is-best">
-        <div><h3>Линия</h3><span class="term">2–3 месяца · лучший подарок</span></div>
-        <ul><li>всё, что входит в&nbsp;«Первый шаг»</li><li>одна линия до&nbsp;1800 года, если сохранились книги</li><li>дети в&nbsp;каждом поколении, а&nbsp;не&nbsp;только прямые предки</li><li>отчёт со&nbsp;ссылками на&nbsp;архивы</li></ul>
-        <p class="sum num" data-todo="Цены в евро: подтвердить">от 790&nbsp;€</p>
+        <div><h3>До&nbsp;1800 года</h3><span class="term">3–5 месяцев · лучший подарок</span></div>
+        <ul><li>одна фамилия, обычно пять–семь поколений, если сохранились книги</li><li>жёны и&nbsp;дети в&nbsp;каждом поколении, а&nbsp;не&nbsp;только прямые предки</li><li>схема семьи и&nbsp;отчёт со&nbsp;ссылками на&nbsp;архивы</li></ul>
+        <p class="sum num" data-todo="Цены в евро: подтвердить">от 950&nbsp;€</p>
         <div class="act"><a class="btn btn-ink" href="#sertifikat" data-pick="line">Выбрать</a></div>
       </li>
       <li>
-        <div><h3>Род</h3><span class="term">3–6 месяцев</span></div>
-        <ul><li>несколько линий вглубь XVIII века, если сохранились книги</li><li>оформленное древо</li><li>подробный отчёт-книга с&nbsp;источниками</li></ul>
-        <p class="sum num" data-todo="Цены в евро: подтвердить">от 1&nbsp;290&nbsp;€</p>
+        <div><h3>Полное исследование</h3><span class="term">6–8 месяцев</span></div>
+        <ul><li>одна фамилия до&nbsp;самых ранних документов, которые сохранились</li><li>откуда семья приехала и&nbsp;чем занималась</li><li>древо и&nbsp;подробный отчёт с&nbsp;источниками</li></ul>
+        <p class="sum num" data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="rod">Выбрать</a></div>
       </li>
       <li>
@@ -318,7 +325,7 @@
           <p class="cert-kind">Подарочный сертификат</p>
           <p class="cert-title">История вашего рода</p>
           <p class="cert-for">для<b data-out="for">мамы и&nbsp;папы</b></p>
-          <p class="cert-pkg" data-out="pkg">Исследование «Линия» · одна линия рода</p>
+          <p class="cert-pkg" data-out="pkg">Исследование «До&nbsp;1800 года» · одна фамилия</p>
           <p class="cert-foot"><span data-out="from">с&nbsp;любовью</span><i>Новый год · 2027</i></p>
         </div>
       </div>
@@ -397,6 +404,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=14"></script>
+<script src="/svet.js?v=17"></script>
 </body>
 </html>

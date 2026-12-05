@@ -1212,7 +1212,7 @@ a.cab-mock:hover { transform: translateY(-6px); }
 .sums { display: flex; gap: 8px; margin-top: 8px; }
 .sums button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line-d2); background: transparent; font: 500 15.5px/1 var(--sans); }
 .sums button[aria-pressed="true"] { background: var(--lamp); color: #1d1309; border-color: var(--lamp); }
-.order-box { display: grid; gap: 12px; padding-top: 8px; }
+.order-box { position: relative; display: grid; gap: 12px; padding-top: 26px; }
 .order-box .btn { width: 100%; }
 .order-pick { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font: 400 15px/1.3 var(--sans); color: var(--text-2); }
 .order-pick b { font: 500 21px/1 var(--serif); color: var(--text); }
