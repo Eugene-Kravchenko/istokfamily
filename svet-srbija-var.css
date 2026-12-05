@@ -1,0 +1,392 @@
+/* Hallmark · locked system: svet.DESIGN.md («Свет над архивом»: Brygada 1918 + Golos Text, ночь / стол / лист) · три варианта: lampa (стол под лампой), kniga (книга рода), delo (дело в архиве) · signature: имя и фамилия, которые вписывает посетитель, сразу на сертификате, обложке книги или обложке дела */
+/* critique: Impeccable detect на прежней /srbija — 9 находок: надзаголовок капсом, курсивный акцент в каждом h2, три пятна света, водяной знак с прозрачностью 0.09. Здесь: без надзаголовков, курсивный акцент только в первом экране «Стола» (как на главной), пятно света только у настоящей лампы, низ страницы — путь подарка из трёх шагов на настоящих материалах */
+/* waive 38i (курсивный акцент в заголовке) только для варианта «Стол»: это приём главной страницы, владелец просил брать стиль оттуда */
+/* waive 19 (тире) только в диапазонах «1–2 месяца», «пять–семь поколений», «Пн–Сб»: так их пишут по-русски */
+/* waive 42 (обычная шапка) шапка та же, что на главной «Истока», чтобы страница была частью сайта */
+
+/* =====================================================================
+   «Исток» · страница-сертификат для Сербии, три варианта.
+   Подключается после svet.css, токены — оттуда же.
+   ===================================================================== */
+:root {
+  /* цвета переплётов — как у настоящих отчётов-книг на главной */
+  --cv-first: #14233f;
+  --cv-sud: #2b2a1b;
+  --cv-line: #12372c;
+  --cv-rod: #4a0f1a;
+  --cv-four: #3b2412;
+  --cv-card: #33271c;
+  --foil: #e3be78;
+  --foil-2: #a9813f;
+  /* картон архивного дела */
+  --board: #cdb88f;
+  --board-2: #b59d70;
+  --board-ink: #2f2418;
+  --hand: #1d2a4a;
+  --cv: var(--cv-line);
+  /* тени и полупрозрачные оттенки — от цветов «Света» */
+  --sh-90: rgba(0, 0, 0, .9);
+  --sh-70: rgba(0, 0, 0, .7);
+  --sh-50: rgba(0, 0, 0, .5);
+  --sh-35: rgba(0, 0, 0, .35);
+  --sh-06: rgba(0, 0, 0, .06);
+  --ink-sh: rgba(38, 27, 18, .8);
+  --ink-sh-2: rgba(38, 27, 18, .6);
+  --ink-sh-3: rgba(38, 27, 18, .35);
+  --ink-3: #7a6650;
+  --hi-12: rgba(255, 255, 255, .12);
+  --hi-08: rgba(255, 255, 255, .08);
+  --lamp-a10: rgba(242, 180, 94, .1);
+  --lamp-a12: rgba(242, 180, 94, .12);
+  --lamp-a16: rgba(242, 180, 94, .16);
+  --lamp-a40: rgba(242, 180, 94, .4);
+  --night-a94: rgba(18, 14, 10, .94);
+  --pencil-a07: rgba(154, 44, 23, .07);
+  --pencil-a18: rgba(154, 44, 23, .18);
+  --pencil-a40: rgba(154, 44, 23, .4);
+  --pencil-a60: rgba(154, 44, 23, .6);
+  --pencil-a80: rgba(154, 44, 23, .8);
+  --board-ink-25: rgba(47, 36, 24, .25);
+  --board-ink-45: rgba(47, 36, 24, .45);
+  --board-ink-80: rgba(47, 36, 24, .8);
+}
+body[data-pkg="first"] { --cv: var(--cv-first); }
+body[data-pkg="sud"] { --cv: var(--cv-sud); }
+body[data-pkg="line"] { --cv: var(--cv-line); }
+body[data-pkg="rod"] { --cv: var(--cv-rod); }
+body[data-pkg="four"] { --cv: var(--cv-four); }
+body[data-pkg="card"] { --cv: var(--cv-card); }
+
+html, body { overflow-x: clip; }
+.sr2 .s { scroll-margin-top: 70px; }
+.sr2 h1, .sr2 .h2, .sr-step-t h3 { text-wrap: balance; }
+.sr2 h2.h2 { max-width: 20ch; overflow-wrap: break-word; min-width: 0; }
+
+/* ---------- поле «для кого» и кнопка ---------- */
+.sr-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.sr-field label { font: 500 15px/1.3 var(--sans); color: var(--text); }
+.g-paper .sr-field label { color: var(--ink); }
+.sr-in {
+  display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 0 16px;
+  border-radius: 12px; background: var(--paper-hi); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-p2), 0 12px 30px -18px var(--sh-90);
+}
+.sr-in:focus-within { box-shadow: inset 0 0 0 2px var(--pencil), 0 0 0 4px var(--pencil-a18); }
+.sr-in i { font: 400 italic 19px/1 var(--serif); color: var(--ink-2); }
+.sr-in input {
+  flex: 1; width: 100%; min-width: 0; height: 56px; border: 0; background: none; outline: none;
+  font: 400 19px/1.2 var(--serif); color: var(--ink);
+}
+.sr-in input::placeholder { color: var(--ink-3); opacity: 1; }
+.sr-act { margin-top: 28px; display: grid; gap: 14px; max-width: 460px; pointer-events: auto; }
+.sr-act .btn { justify-self: start; }
+.sr-promo { margin-top: 18px; max-width: 46ch; font: 400 15.5px/1.5 var(--sans); color: var(--text); }
+.sr-promo b { font-weight: 600; color: var(--lamp-hot); letter-spacing: .02em; }
+.g-paper .sr-promo { color: var(--ink); }
+.g-paper .sr-promo b { color: var(--pencil); }
+
+/* имя «проступает чернилами» */
+[data-ink].is-ink { animation: srInk .9s var(--ease) both; }
+@keyframes srInk { from { clip-path: inset(0 100% 0 0); opacity: .2; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+
+/* ---------- переключатель вариантов (только для выбора, потом уберём) ---------- */
+.sr-var {
+  position: fixed; z-index: 60; left: 16px; bottom: 16px;
+  display: flex; align-items: center; gap: 4px; padding: 5px;
+  border-radius: 14px; background: var(--night-a94); box-shadow: 0 0 0 1px var(--line-d2), 0 14px 30px -12px var(--sh-90);
+  font: 400 14px/1 var(--sans); color: var(--text-2);
+}
+.sr-var span { padding: 0 8px 0 6px; }
+.sr-var a { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.sr-var a:hover { color: var(--lamp-hot); background: var(--lamp-a12); }
+.sr-var a[aria-current] { background: var(--lamp); color: var(--night); font-weight: 600; }
+.sr-var a:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 2px; }
+@media (max-width: 899px) { .sr-var { bottom: 96px; left: 12px; } }
+
+/* =====================================================================
+   ПУТЬ ПОДАРКА: сертификат → поиск в архивах → книга о роде
+   ===================================================================== */
+.sr-put-h { display: grid; gap: 18px; max-width: 760px; }
+.sr-steps { margin-top: clamp(48px, 6vw, 88px); display: grid; gap: clamp(64px, 8vw, 120px); }
+.sr-step { display: grid; gap: clamp(26px, 4vw, 56px); align-items: center; }
+.sr-step-t { display: grid; gap: 14px; align-content: start; max-width: 520px; }
+.sr-step-t .n { font: 400 clamp(64px, 8vw, 112px)/.8 var(--serif); color: var(--pencil); font-variant-numeric: lining-nums; }
+.g-night .sr-step-t .n, .g-desk .sr-step-t .n { color: var(--lamp); }
+.sr-step-t h3 { font: 400 clamp(30px, 3vw, 44px)/1.08 var(--serif); letter-spacing: -.015em; overflow-wrap: break-word; min-width: 0; }
+.sr-step-t p { font-size: clamp(17.5px, 1.3vw, 19.5px); line-height: 1.6; max-width: 46ch; text-wrap: pretty; }
+.sr-step-t .when { font: 400 15px/1.4 var(--sans); color: var(--ink-2); }
+.g-night .sr-step-t .when, .g-desk .sr-step-t .when { color: var(--text-2); }
+.sr-step-v { min-width: 0; }
+@media (min-width: 900px) {
+  .sr-step { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  .sr-step:nth-child(2) .sr-step-t { order: 2; }
+}
+/* шаг 1: маленький сертификат с тем же именем */
+.sr-mini { width: min(100%, 460px); margin-inline: auto; transform: rotate(-1.5deg); }
+/* шаг 2: настоящий документ под светом */
+.sr-doc { position: relative; margin: 0; }
+.sr-doc img { width: 100%; height: auto; border-radius: 2px; filter: sepia(.35) contrast(1.05); box-shadow: 0 40px 70px -36px var(--sh-90); }
+.sr-doc figcaption { margin-top: 14px; font: 400 15px/1.45 var(--sans); color: var(--ink-2); }
+.g-night .sr-doc figcaption, .g-desk .sr-doc figcaption { color: var(--text-2); }
+.sr-doc figcaption b { font-weight: 500; color: var(--ink); }
+.g-night .sr-doc figcaption b, .g-desk .sr-doc figcaption b { color: var(--text); }
+/* шаг 3: четыре настоящие книги веером */
+.sr-books { position: relative; aspect-ratio: 1.25; max-width: 600px; margin-inline: auto; width: 100%; }
+.sr-books img {
+  position: absolute; bottom: 4%; width: 40%; height: auto; border-radius: 2px 5px 5px 2px;
+  box-shadow: 0 30px 50px -24px var(--sh-90), inset 3px 0 0 var(--hi-12);
+  transform-origin: 50% 100%;
+}
+.sr-books img:nth-child(1) { left: 2%; transform: rotate(-12deg); }
+.sr-books img:nth-child(2) { left: 20%; transform: rotate(-4deg); }
+.sr-books img:nth-child(3) { left: 39%; transform: rotate(4deg); }
+.sr-books img:nth-child(4) { left: 58%; transform: rotate(12deg); }
+.sr-books-cap { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 22px; font: 400 15px/1.45 var(--sans); color: var(--ink-2); }
+.g-night .sr-books-cap, .g-desk .sr-books-cap { color: var(--text-2); }
+
+/* =====================================================================
+   ВЫБОР ИССЛЕДОВАНИЯ: строки книги учёта
+   ===================================================================== */
+.sr-ceny-h { display: grid; gap: 16px; max-width: 720px; }
+.sr-list { margin-top: clamp(36px, 4vw, 56px); border: 0; padding: 0; border-top: 1.5px solid currentColor; }
+.sr-li { position: relative; border-bottom: 1px solid var(--line-d2); }
+.g-paper .sr-li { border-bottom-color: var(--line-p2); }
+.sr-row {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline;
+  padding: 22px 0 22px; cursor: pointer;
+}
+.sr-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sr-dot { grid-row: 1 / span 2; align-self: start; margin-top: .45em; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px currentColor; opacity: .7; }
+.sr-row .nm { font: 400 clamp(24px, 2.2vw, 31px)/1.1 var(--serif); }
+.sr-row .pr { font: 400 clamp(22px, 2vw, 29px)/1.1 var(--serif); white-space: nowrap; font-variant-numeric: lining-nums; text-align: right; }
+.sr-row .ds { grid-column: 2 / -1; font: 400 16px/1.5 var(--sans); color: var(--text-2); max-width: 62ch; }
+.g-paper .sr-row .ds { color: var(--ink-2); }
+.sr-row:hover .nm { color: var(--lamp-hot); }
+.g-paper .sr-row:hover .nm { color: var(--pencil); }
+.sr-row input:checked ~ .sr-dot { opacity: 1; background: radial-gradient(circle, var(--lamp) 0 5px, transparent 6px); box-shadow: inset 0 0 0 1.5px var(--lamp); }
+.g-paper .sr-row input:checked ~ .sr-dot { background: radial-gradient(circle, var(--pencil) 0 5px, transparent 6px); box-shadow: inset 0 0 0 1.5px var(--pencil); }
+.sr-row input:focus-visible ~ .nm { outline: 2px solid var(--lamp-hot); outline-offset: 4px; border-radius: 2px; }
+.g-paper .sr-row input:focus-visible ~ .nm { outline-color: var(--pencil); }
+.sr-li:has(input:checked) { background: linear-gradient(90deg, var(--lamp-a10), transparent 70%); }
+.g-paper .sr-li:has(input:checked) { background: linear-gradient(90deg, var(--pencil-a07), transparent 70%); }
+.sr-ex { display: inline-block; margin: -10px 0 20px 46px; font: 400 italic 17px/1.4 var(--serif); color: var(--lamp); text-decoration: underline; text-decoration-color: var(--lamp-a40); text-underline-offset: .18em; }
+.sr-ex:hover { color: var(--lamp-hot); text-decoration-color: var(--lamp-hot); }
+.g-paper .sr-ex { color: var(--pencil); text-decoration-color: var(--pencil-a40); }
+.sums { display: flex; flex-wrap: wrap; gap: 10px; margin: -6px 0 22px 46px; }
+.sums[hidden] { display: none; }
+.sums button {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer;
+  font: 400 19px/1 var(--serif); color: inherit; background: none; box-shadow: inset 0 0 0 1px var(--line-d2);
+}
+.g-paper .sums button { box-shadow: inset 0 0 0 1px var(--line-p2); }
+.sums button[aria-pressed="true"] { background: var(--lamp); color: var(--night); box-shadow: none; }
+.g-paper .sums button[aria-pressed="true"] { background: var(--ink); color: var(--paper-hi); }
+.sums button:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 2px; }
+.sr-terms { margin-top: 28px; display: grid; gap: 8px; font: 400 16px/1.55 var(--sans); color: var(--text-2); max-width: 70ch; }
+.g-paper .sr-terms { color: var(--ink-2); }
+.sr-terms b { font-weight: 500; color: var(--text); }
+.g-paper .sr-terms b { color: var(--ink); }
+@media (max-width: 599px) {
+  .sr-row { grid-template-columns: 26px minmax(0, 1fr); }
+  .sr-row .pr { grid-column: 2; text-align: left; font-size: 22px; }
+  .sr-row .ds { grid-column: 2; }
+  .sr-ex, .sums { margin-left: 42px; }
+}
+
+/* =====================================================================
+   ВОПРОСЫ (на бумаге и в темноте)
+   ===================================================================== */
+.sr-faq { margin-top: clamp(32px, 4vw, 52px); max-width: 880px; }
+.sr-faq details { border-bottom: 1px solid var(--line-d2); }
+.sr-faq details:first-child { border-top: 1px solid var(--line-d2); }
+.g-paper .sr-faq details { border-color: var(--line-p2); }
+.sr-faq summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 22px 0;
+  list-style: none; cursor: pointer; font: 400 clamp(21px, 1.8vw, 25px)/1.3 var(--serif);
+}
+.sr-faq summary::-webkit-details-marker { display: none; }
+.sr-faq summary:hover { color: var(--lamp-hot); }
+.g-paper .sr-faq summary:hover { color: var(--pencil); }
+.sr-faq summary:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 4px; }
+.g-paper .sr-faq summary:focus-visible { outline-color: var(--pencil); }
+.sr-faq summary .ico { width: 22px; height: 22px; transition: transform .35s var(--ease); }
+.sr-faq details[open] summary .ico { transform: rotate(45deg); }
+.sr-faq .a { padding: 0 48px 24px 0; max-width: 64ch; color: var(--text-2); font-size: 17.5px; line-height: 1.6; }
+.g-paper .sr-faq .a { color: var(--ink-2); }
+
+/* =====================================================================
+   ФИНАЛ: готовый подарок и заказ
+   ===================================================================== */
+.sr-final { display: grid; gap: clamp(40px, 5vw, 80px); align-items: center; }
+@media (min-width: 1000px) { .sr-final { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.sr-final-v { min-width: 0; }
+.sr-final-f { display: grid; gap: 18px; max-width: 480px; }
+.sr-final-f h2 { margin-bottom: 4px; }
+.sr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sr-chips button {
+  min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 400 italic 17px/1 var(--serif); color: inherit; background: none; box-shadow: inset 0 0 0 1px var(--line-d2);
+}
+.g-paper .sr-chips button { box-shadow: inset 0 0 0 1px var(--line-p2); }
+.sr-chips button:hover { box-shadow: inset 0 0 0 1px var(--lamp); }
+.sr-chips button[aria-pressed="true"] { background: var(--lamp-a16); box-shadow: inset 0 0 0 1px var(--lamp); }
+.sr-chips button:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 2px; }
+.sr-pick { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding: 16px 0; border-block: 1px solid var(--line-d2); }
+.g-paper .sr-pick { border-color: var(--line-p2); }
+.sr-pick span { font: 400 15px/1.4 var(--sans); color: var(--text-2); }
+.g-paper .sr-pick span { color: var(--ink-2); }
+.sr-pick b { font: 400 22px/1.2 var(--serif); }
+.sr-pick a { font: 400 15px/1.4 var(--sans); color: inherit; }
+.sr-final-f .btn { justify-self: start; }
+.sr-small { font: 400 15px/1.5 var(--sans); color: var(--text-2); max-width: 46ch; }
+.g-paper .sr-small { color: var(--ink-2); }
+.sr-small[data-order-note]:empty { display: none; }
+
+/* =====================================================================
+   ВАРИАНТ 1 «СТОЛ»: сертификат лежит на столе исследователя под лампой
+   ===================================================================== */
+.stage-doc.desk .sr-dcert, .stage-doc.desk .sr-dbook { position: absolute; left: var(--x); top: var(--y); width: var(--w); transform: rotate(var(--r, 0deg)); }
+.stage-doc.desk .sr-dbook { height: auto; filter: brightness(.85) drop-shadow(0 1.2cqw 1.4cqw var(--sh-70)); border-radius: 1px 3px 3px 1px; }
+.sr-dcert .cert { box-shadow: 0 2cqw 4cqw -1.5cqw var(--sh-90); }
+@media (max-width: 759px) {
+  .stage-doc.desk .sr-dcert, .stage-doc.desk .sr-dbook { left: var(--xm); top: var(--ym); width: var(--wm); transform: rotate(var(--rm, var(--r, 0deg))); }
+  .stage-doc.desk .sr-dbook { display: none; }
+}
+.sr-hero1 .hero-copy { width: min(620px, 100% - 2 * var(--gut)); }
+.sr-hero1 .h-display { font-size: clamp(44px, 5.6vw, 84px); }
+@media (max-width: 899px) {
+  .sr-hero1 .hero-copy { bottom: 92px; }
+  .sr-hero1 .sr-act .btn { display: none; }
+  .sr-hero1 .sr-act { margin-top: 18px; }
+  .sr-hero1 .sr-promo { margin-top: 12px; font-size: 14.5px; }
+}
+@media (max-width: 759px) {
+  .sr-hero1 .h-display { font-size: clamp(36px, 10vw, 46px); }
+  .sr-hero1 .hero-copy .lead { margin-top: 12px; font-size: 16px; }
+}
+@media (max-width: 759px) and (max-height: 760px) { .sr-hero1 .hero-copy .lead { display: none; } }
+
+/* на бумажном первом экране шапка сразу тёмная, иначе её не видно */
+body[data-variant="kniga"] .top { background: var(--night-a94); box-shadow: 0 1px 0 var(--line-d); padding-block: 10px; }
+
+/* =====================================================================
+   ВАРИАНТ 2 «КНИГА»: обложка книги рода с фамилией и вложенный сертификат
+   ===================================================================== */
+.sr-hero2 { padding-top: calc(84px + clamp(24px, 5vw, 72px)); padding-bottom: clamp(56px, 7vw, 110px); }
+.sr-hero2 .wrap { display: grid; gap: clamp(36px, 5vw, 72px); align-items: center; }
+@media (min-width: 1000px) { .sr-hero2 .wrap { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.sr-hero2 h1 { font: 400 clamp(46px, 5.4vw, 82px)/1.02 var(--serif); letter-spacing: -.025em; max-width: 13ch; overflow-wrap: break-word; min-width: 0; }
+.sr-hero2 .lead { margin-top: 22px; max-width: 40ch; color: var(--ink-2); }
+.sr-two { display: grid; gap: 12px; }
+@media (min-width: 600px) { .sr-hero2 .sr-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.sr-bookwrap { position: relative; container-type: inline-size; width: min(80%, 400px); margin-inline: auto; order: -1; }
+@media (min-width: 1000px) { .sr-bookwrap { order: 0; margin-inline: 0 auto; } }
+/* обложка устроена как у настоящих книг «Истока»: наверху старая карта, внизу фамилия золотом */
+.sr-cover {
+  position: relative; aspect-ratio: 1201 / 1700; width: 100%; overflow: hidden;
+  border-radius: 2px 6px 6px 2px; color: var(--foil);
+  background: linear-gradient(180deg, transparent 35%, var(--sh-50) 80%), var(--cv);
+  box-shadow: 0 60px 90px -40px var(--ink-sh), 0 20px 34px -18px var(--ink-sh-2),
+    inset 5cqw 0 0 -4.4cqw var(--sh-35), inset 6cqw 0 0 -5.6cqw var(--hi-12);
+  transition: background-color .6s var(--ease);
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center; text-align: center;
+  padding: 0 10cqw 7.5cqw;
+}
+.sr-cover .map {
+  position: absolute; inset: 0 0 auto; width: 100%; height: auto; pointer-events: none;
+  mix-blend-mode: screen; opacity: .95; filter: contrast(1.9) brightness(.62) saturate(1.3);
+  -webkit-mask-image: linear-gradient(180deg, var(--night) 28%, transparent 60%); mask-image: linear-gradient(180deg, var(--night) 28%, transparent 60%);
+}
+.sr-cover::before { content: ""; position: absolute; inset: 2.6cqw; border: .3cqw solid var(--foil-2); opacity: .75; pointer-events: none; }
+.sr-cover::after { content: ""; position: absolute; inset: 3.6cqw; border: .15cqw solid var(--foil-2); opacity: .55; pointer-events: none; }
+.sr-cover > * { position: relative; }
+.sr-cover .fam { font: 400 17cqw/1 var(--serif); letter-spacing: -.015em; color: var(--foil); text-shadow: 0 .4cqw 1.2cqw var(--sh-50); overflow-wrap: anywhere; max-width: 100%; }
+.sr-cover .fam.long { font-size: 14cqw; }
+.sr-cover .fam.xlong { font-size: 11cqw; }
+.sr-cover .sub { margin-top: 3.6cqw; font: 400 italic 3.9cqw/1.25 var(--serif); color: var(--foil); }
+.sr-cover .rule { width: 100%; margin: 3.4cqw 0 2.6cqw; border: 0; border-top: .2cqw solid var(--foil-2); }
+.sr-cover .bot { font: 400 2.9cqw/1.3 var(--serif); color: var(--foil); opacity: .85; }
+.sr-cover-cap { margin-top: 18px; font: 400 15px/1.45 var(--sans); color: var(--ink-2); max-width: 40ch; }
+/* сертификат вложен в книгу и выглядывает сбоку */
+.sr-tuck { position: absolute; z-index: 2; right: -30%; top: 6%; width: 86%; transform: rotate(7deg); }
+.sr-tuck .cert { box-shadow: 0 30px 50px -24px var(--ink-sh); }
+@media (max-width: 599px) { .sr-bookwrap { width: min(64%, 270px); margin-left: 8%; } .sr-tuck { right: -40%; width: 92%; } }
+.sr-reveal .sr-tuck { transition: transform .9s var(--ease), opacity .6s; }
+.js.motion .sr-reveal:not(.is-shown) .sr-tuck { transform: rotate(0) translate(-28%, 0); opacity: 0; }
+/* книга открыта: настоящие развороты */
+.sr-spreads { margin-top: clamp(40px, 5vw, 64px); display: grid; gap: clamp(28px, 4vw, 48px); }
+.sr-spread { margin: 0; display: grid; gap: 14px; }
+.sr-spread .pp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--paper-hi); border-radius: 3px; box-shadow: 0 40px 70px -40px var(--ink-sh); }
+.sr-spread .pp img { width: 100%; height: auto; display: block; }
+.sr-spread .pp img + img { box-shadow: inset 12px 0 18px -12px var(--ink-sh-3); }
+.sr-spread figcaption { font: 400 15.5px/1.45 var(--sans); color: var(--ink-2); max-width: 60ch; }
+.sr-spread figcaption b { font: 400 19px/1.3 var(--serif); color: var(--ink); display: block; margin-bottom: 2px; }
+.g-night .sr-spread figcaption, .g-desk .sr-spread figcaption { color: var(--text-2); }
+.g-night .sr-spread figcaption b, .g-desk .sr-spread figcaption b { color: var(--text); }
+.sr-spread figcaption a { color: inherit; }
+@media (min-width: 900px) { .sr-spreads { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* цены как оглавление книги: название, отточие, цена */
+.sr-toc .sr-row { grid-template-columns: 30px minmax(0, auto) minmax(24px, 1fr) auto; }
+.sr-row .dots { display: none; }
+.sr-toc .sr-row .dots { display: block; align-self: end; margin-bottom: .45em; border-bottom: 2px dotted var(--line-p2); min-width: 24px; }
+.sr-toc .sr-row .ds { grid-column: 2 / -1; }
+@media (max-width: 599px) {
+  .sr-toc .sr-row { grid-template-columns: 26px minmax(0, 1fr); }
+  .sr-toc .sr-row .dots { display: none; }
+}
+
+/* =====================================================================
+   ВАРИАНТ 3 «ДЕЛО»: обложка архивного дела, заполненная от руки
+   ===================================================================== */
+.sr-hero3 { padding-top: calc(84px + clamp(24px, 5vw, 72px)); padding-bottom: clamp(56px, 7vw, 110px); }
+.sr-hero3 .wrap { display: grid; gap: clamp(36px, 5vw, 72px); align-items: center; }
+@media (min-width: 1000px) { .sr-hero3 .wrap { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+.sr-hero3 h1 { font: 400 clamp(46px, 5.4vw, 82px)/1.02 var(--serif); letter-spacing: -.025em; max-width: 12ch; overflow-wrap: break-word; min-width: 0; }
+.sr-hero3 .lead { margin-top: 22px; max-width: 40ch; color: var(--text-2); }
+.sr-hero3 .sr-two { display: grid; gap: 12px; }
+@media (min-width: 600px) { .sr-hero3 .sr-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.sr-folder { position: relative; container-type: inline-size; width: min(86%, 430px); margin-inline: auto; order: -1; }
+@media (min-width: 1000px) { .sr-folder { order: 0; } }
+/* под новой обложкой лежит настоящее дело 1788 года */
+.sr-folder .old { position: absolute; left: -16%; top: 6%; width: 80%; height: auto; transform: rotate(-9deg); filter: sepia(.4) brightness(.6) contrast(1.05); border-radius: 2px; box-shadow: 0 30px 60px -30px var(--sh-90); }
+.sr-delo {
+  position: relative; aspect-ratio: .74; width: 100%;
+  background: linear-gradient(180deg, var(--hi-08), var(--sh-06)), var(--board);
+  color: var(--board-ink); border-radius: 2px 6px 6px 2px; transform: rotate(1.5deg);
+  box-shadow: 0 60px 90px -40px var(--sh-90), 0 18px 30px -16px var(--sh-70), inset 0 0 0 1px var(--board-ink-25);
+  padding: 9cqw 9cqw 8cqw 12cqw; display: flex; flex-direction: column;
+}
+/* дырки для тесьмы у корешка */
+.sr-delo::before { content: ""; position: absolute; left: 3.6cqw; top: 34%; width: 2.6cqw; height: 32%; background: radial-gradient(circle at 50% 1.3cqw, var(--night-2) 0 .9cqw, transparent 1cqw) 0 0 / 100% 50% repeat-y; opacity: .75; }
+.sr-delo .org { font: 400 3.4cqw/1.35 var(--serif); text-align: center; color: var(--board-ink); }
+.sr-delo .org b { display: block; font-weight: 500; font-size: 4.2cqw; }
+.sr-delo .kind { margin-top: 6cqw; text-align: center; font: 500 12cqw/1 var(--serif); letter-spacing: .04em; color: var(--board-ink); }
+.sr-delo .no { margin-top: 2cqw; text-align: center; font: 400 4.4cqw/1.2 var(--serif); }
+.sr-delo .no em { font-style: italic; color: var(--pencil); }
+.sr-delo dl { margin-top: 6cqw; display: grid; gap: 3.2cqw; }
+.sr-delo dt { font: 400 3.3cqw/1.2 var(--serif); color: var(--board-ink-80); }
+.sr-delo dd { margin: .6cqw 0 0; padding-bottom: 1cqw; border-bottom: .25cqw solid var(--board-ink-45); font: 400 italic 6.2cqw/1.15 var(--serif); color: var(--hand); overflow-wrap: anywhere; min-height: 1.15em; }
+.sr-delo dd.small { font-size: 4.6cqw; }
+.sr-delo dd.long { font-size: 5cqw; }
+.sr-delo dd.xlong { font-size: 4.2cqw; }
+.sr-delo dl > div { min-width: 0; }
+.sr-delo .foot2 { margin-top: auto; display: flex; justify-content: space-between; align-items: baseline; gap: 4cqw; font: 400 3.3cqw/1.3 var(--serif); color: var(--board-ink-80); }
+.sr-delo .foot2 em { font-style: italic; font-size: 4.6cqw; color: var(--hand); white-space: nowrap; }
+.sr-delo .stamp { position: absolute; right: 6cqw; top: 4.5%; width: 21cqw; aspect-ratio: 1; border-radius: 50%; border: .7cqw solid var(--pencil-a60); display: grid; place-items: center; text-align: center; font: 500 2.8cqw/1.2 var(--serif); color: var(--pencil-a80); transform: rotate(-14deg); padding: 3cqw; }
+.sr-reveal .sr-delo { transition: transform .9s var(--ease); }
+.js.motion .sr-reveal:not(.is-shown) .sr-delo { transform: rotate(-4deg) translateY(4%); }
+@media (max-width: 599px) { .sr-folder { width: min(74%, 300px); margin-left: 16%; } }
+/* опись: цены как строки архивной описи с номерами */
+.sr-opis .sr-row .nm b { font-weight: 400; color: var(--lamp); margin-right: .35em; font-variant-numeric: lining-nums; }
+
+/* телефон: обложка и заголовок помещаются в первый экран */
+@media (max-width: 599px) {
+  .sr-hero2, .sr-hero3 { padding-top: 88px; }
+  .sr-hero2 .wrap, .sr-hero3 .wrap { gap: 28px; }
+  .sr-hero2 h1, .sr-hero3 h1 { font-size: clamp(34px, 9.6vw, 42px); }
+  .sr-hero2 .lead, .sr-hero3 .lead { margin-top: 14px; font-size: 16.5px; }
+}
+
+/* без движения и без скриптов — всё видно сразу */
+.rm [data-ink].is-ink { animation: none; }
+.no-js .sr-var { display: none; }

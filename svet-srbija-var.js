@@ -1,0 +1,261 @@
+/* =====================================================================
+   «Исток» · варианты страницы-сертификата для рекламы в Сербии
+   (/srbija/lampa, /srbija/kniga, /srbija/delo). Работает вместе с svet.js
+   (шапка, меню, лампа первого экрана, просмотр).
+   Здесь: бонус из ссылки (?b=10|card|meet) и метки utm, поля «для кого»,
+   «от кого», «фамилия рода» — они сразу появляются на сертификате, книге
+   или деле; выбор исследования; заказ через Telegram (текст копируется).
+   ===================================================================== */
+(function () {
+  'use strict';
+  var d = document, W = window, h = d.documentElement, body = d.body;
+  var RM = h.classList.contains('rm');
+  var TG = 'https://t.me/+79220089761';
+
+  function $(s, r) { return (r || d).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
+  function on(el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt || false); }
+  function plural(n, one, few, many) { var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
+  function clean(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max || 40); }
+
+  /* Яндекс Метрика: шаги к заказу (счётчик вставляет сборка; в черновике молчим) */
+  var STEP = { sr_name: 'вписал имя', sr_package: 'выбрал пакет', sr_order: 'нажал «Заказать»' }, sent = {};
+  function goal(id, once) {
+    if (once && sent[id]) return;
+    sent[id] = true;
+    try {
+      if (!W.ym || !W.ISTOK_YM) return;
+      var p = {}; p[STEP[id]] = 1;
+      W.ym(W.ISTOK_YM, 'reachGoal', id);
+      W.ym(W.ISTOK_YM, 'params', { 'Сербия, шаги': p, 'Сербия, вариант': body.getAttribute('data-variant') || '' });
+    } catch (e) {}
+  }
+
+  /* 1. Бонус и метки из ссылки; без них — из прошлого захода (30 дней) */
+  var BONUS = {
+    '10': { html: 'скидка 10&nbsp;% на&nbsp;любое исследование', text: 'скидка 10 % на любое исследование' },
+    'card': { html: 'печатная открытка-сертификат с&nbsp;доставкой по&nbsp;Сербии', text: 'печатная открытка-сертификат с доставкой по Сербии' },
+    'meet': { html: 'личная встреча: покажем настоящую книгу о&nbsp;роде и&nbsp;ответим на&nbsp;вопросы', text: 'личная встреча: покажем настоящую книгу о роде и ответим на вопросы' }
+  };
+  var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+  var KEY = 'istok_sr', bonusKey = null, utm = {};
+  (function () {
+    var qs = null, fromUrl = false;
+    try { qs = new URLSearchParams(W.location.search); } catch (e) {}
+    if (qs) {
+      UTM_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { utm[k] = v.replace(/[^\w.\-]/g, '').slice(0, 60); fromUrl = true; } });
+      var b = qs.get('b');
+      if (b && BONUS[b]) { bonusKey = b; fromUrl = true; }
+      if (!bonusKey && /serbia/i.test(utm.utm_source || '')) bonusKey = 'card';
+    }
+    if (fromUrl) {
+      try { localStorage.setItem(KEY, JSON.stringify({ b: bonusKey, utm: utm, t: Date.now() })); } catch (e) {}
+      return;
+    }
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && s.t && Date.now() - s.t < 30 * 864e5) {
+        if (s.b && BONUS[s.b]) bonusKey = s.b;
+        if (s.utm && typeof s.utm === 'object') UTM_KEYS.forEach(function (k) { if (s.utm[k]) utm[k] = String(s.utm[k]).replace(/[^\w.\-]/g, '').slice(0, 60); });
+      }
+    } catch (e) {}
+  })();
+  var bonus = bonusKey ? BONUS[bonusKey] : null;
+  if (bonus) {
+    $$('[data-promo]').forEach(function (el) {
+      el.innerHTML = 'Читателям «Сербия&nbsp;— LIVE» по&nbsp;слову <b>СЕРБИЯ</b>: ' + bonus.html + '.';
+      el.hidden = false;
+    });
+    $$('[data-bonus-only]').forEach(function (el) { el.hidden = el.getAttribute('data-bonus-only') !== bonusKey; });
+  }
+
+  /* дней до Нового года (только в декабре) */
+  (function () {
+    var now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1), days = Math.ceil((ny - now) / 864e5);
+    if (now.getMonth() !== 11) return;
+    $$('[data-days]').forEach(function (el) {
+      el.textContent = 'До Нового года ' + days + ' ' + plural(days, 'день', 'дня', 'дней') + ', заказы принимаем до 31 декабря.';
+      el.hidden = false;
+    });
+  })();
+
+  /* 2. Поля и всё, что от них зависит */
+  var IN = { for: $$('[data-in="for"]'), from: $$('[data-in="from"]'), fam: $$('[data-in="fam"]') };
+  var DEF = { for: 'мамы и папы', fam: body.getAttribute('data-fam-def') || 'Вашего рода' };
+  var sums = $('#cardSums'), sum = 250, named = false, pkgChosen = false;
+  var dock = $('#dockGo');
+
+  function val(k) { var v = ''; IN[k].forEach(function (i) { if (!v && i.value) v = i.value; }); return clean(v); }
+  function sync(src) { var k = src.getAttribute('data-in'); IN[k].forEach(function (i) { if (i !== src) i.value = src.value; }); }
+  function radio() { return $('input[name="pkg"]:checked') || $('input[name="pkg"][value="line"]'); }
+  function sizeCls(s, a, b) { return s.length > b ? 'xlong' : s.length > a ? 'long' : ''; }
+  /* фамилия на обложке и на деле: «Ивановы» как вписали, первая буква заглавная */
+  function famText() { var f = val('fam'); return f ? f.charAt(0).toUpperCase() + f.slice(1) : ''; }
+
+  function render() {
+    var f = val('for') || DEF.for, fc = sizeCls(f, 22, 34);
+    $$('[data-out="for"]').forEach(function (el) { el.textContent = f; el.classList.remove('long', 'xlong'); if (fc) el.classList.add(fc); });
+    var fr = val('from');
+    $$('[data-out="from"]').forEach(function (el) { el.textContent = fr ? 'от ' + fr : 'с любовью'; });
+    var fm = famText() || DEF.fam, mc = sizeCls(fm, 11, 16);
+    $$('[data-out="fam"]').forEach(function (el) { el.textContent = fm; el.classList.remove('long', 'xlong'); if (mc) el.classList.add(mc); });
+    body.classList.toggle('has-fam', !!famText());
+    var r = radio(), k = r.value;
+    body.setAttribute('data-pkg', k);
+    if (sums) sums.hidden = k !== 'card';
+    var pk = k === 'card' ? 'Подарочная карта на ' + sum + ' € на любое исследование' : r.getAttribute('data-cert');
+    $$('[data-out="pkg"]').forEach(function (el) { el.textContent = pk; });
+    $$('[data-out="pkgname"]').forEach(function (el) { el.textContent = r.getAttribute('data-name'); });
+    $$('[data-out="sub"]').forEach(function (el) { el.textContent = r.getAttribute('data-sub') || 'История рода'; });
+    $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? sum + ' €' : r.getAttribute('data-price'); });
+    $$('[data-for-chip]').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-for-chip') === val('for').toLowerCase() ? 'true' : 'false'); });
+    if (dock) dock.textContent = named ? 'Заказать сертификат' : 'Вписать имя';
+  }
+
+  /* имя «проступает чернилами» там, где оно видно */
+  function ink() {
+    if (RM) return;
+    $$('[data-ink]').forEach(function (n) { n.classList.remove('is-ink'); void n.offsetWidth; n.classList.add('is-ink'); });
+  }
+
+  Object.keys(IN).forEach(function (k) {
+    IN[k].forEach(function (i) {
+      on(i, 'input', function () { sync(i); if (k === 'for') named = !!val('for'); render(); });
+      on(i, 'change', function () { if (val(k)) { ink(); if (k === 'for') goal('sr_name', true); } });
+    });
+  });
+  $$('[data-for-chip]').forEach(function (c) {
+    on(c, 'click', function () {
+      IN.for.forEach(function (i) { i.value = c.getAttribute('data-for-chip'); });
+      named = true; render(); ink(); goal('sr_name', true);
+    });
+  });
+  $$('input[name="pkg"]').forEach(function (r) { on(r, 'change', function () { pkgChosen = true; render(); ink(); goal('sr_package', true); }); });
+  if (sums) $$('[data-sum]', sums).forEach(function (b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-sum') === String(sum) ? 'true' : 'false');
+    on(b, 'click', function () {
+      $$('[data-sum]', sums).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      sum = +b.getAttribute('data-sum'); pkgChosen = true; render(); goal('sr_package', true);
+    });
+  });
+  $$('[data-pick]').forEach(function (a) {
+    on(a, 'click', function () {
+      var r = $('input[name="pkg"][value="' + a.getAttribute('data-pick') + '"]');
+      if (r) { r.checked = true; pkgChosen = true; render(); goal('sr_package', true); }
+    });
+  });
+
+  /* на телефоне клавиатура закрывает пол-экрана: держим имя на сертификате в виду */
+  function keepInView() {
+    var vv = W.visualViewport, el = d.activeElement, tgt = el && el.closest('[data-keep]');
+    var nm = tgt && $(tgt.getAttribute('data-keep'));
+    if (!vv || !nm) return;
+    var nr = nm.getBoundingClientRect(), ir = el.getBoundingClientRect();
+    var top = vv.offsetTop + 70, bottom = vv.offsetTop + vv.height - 8;
+    if (nr.top >= top || ir.bottom > bottom) return;
+    var dy = Math.min(top - nr.top, bottom - ir.bottom);
+    if (dy > 4) W.scrollBy(0, -dy);
+  }
+  if (W.matchMedia && matchMedia('(pointer: coarse)').matches) {
+    $$('[data-keep] input').forEach(function (i) { on(i, 'focus', function () { setTimeout(keepInView, 450); }); });
+  }
+
+  /* первое появление: имя проступает, когда сцена видна и шрифты загружены */
+  (function () {
+    var sc = $('[data-reveal]'); if (!sc) return;
+    var go = function () {
+      if (RM || !('IntersectionObserver' in W)) { sc.classList.add('is-shown'); return; }
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); sc.classList.add('is-shown'); setTimeout(ink, 500); } }, { threshold: .3 });
+      io.observe(sc);
+    };
+    var started = false, start = function () { if (!started) { started = true; go(); } };
+    if (d.fonts && d.fonts.ready) d.fonts.ready.then(start, start);
+    setTimeout(start, 1000);
+  })();
+
+  /* 3. Заказ: текст в буфер и Telegram; если копирование не вышло — окно с текстом */
+  function copyText(s, cb) {
+    var legacy = function () {
+      var ok = false;
+      try {
+        var t = d.createElement('textarea');
+        t.value = s; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.left = '0'; t.style.opacity = '0';
+        d.body.appendChild(t); t.select(); t.setSelectionRange(0, s.length);
+        ok = d.execCommand('copy');
+        d.body.removeChild(t);
+      } catch (e) { ok = false; }
+      cb(!!ok);
+    };
+    try {
+      if (navigator.clipboard && W.isSecureContext) navigator.clipboard.writeText(s).then(function () { cb(true); }, legacy);
+      else legacy();
+    } catch (e) { legacy(); }
+  }
+  var toastEl = $('#toast'), toastT = 0;
+  function toast(text) {
+    if (!toastEl) return;
+    toastEl.textContent = text; toastEl.classList.add('is-on');
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('is-on'); }, 3600);
+  }
+  function tailMsg() {
+    var t = '';
+    if (bonus) t += '\nБонус для читателей «Сербия — LIVE»: ' + bonus.text + '.';
+    t += '\nКодовое слово: СЕРБИЯ';
+    var u = UTM_KEYS.filter(function (k) { return utm[k]; }).map(function (k) { return k + '=' + utm[k]; });
+    if (u.length) t += '\nМетки: ' + u.join(', ');
+    return t;
+  }
+  function orderMsg() {
+    var r = radio(), k = r.value, f = val('for'), fr = val('from'), fm = famText();
+    var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + r.getAttribute('data-name') + '», ' + r.getAttribute('data-price');
+    if (!pkgChosen) what += ' (или подскажите, что лучше)';
+    return 'Здравствуйте! Хочу подарочный сертификат «История вашего рода».' +
+      (f ? '\nКому: для ' + f : '') + (fm ? '\nФамилия рода: ' + fm : '') + (fr ? '\nОт кого: ' + fr : '') +
+      '\nЧто дарю: ' + what + tailMsg();
+  }
+  var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
+  function showSheet(msg) {
+    if (!sheet || typeof sheet.showModal !== 'function') { W.location.href = TG; return; }
+    sheetText.value = msg; $('span', sheetCopy).textContent = 'Скопировать';
+    sheet.showModal(); sheetText.focus(); sheetText.setSelectionRange(0, msg.length);
+  }
+  if (sheet) {
+    on($('[data-close]', sheet), 'click', function () { sheet.close(); });
+    on(sheet, 'click', function (e) { if (e.target === sheet) sheet.close(); });
+    on(sheetCopy, 'click', function () {
+      sheetText.focus(); sheetText.setSelectionRange(0, sheetText.value.length);
+      copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте'; });
+    });
+  }
+  function order(custom) {
+    goal('sr_order');
+    var msg = custom ? custom + tailMsg() : orderMsg();
+    copyText(msg, function (ok) {
+      if (!ok) { showSheet(msg); return; }
+      $$('[data-order-note]').forEach(function (n) { n.textContent = 'Текст заказа скопирован. Вставьте его в чат Telegram.'; });
+      toast('Текст заказа скопирован. Открываем Telegram, вставьте текст в чат.');
+      setTimeout(function () { W.location.href = TG; }, 900);
+    });
+  }
+  $$('[data-order]').forEach(function (b) { on(b, 'click', function (e) { e.preventDefault(); order(); }); });
+
+  /* все ссылки на Telegram идут через заказ (кроме «Открыть Telegram» в окне) */
+  on(d, 'click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest && e.target.closest('a[href*="t.me/"]');
+    if (!a || a.hasAttribute('data-direct')) return;
+    e.preventDefault();
+    order(a.getAttribute('data-msg'));
+  });
+
+  /* панель на телефоне: сначала «Вписать имя», потом «Заказать сертификат» */
+  on(dock, 'click', function (e) {
+    e.preventDefault();
+    if (named) { order(); return; }
+    var i = IN.for[0], fld = i && i.closest('.sr-field');
+    if (fld) fld.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
+    if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, RM ? 0 : 420);
+  });
+
+  render();
+})();
