@@ -352,7 +352,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       </div>
     </div>
     <div class="paper" id="leadBox">
-      <form class="form" id="leadForm" novalidate data-subject="Заявка на фильм о семье" data-about="К кому едем и о чём спросить" data-todo="Подключить /api/lead при переносе">
+      <form class="form" id="leadForm" novalidate data-subject="Заявка на фильм о семье" data-about="К кому едем и о чём спросить" data-endpoint="https://script.google.com/macros/s/AKfycbyFNpmgwzlfUHi-LodCxevGrlMB2PagKO4Du1DNkL_Rxn9AQ61gWWXgxTKI8RxEwNSaFQ/exec">
         <div class="field"><label for="f-name">Как вас зовут</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
         <div class="field"><label for="f-contact">Как с&nbsp;вами связаться <small>— телефон или @telegram</small></label><input id="f-contact" name="contact" type="text" autocomplete="tel" inputmode="text" required placeholder="+7 900 000-00-00 или @имя"></div>
         <div class="field"><label for="f-family">К&nbsp;кому едем и&nbsp;о&nbsp;чём спросить <small>— необязательно</small></label><textarea id="f-family" name="family" placeholder="Например: родители живут в Краснодаре, брат в Москве, мы в Белграде. Хотим, чтобы в фильме были все"></textarea></div>
@@ -361,6 +361,10 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         <button class="btn btn-ink" type="submit">Отправить заявку</button>
         <p class="form-foot">Отвечаем в&nbsp;рабочее время: Пн–Сб, 10:00–20:00.</p>
       </form>
+      <div class="sent" id="leadSent" hidden tabindex="-1">
+        <h3 class="h3">Спасибо, заявка у&nbsp;нас</h3>
+        <p class="muted">Напишем или позвоним в&nbsp;рабочее время: Пн–Сб, 10:00–20:00, и&nbsp;посчитаем стоимость фильма.</p>
+      </div>
       <div class="fallback" id="leadFallback" hidden tabindex="-1">
         <h3 class="h3">Заявка готова, осталось отправить</h3>
         <p class="muted">В&nbsp;WhatsApp текст вставится сам. Для Telegram скопируйте его и&nbsp;вставьте в&nbsp;чат. Если мессенджеры не&nbsp;открываются, позвоните или пришлите&nbsp;СМС: <a href="tel:+79220089761">+7&nbsp;922&nbsp;008-97-61</a>.</p>

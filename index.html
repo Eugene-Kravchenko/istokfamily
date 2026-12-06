@@ -683,9 +683,8 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <section class="s g-desk" id="zayavka" aria-labelledby="lead-h" style="--pool-x:66%;--pool-y:40%">
   <div class="wrap lead-grid">
     <div>
-      <!-- Пока у формы нет data-endpoint, заявка не уходит сама (посетитель пересылает текст в Telegram), поэтому слова нейтральные.
-           Когда подключим приём заявок (istok-site-v4/zayavki-google), вернуть: «Оставьте телефон — мы сами напишем», кнопка «Жду сообщения». -->
-      <h2 class="h2" id="lead-h">Оставьте телефон&nbsp;— <em>оценим бесплатно</em></h2>
+      <!-- Заявка уходит сама (6 декабря 2026): Google-скрипт istok-site-v4/zayavki-google пишет её в таблицу «Заявки с сайта» и шлёт владельцу. -->
+      <h2 class="h2" id="lead-h">Оставьте телефон&nbsp;— <em>мы сами напишем</em></h2>
       <p class="lead muted" style="margin-top:20px">Расспросим о&nbsp;семье и&nbsp;скажем, что реально найти и&nbsp;в&nbsp;каких архивах.</p>
       <div class="contact-lines">
         <a href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span>Написать в&nbsp;WhatsApp<small>если удобнее начать самим</small></span></a>
@@ -694,7 +693,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       </div>
     </div>
     <div class="paper" id="leadBox">
-      <form class="form form-short" id="leadForm" novalidate data-todo="Подключить автоматическую отправку: вписать адрес в data-endpoint">
+      <form class="form form-short" id="leadForm" novalidate data-endpoint="https://script.google.com/macros/s/AKfycbyFNpmgwzlfUHi-LodCxevGrlMB2PagKO4Du1DNkL_Rxn9AQ61gWWXgxTKI8RxEwNSaFQ/exec">
         <div class="field">
           <label for="f-name">Как вас зовут</label>
           <input id="f-name" name="name" type="text" autocomplete="name" required>
@@ -706,7 +705,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         <input type="hidden" name="family" id="f-family">
         <label class="check"><input type="checkbox" name="consent" id="f-consent" required><span>Даю <a href="/soglasie/">согласие на&nbsp;обработку персональных данных</a> и&nbsp;принимаю <a href="/politika/">политику конфиденциальности</a>.</span></label>
         <p class="err" id="f-err" role="alert" hidden></p>
-        <button class="btn btn-ink" type="submit">Отправить заявку <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <button class="btn btn-ink" type="submit">Жду сообщения <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <p class="form-foot">Отвечаем в&nbsp;рабочее время: Пн–Сб, 10:00–20:00.</p>
       </form>
       <div class="sent" id="leadSent" hidden tabindex="-1">
