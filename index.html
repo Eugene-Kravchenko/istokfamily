@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
-<link rel="stylesheet" href="/svet.css?v=30">
+<link rel="stylesheet" href="/svet.css?v=31">
 <link rel="stylesheet" href="/svet-liniya.css?v=2">
 <link rel="canonical" href="https://istokfamily.com/">
 <meta property="og:type" content="website">
@@ -351,13 +351,14 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       <p class="lead muted">Писари торопились, чернила выцвели, половины букв давно нет в&nbsp;алфавите. <span class="hint-mouse">Ведите по&nbsp;листу</span><span class="hint-touch">Коснитесь листа</span>&nbsp;— под лампой проступит наша расшифровка, строка в&nbsp;строку.</p>
     </div>
 
+    <!-- Первой открыта отписка 1699 года: скоропись лучше всего показывает «то, что не прочесть» (владелец, 6 декабря 2026). Перепись — второй вкладкой. -->
     <div class="doc-tabs" role="tablist" aria-label="Документы для сравнения">
-      <button class="doc-tab" type="button" role="tab" id="tab-census" aria-controls="doc-census" aria-selected="true"><b>Перепись 1897 года</b><small>вся семья на&nbsp;одном листе</small></button>
-      <button class="doc-tab" type="button" role="tab" id="tab-chel" aria-controls="doc-chel" aria-selected="false" tabindex="-1"><b>Отписка 1699 года</b><small>скоропись XVII века, два листа</small></button>
+      <button class="doc-tab" type="button" role="tab" id="tab-chel" aria-controls="doc-chel" aria-selected="true"><b>Отписка 1699 года</b><small>скоропись XVII века, два листа</small></button>
+      <button class="doc-tab" type="button" role="tab" id="tab-census" aria-controls="doc-census" aria-selected="false" tabindex="-1"><b>Перепись 1897 года</b><small>вся семья на&nbsp;одном листе</small></button>
     </div>
 
-    <!-- Документ 1: переписной лист 1897 года целиком, графы 1–14. Сетка .cz повторяет линии таблицы на скане (perepis-list.webp, 2362×1754). -->
-    <div class="doc-panel" id="doc-census" role="tabpanel" aria-labelledby="tab-census" data-todo="Прочитать название города у Ивана и Авдотьи (графа 9, строки 3 и 4)">
+    <!-- Переписной лист 1897 года целиком, графы 1–14. Сетка .cz повторяет линии таблицы на скане (perepis-list.webp, 2362×1754). -->
+    <div class="doc-panel" id="doc-census" role="tabpanel" aria-labelledby="tab-census" hidden data-todo="Прочитать название города у Ивана и Авдотьи (графа 9, строки 3 и 4)">
       <div class="lens-pan">
         <div class="lens-doc lens-doc--census" tabindex="0" style="--lx:13%;--ly:24%" aria-label="Переписной лист 1897 года. Стрелки двигают лампу по листу" aria-describedby="legend-census">
           <img src="/img/full/perepis-list.webp" width="2362" height="1754" loading="lazy" alt="Подлинник: переписной лист 1897 года целиком, десять человек из семьи Казанцевых, записи от руки в печатной таблице">
@@ -403,9 +404,14 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       </aside>
     </div>
 
-    <!-- Документ 2: отписка по челобитью Шмурыгиных, 1699 год, оба листа столбца целиком. --y = высота строки на скане в процентах. -->
-    <div class="read-grid doc-panel" id="doc-chel" role="tabpanel" aria-labelledby="tab-chel" hidden data-todo="Сверьте разбивку расшифровки по строкам и условия ГАТО на публикацию копии">
+    <!-- Отписка по челобитью Шмурыгиных, 1699 год, оба листа столбца целиком. --y = высота строки на скане в процентах.
+         На телефоне листы идут по одному (.leaf-pick сверху, .leaf-next снизу): два листа подряд — почти два экрана. -->
+    <div class="read-grid doc-panel" id="doc-chel" role="tabpanel" aria-labelledby="tab-chel" data-todo="Сверьте разбивку расшифровки по строкам и условия ГАТО на публикацию копии">
       <div>
+        <div class="seg leaf-pick" role="radiogroup" aria-label="Какой лист отписки показать">
+          <label><input type="radio" name="leaf-chel" id="leaf-chel-1" value="1" checked><span>Лист 1</span></label>
+          <label><input type="radio" name="leaf-chel" id="leaf-chel-2" value="2"><span>Лист 2</span></label>
+        </div>
         <div class="lens-doc lens-doc--chel" tabindex="0" style="--lx:24%;--ly:31%" aria-label="Отписка 1699 года, два листа. Стрелки двигают лампу по листам" aria-describedby="legend-chel">
           <div class="leaves">
             <img src="/img/full/otpiska-1.webp" width="890" height="2043" loading="lazy" alt="Подлинник: первый лист отписки 1699 года по челобитью Шмурыгиных, скоропись XVII века">
@@ -474,6 +480,8 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           </div>
           <span class="lens-ring" aria-hidden="true"></span>
         </div>
+        <label class="leaf-next leaf-next--to2" for="leaf-chel-2">Читать второй лист <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></label>
+        <label class="leaf-next leaf-next--to1" for="leaf-chel-1"><svg class="ico ico--back" aria-hidden="true"><use href="#i-arrow"/></svg> Вернуться к&nbsp;первому листу</label>
         <div class="lens-modes">
           <div class="seg" role="radiogroup" aria-label="Что показать на листе">
             <label><input type="radio" name="mode-chel" value="lamp" checked><span>Под лампой</span></label>
@@ -482,7 +490,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           </div>
           <a class="go" href="/img/full/otpiska-1.webp" data-view data-cap="Отписка 1699 года, первый лист" data-ref="Государственный архив Тюменской области, ф. И-47, оп. 1, д. 27">Рассмотреть крупно</a>
         </div>
-        <p class="lens-legend" id="legend-chel">Оба листа столбца целиком; конца отписки в&nbsp;архивном деле нет. Орфография XVII века сохранена, в&nbsp;скобках&nbsp;— наши пояснения.</p>
+        <p class="lens-legend" id="legend-chel">Два листа столбца, оба целиком; конца отписки в&nbsp;архивном деле нет. Орфография XVII века сохранена, в&nbsp;скобках&nbsp;— наши пояснения.</p>
       </div>
       <aside class="note paper" aria-label="Что дала отписка">
         <h3 class="h3">Три поколения рода и&nbsp;место, откуда он&nbsp;пришёл</h3>
@@ -1032,7 +1040,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=28"></script>
+<script src="/svet.js?v=29"></script>
 <script src="/svet-liniya.js?v=2"></script>
 </body>
 </html>

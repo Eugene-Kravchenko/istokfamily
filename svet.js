@@ -454,6 +454,25 @@
     });
   });
 
+  /* отписка на телефоне: по одному листу; «Рассмотреть крупно» открывает тот лист, что на экране,
+     а после нажатия «Читать второй лист» внизу страница поднимается к началу листа */
+  (function () {
+    var p = $('#doc-chel'); if (!p) return;
+    var rs = $$('input[name="leaf-chel"]', p), imgs = $$('.leaves img', p), pick = $('.leaf-pick', p), big = $('.lens-modes a[data-view]', p);
+    function upd(scroll) {
+      var n = 1;
+      rs.forEach(function (r) { if (r.checked) n = +r.value; });
+      p.setAttribute('data-leaf', n);
+      if (big && imgs[n - 1]) { big.setAttribute('href', imgs[n - 1].getAttribute('src')); big.setAttribute('data-cap', 'Отписка 1699 года, ' + (n === 2 ? 'второй' : 'первый') + ' лист'); }
+      /* после фокуса на переключателе: браузер сам подкручивает к нему страницу, наша прокрутка идёт следом */
+      if (scroll && pick && pick.offsetParent) setTimeout(function () {
+        if (pick.getBoundingClientRect().top < 0 || pick.getBoundingClientRect().top > W.innerHeight * .3) pick.scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' });
+      }, 60);
+    }
+    rs.forEach(function (r) { on(r, 'change', function () { upd(true); }); });
+    upd(false);
+  })();
+
   function plural(n, one, few, many) { var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
 
   /* ---------- карточки Красного Креста: выбранная выходит на свет ---------- */

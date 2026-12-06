@@ -595,6 +595,22 @@ html { scrollbar-color: #5a4633 var(--night); }
   .lens-paper.leaves .lp:nth-child(2) { height: auto; aspect-ratio: 1145 / 2040; }
   .ch { font-size: 3.5cqw; } .ch--2 { font-size: 3.75cqw; }
 }
+/* отписка на телефоне: по одному листу (владелец 6 декабря 2026: два листа подряд «слишком длинная»).
+   Работает и без скрипта (через :has), со скриптом — через data-leaf. На ПК оба листа рядом, это один экран. */
+.leaf-pick, .leaf-next { display: none; }
+@media (max-width: 699px) {
+  .leaf-pick { display: inline-flex; margin-bottom: 16px; }
+  .leaf-next {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 10px;
+    font: 400 italic 18px/1.3 var(--serif); color: var(--lamp); cursor: pointer;
+    border-bottom: 1px solid rgba(242, 180, 94, .4);
+  }
+  .leaf-next .ico--back { transform: scaleX(-1); }
+  #doc-chel:has(#leaf-chel-1:checked) .leaves > :nth-child(2), #doc-chel[data-leaf="1"] .leaves > :nth-child(2),
+  #doc-chel:has(#leaf-chel-2:checked) .leaves > :nth-child(1), #doc-chel[data-leaf="2"] .leaves > :nth-child(1),
+  #doc-chel:has(#leaf-chel-1:checked) .leaf-next--to1, #doc-chel[data-leaf="1"] .leaf-next--to1,
+  #doc-chel:has(#leaf-chel-2:checked) .leaf-next--to2, #doc-chel[data-leaf="2"] .leaf-next--to2 { display: none; }
+}
 .doc-panel[hidden] { display: none !important; }
 
 /* =====================================================================
