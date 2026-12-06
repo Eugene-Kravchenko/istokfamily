@@ -93,6 +93,23 @@
 .hran-l b { font: 500 clamp(21px, 1.8vw, 25px)/1.25 var(--serif); }
 @media (min-width: 1000px) { .hran { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .hran-l { margin-top: 8px; } }
 
+/* ---------- тайна: лист с обещаниями под лампой, номера красным карандашом ---------- */
+.tayna { display: grid; gap: clamp(40px, 5vw, 88px); align-items: center; }
+.tayna .lead { margin-top: 22px; max-width: 42ch; }
+.tayna-list { position: relative; padding: clamp(28px, 3.4vw, 48px); transform: rotate(-.6deg); }
+.tayna-list h3 { font: 400 clamp(26px, 2.3vw, 32px)/1.1 var(--serif); }
+.tayna-list ol { margin-top: 20px; border-top: 1.5px solid var(--ink); counter-reset: ob; }
+.tayna-list li { position: relative; padding: 18px 0 18px 44px; border-bottom: 1px solid var(--line-p); font-size: 17px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; counter-increment: ob; }
+.tayna-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.tayna-list li::before { content: counter(ob); position: absolute; left: 2px; top: 15px; font: italic 400 28px/1 var(--serif); color: var(--pencil); }
+.tayna-list b { display: block; margin-bottom: 4px; font: 500 clamp(20px, 1.6vw, 23px)/1.25 var(--serif); color: var(--ink); }
+@media (min-width: 1000px) { .tayna { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 599px) {
+  .tayna-list { padding: 26px 20px 24px; }
+  .tayna-list li { padding-left: 32px; font-size: 16.5px; }
+  .tayna-list li::before { left: 0; font-size: 24px; }
+}
+
 /* ---------- цена ---------- */
 .cena { display: grid; gap: clamp(36px, 5vw, 88px); align-items: end; }
 .cena-sum { margin: clamp(28px, 4vw, 52px) 0 32px; font: 400 clamp(52px, 7.2vw, 104px)/.95 var(--serif); letter-spacing: -.02em; white-space: nowrap; }
