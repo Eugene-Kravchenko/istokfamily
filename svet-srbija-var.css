@@ -316,7 +316,7 @@ html, body { overflow-x: clip; }
 @media (max-width: 759px) and (max-height: 760px) { .sr-hero1 .hero-copy .lead { display: none; } }
 
 /* на бумажном первом экране шапка сразу тёмная, иначе её не видно */
-body[data-variant="kniga"] .top { background: var(--night-a94); box-shadow: 0 1px 0 var(--line-d); padding-block: 10px; }
+body[data-variant="kniga"] .top, body[data-variant="podarok"] .top { background: var(--night-a94); box-shadow: 0 1px 0 var(--line-d); padding-block: 10px; }
 
 /* =====================================================================
    ВАРИАНТ 2 «КНИГА»: обложка книги рода с фамилией и вложенный сертификат
