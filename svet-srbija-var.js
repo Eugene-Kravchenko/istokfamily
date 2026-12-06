@@ -23,7 +23,7 @@
   function clean(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max || 40); }
 
   /* Яндекс Метрика: шаги к заказу (счётчик вставляет сборка; в черновике молчим) */
-  var STEP = { sr_name: 'вписал имя', sr_package: 'выбрал пакет', sr_order: 'нажал «Заказать»' }, sent = {};
+  var STEP = { sr_fam: 'вписал фамилию', sr_name: 'вписал имя', sr_package: 'выбрал пакет', sr_order: 'нажал «Заказать»' }, sent = {};
   function goal(id, once) {
     if (once && sent[id]) return;
     sent[id] = true;
@@ -101,6 +101,8 @@
   function radio() { return $('input[name="pkg"]:checked') || $('input[name="pkg"][value="line"]'); }
   function sizeCls(s, a, b) { return s.length > b ? 'xlong' : s.length > a ? 'long' : ''; }
   /* фамилия на обложке и на деле: «Ивановы» как вписали, первая буква заглавная */
+  /* пост зовёт «впишите фамилию»: если на странице есть это поле, панель сначала ведёт к нему */
+  function needFam() { return IN.fam.length > 0 && !val('fam'); }
   function famText() { var f = val('fam'); return f ? f.charAt(0).toUpperCase() + f.slice(1) : ''; }
 
   function render() {
@@ -120,7 +122,7 @@
     $$('[data-out="sub"]').forEach(function (el) { el.textContent = r.getAttribute('data-sub') || 'История рода'; });
     $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? sum + ' €' : r.getAttribute('data-price'); });
     $$('[data-for-chip]').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-for-chip') === val('for').toLowerCase() ? 'true' : 'false'); });
-    if (dock) dock.textContent = named ? 'Заказать сертификат' : 'Вписать имя';
+    if (dock) dock.textContent = needFam() ? 'Вписать фамилию' : named ? 'Заказать сертификат' : 'Вписать имя';
   }
 
   /* имя «проступает чернилами» там, где оно видно */
@@ -132,7 +134,7 @@
   Object.keys(IN).forEach(function (k) {
     IN[k].forEach(function (i) {
       on(i, 'input', function () { sync(i); if (k === 'for') named = !!val('for'); render(); });
-      on(i, 'change', function () { if (val(k)) { ink(); if (k === 'for') goal('sr_name', true); } });
+      on(i, 'change', function () { if (val(k)) { ink(); if (k === 'for') goal('sr_name', true); if (k === 'fam') goal('sr_fam', true); } });
     });
   });
   $$('[data-for-chip]').forEach(function (c) {
@@ -327,11 +329,12 @@
     e.preventDefault(); via('Telegram'); goTg(msg);
   });
 
-  /* панель на телефоне: сначала «Вписать имя», потом «Заказать сертификат» */
+  /* панель на телефоне: «Вписать фамилию» (если есть это поле), потом «Вписать имя», потом «Заказать сертификат» */
   on(dock, 'click', function (e) {
     e.preventDefault();
-    if (named) { order(); return; }
-    var i = IN.for[0], fld = i && i.closest('.sr-field');
+    var fam = needFam();
+    if (named && !fam) { order(); return; }
+    var i = fam ? IN.fam[0] : IN.for[0], fld = i && i.closest('.sr-field');
     if (fld) fld.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
     if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, RM ? 0 : 420);
   });
