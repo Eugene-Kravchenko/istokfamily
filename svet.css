@@ -716,7 +716,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px 
 /* цены лежат вторым листом поверх отчёта */
 #ceny { box-shadow: 0 -26px 44px -30px rgba(38, 27, 18, .75); }
 /* вопросы на бумаге: те же детали, но чернилами (свет чередуется, больше трёх тёмных разделов подряд не ставим) */
-#voprosy { --text: var(--ink); --text-2: var(--ink-2); --lamp: var(--pencil); --line-d2: var(--line-p2); --lamp-hot: var(--pencil); }
+#voprosy.g-paper { --text: var(--ink); --text-2: var(--ink-2); --lamp: var(--pencil); --line-d2: var(--line-p2); --lamp-hot: var(--pencil); }
 /* вырезка из старого снимка: выходит за край листа */
 #yaschik figure:has(.face) { margin-left: clamp(40px, 6vw, 96px); }
 #yaschik .leaf img.face {
