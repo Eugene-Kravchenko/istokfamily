@@ -18,8 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="stylesheet" href="/svet.css?v=29">
-<!-- вариант первого экрана на выбор владельцу: ?hero=liniya («Живая линия рода», 6 декабря 2026) -->
-<script>/[?&]hero=liniya\b/.test(location.search) && document.write('<link rel="stylesheet" href="/svet-liniya.css?v=1"><script src="/svet-liniya.js?v=1" defer><\/script>');</script>
+<link rel="stylesheet" href="/svet-liniya.css?v=2">
 <link rel="canonical" href="https://istokfamily.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -73,58 +72,8 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <main id="main">
 
 <!-- ============================ ПЕРВЫЙ ЭКРАН ============================ -->
-<section class="lamp-hero desk-hero" data-lamp data-scroll data-home=".74,.38" data-home-m=".5,.24" data-wander=".6" data-r=".44" data-r-m=".5" aria-label="Не таблица имён, а книга о вашем роде">
-  <div class="stage">
-    <div class="stage-doc desk" data-ar="1.6" data-ar-m="0.5">
-      <img fetchpriority="high" src="/img/stol/metrika-1905.webp" width="720" height="639" alt="" style="--x:3%;--y:5%;--w:27%;--r:-5deg;--xm:-9%;--ym:7%;--wm:46%">
-      <img fetchpriority="high" src="/img/stol/otpiska-1699.webp" width="720" height="752" alt="" style="--x:37%;--y:2%;--w:23%;--r:-4deg;--xm:24%;--ym:45%;--wm:42%;--rm:-4deg">
-      <img class="d-plan" src="/img/stol/plan-viselka.webp" width="720" height="366" alt="" style="--x:3%;--y:51%;--w:27%;--r:-3deg">
-      <img src="/img/stol/georgievskij.webp" width="560" height="855" alt="" style="--x:32%;--y:45%;--w:15%;--r:6deg;--xm:2%;--ym:66%;--wm:29%;--rm:5deg">
-      <img fetchpriority="high" src="/img/stol/perepis-1897.webp" width="560" height="799" alt="" style="--x:83%;--y:-5%;--w:19%;--r:8deg;--xm:63%;--ym:9%;--wm:42%;--rm:7deg">
-      <img fetchpriority="high" src="/img/stol/reviziya-1858.webp" width="720" height="554" alt="" style="--x:53%;--y:59%;--w:29%;--r:-4deg;--xm:40%;--ym:61%;--wm:56%;--rm:-3deg">
-      <img src="/img/stol/krest-1917.webp" width="560" height="1045" alt="" style="--x:86%;--y:43%;--w:11.5%;--r:-6deg;--xm:70%;--ym:36%;--wm:24%;--rm:7deg">
-      <img class="d-foto" fetchpriority="high" src="/img/stol/foto-1910e.webp" width="640" height="908" alt="" style="--x:63%;--y:9%;--w:20%;--r:3deg;--xm:29%;--ym:10%;--wm:41%;--rm:-2deg">
-      <ol class="stage-lines desk-tags" aria-label="Что лежит на столе исследователя">
-        <li style="--x:4%;--y:38%;--xm:3%;--ym:29%"><b>Метрическая книга, 1905</b> <span>рождение и крещение</span></li>
-        <li style="--x:38%;--y:36%;--xm:26%;--ym:61%"><b>Отписка, 1699</b> <span>скоропись XVII века</span></li>
-        <li style="--x:65%;--y:52%;--xm:31%;--ym:36.5%"><b>Фотография, 1910-е</b> <span>солдаты</span></li>
-        <li style="--x:81%;--y:33%;--xm:62%;--ym:33%"><b>Перепись, 1897</b> <span>вся семья на листе</span></li>
-        <li style="--x:80%;--y:79%;--xm:56%;--ym:55%"><b>Красный Крест, 1917</b> <span>ранение прадеда</span></li>
-        <li style="--x:55%;--y:89%;--xm:44%;--ym:80%"><b>Ревизская сказка, 1858</b> <span>семьи по дворам</span></li>
-        <li style="--x:33%;--y:77%;--xm:3%;--ym:86%"><b>Георгиевский список</b> <span>награды солдат</span></li>
-        <li class="d-plan" style="--x:4%;--y:71%"><b>План выселка</b> <span>земля семьи на карте</span></li>
-      </ol>
-    </div>
-    <div class="stage-dark" aria-hidden="true"></div>
-    <div class="stage-vig" aria-hidden="true"></div>
-    <div class="hero-scrim" aria-hidden="true"></div>
-
-    <div class="hero-copy">
-      <h1 class="h-display">Не&nbsp;таблица имён, а&nbsp;<em>книга о&nbsp;вашем роде</em></h1>
-      <p class="lead">Найдём предков в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;соберём всё в&nbsp;книгу: документы целиком, расшифровка каждой строки, глава о&nbsp;каждом предке. Сначала бесплатно скажем, что реально найти.</p>
-      <div class="hero-act">
-        <a class="btn btn-lamp" href="#zayavka">Бесплатная оценка <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <a class="btn btn-ghost" href="#otchet">Посмотреть пример книги</a>
-      </div>
-      <ul class="hero-facts" aria-label="Коротко о бюро">
-        <li>Ищем предков с&nbsp;2020 года</li>
-        <li>100+ семейных проектов</li>
-        <li>Самый ранний предок&nbsp;— около 1615&nbsp;года</li>
-      </ul>
-    </div>
-    <p class="hero-hint" aria-hidden="true"><i></i><span class="hint-mouse">Ведите мышью по&nbsp;столу</span><span class="hint-touch">Проведите пальцем по&nbsp;столу</span></p>
-    <div class="found">
-      <p>У&nbsp;каждой семьи свои документы. <b>Скажем бесплатно, какие сохранились о&nbsp;вашей.</b></p>
-      <a class="go" href="#otchet">Пример книги <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
-  </div>
-</section>
-
-<!-- Вариант первого экрана «Живая линия рода» (?hero=liniya, на выбор владельцу, 6 декабря 2026).
-     Вместо стола с документами — одна настоящая линия Тупиковых, от Анны до солдата Ивана.
-     Факты те же, что в демо-кабинете (/svet-rod.js). Если владелец выберет — перенести в разметку
-     вместо стола, стили и скрипт влить в svet.css и svet.js, шаблон и переключатели удалить. -->
-<template id="hero-liniya">
+<!-- «Живая линия рода» (выбор владельца 6 декабря 2026, вместо стола с документами): линия Тупиковых,
+     от Анны до солдата Ивана. Факты те же, что в демо-кабинете (/svet-rod.js). Стили svet-liniya.css, ход лампы svet-liniya.js. -->
 <section class="liniya-hero" aria-labelledby="lh-h">
   <div class="lh">
     <h1 class="h-display lh-h" id="lh-h">Не&nbsp;таблица имён, а&nbsp;<em>книга о&nbsp;вашем роде</em></h1>
@@ -162,16 +111,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     </div>
   </div>
 </section>
-</template>
-<script>
-  /* ?hero=liniya: подставить вариант первого экрана до svet.js, чтобы лампа стола не запускалась */
-  (function (d) {
-    var m = /[?&]hero=([a-z]+)/.exec(location.search), t = m && d.getElementById('hero-' + m[1]);
-    if (!t) return;
-    var old = d.querySelector('#main > section');
-    old.parentNode.replaceChild(t.content.cloneNode(true), old);
-  })(document);
-</script>
 
 <!-- ============================ ОТЧЁТ-КНИГА ============================ -->
 <section class="s g-paper book-sec" id="otchet" aria-labelledby="book-h">
@@ -1094,5 +1033,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="page-lamp" aria-hidden="true"></div>
 
 <script src="/svet.js?v=27"></script>
+<script src="/svet-liniya.js?v=2"></script>
 </body>
 </html>
