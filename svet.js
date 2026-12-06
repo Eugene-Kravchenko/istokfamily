@@ -24,6 +24,50 @@
   lockVh();
   var TG = 'https://t.me/+79220089761', WA = 'https://wa.me/79220089761';
   function waUrl(msg) { return WA + '?text=' + encodeURIComponent(msg); }
+  /* Telegram тоже вставляет готовый текст по ссылке на номер: t.me/+номер?text=… (6 декабря 2026:
+     владелец заметил, что в Telegram текст заказа не приходил, а в WhatsApp приходил) */
+  function tgUrl(msg) { return TG + '?text=' + encodeURIComponent(msg); }
+
+  /* Телефон или Telegram в заявке. Просьба владельца 6 декабря 2026: человек может вписать что-то
+     непонятное, и связаться с ним не получится. Принимаем номер с кодом страны, @имя из Telegram
+     (или ссылку t.me/имя) и почту; в остальных случаях говорим, что поправить. */
+  var C_BAD = 'Не похоже на телефон или Telegram. Напишите номер с кодом страны, например +7 900 123-45-67, или @имя из Telegram.';
+  var C_CODE = 'Добавьте код страны в начале номера: +7 для России и Казахстана, +381 для Сербии.';
+  function contactCheck(v) {
+    var s = String(v || '').trim(), m, u, dg, plus;
+    if (!s) return { ok: false, msg: 'Оставьте телефон или @имя из Telegram.' };
+    m = s.match(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/@?([^\/?#\s]+)\/?$/i);
+    if (m) s = '@' + m[1];
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return { ok: true, value: s };
+    if (s.charAt(0) === '@') {
+      u = s.slice(1);
+      if (/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(u)) return { ok: true, value: '@' + u };
+      return { ok: false, msg: /[А-Яа-яЁё]/.test(u) ? 'Имя в Telegram пишется латиницей, например @ivan_petrov. Его видно в настройках Telegram. Или оставьте номер телефона.' : C_BAD };
+    }
+    if (/^[A-Za-z]/.test(s)) return { ok: false, msg: 'Если это имя в Telegram, поставьте в начале @, например @ivan_petrov. Или оставьте номер телефона.' };
+    if (/[^\d\s()+\-.]/.test(s)) return { ok: false, msg: C_BAD };
+    dg = s.replace(/\D/g, ''); plus = s.charAt(0) === '+';
+    if (!plus && dg.slice(0, 2) === '00') { dg = dg.slice(2); plus = true; }
+    if (plus) return dg.length >= 8 && dg.length <= 15 ? { ok: true, value: '+' + dg } : { ok: false, msg: C_BAD };
+    if (dg.length === 11 && /^[78]/.test(dg)) return { ok: true, value: '+7' + dg.slice(1) };
+    if ((dg.length === 10 && dg.charAt(0) === '9') || (dg.charAt(0) === '0' && dg.length >= 8)) return { ok: false, msg: C_CODE };
+    if (dg.length >= 11 && dg.length <= 15) return { ok: true, value: '+' + dg };
+    return { ok: false, msg: C_BAD };
+  }
+  /* поле «Телефон или @telegram»: подсказка под ним (aria-describedby) при ошибке говорит, что не так */
+  function contactField(inp) {
+    if (!inp) return function () { return { ok: false, msg: '' }; };
+    var hint = d.getElementById(inp.getAttribute('aria-describedby') || ''), base = hint ? hint.innerHTML : '', shown = false;
+    function mark(r) {
+      var fld = inp.closest('.field'); if (fld) fld.classList.toggle('is-bad', !r.ok);
+      inp.setAttribute('aria-invalid', r.ok ? 'false' : 'true');
+      if (hint) { hint.classList.toggle('is-bad', !r.ok); if (r.ok) hint.innerHTML = base; else hint.textContent = r.msg; }
+      shown = !r.ok;
+    }
+    inp.addEventListener('blur', function () { if (inp.value.trim()) mark(contactCheck(inp.value)); });
+    inp.addEventListener('input', function () { if (shown) { var r = contactCheck(inp.value); if (r.ok) mark(r); } });
+    return function () { var r = contactCheck(inp.value); mark(r); return r; };
+  }
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -657,18 +701,19 @@
     function bad(id, on_) { var f = d.getElementById(id); if (f) f.closest('.field') && f.closest('.field').classList.toggle('is-bad', on_); if (f) f.setAttribute('aria-invalid', on_ ? 'true' : 'false'); }
     function show(box) { form.hidden = true; box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }
     function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
+    var checkContact = contactField(form.contact);
     on(form, 'submit', function (e) {
       e.preventDefault();
-      var name = form.name.value.trim(), contact = form.contact.value.trim(), fam = form.family ? form.family.value.trim() : '', ok = form.consent.checked;
+      var cr = checkContact(), name = form.name.value.trim(), contact = cr.ok ? cr.value : '', fam = form.family ? form.family.value.trim() : '', ok = form.consent.checked;
       var goals = $$('input[name="goal"]:checked', form).map(function (x) { return x.value; });
       var msgs = [];
-      bad('f-name', !name); bad('f-contact', !contact);
+      bad('f-name', !name);
       if (!name) msgs.push('впишите, как вас зовут');
-      if (!contact) msgs.push('оставьте телефон или @telegram');
+      if (!cr.ok) msgs.push(form.contact.value.trim() ? 'проверьте телефон или Telegram: подсказка под полем' : 'оставьте телефон или @имя из Telegram');
       if (!ok) msgs.push('отметьте согласие на обработку данных');
       if (msgs.length) {
         err.textContent = 'Чтобы отправить заявку, ' + msgs.join(', ') + '.'; err.hidden = false;
-        var first = !name ? form.name : !contact ? form.contact : form.consent; first.focus();
+        var first = !name ? form.name : !cr.ok ? form.contact : form.consent; first.focus();
         return;
       }
       err.hidden = true;
@@ -702,7 +747,54 @@
     });
     /* WhatsApp в запасном окне заявки: текст вставится в чат сам */
     on($('a[href*="wa.me/"]', fb), 'click', function (e) { e.currentTarget.href = waUrl(ta.value); });
+    on($('a[href*="t.me/"]', fb), 'click', function (e) { e.currentTarget.href = tgUrl(ta.value); });
     on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = 'Скопировать'; form.name.focus(); });
+  })();
+
+  /* =====================================================================
+     Заказ сертификата без мессенджера (просьба владельца 6 декабря 2026): в окне
+     «Куда отправить заказ?» можно оставить имя и телефон, и заказ уйдёт сам, в тот же
+     Google-скрипт, что и заявки с главной. Текст заказа берётся из #ordText.
+     ===================================================================== */
+  (function () {
+    var f = $('#ordForm'); if (!f) return;
+    var sheet = $('#ordSheet'), tog = $('#ordCall'), done = $('#ordSent'), ta = $('#ordText'), err = $('.err', f), btn = $('button[type="submit"]', f);
+    var check = contactField(f.contact);
+    function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
+    function open(o) { f.hidden = !o; if (tog) tog.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    function fail() { err.textContent = 'Не получилось отправить. Отправьте заказ в WhatsApp или Telegram кнопками выше или позвоните: +7 922 008-97-61.'; err.hidden = false; }
+    on(tog, 'click', function () { var o = f.hidden; open(o); if (o) f.name.focus(); });
+    /* окно закрыли после отправки: в следующий раз оно снова начинается с выбора */
+    on(sheet, 'close', function () { if (done && !done.hidden) { done.hidden = true; if (tog) tog.hidden = false; open(false); } });
+    on(f, 'submit', function (e) {
+      e.preventDefault();
+      var name = f.name.value.trim(), cr = check(), msgs = [], fld = f.name.closest('.field');
+      if (fld) fld.classList.toggle('is-bad', !name);
+      f.name.setAttribute('aria-invalid', name ? 'false' : 'true');
+      if (!name) msgs.push('впишите, как вас зовут');
+      if (!cr.ok) msgs.push(f.contact.value.trim() ? 'проверьте телефон или Telegram: подсказка под полем' : 'оставьте телефон или @имя из Telegram');
+      if (!f.consent.checked) msgs.push('отметьте согласие на обработку данных');
+      if (msgs.length) {
+        err.textContent = 'Чтобы отправить заказ, ' + msgs.join(', ') + '.'; err.hidden = false;
+        (!name ? f.name : !cr.ok ? f.contact : f.consent).focus();
+        return;
+      }
+      err.hidden = true;
+      var url = f.getAttribute('data-endpoint'), subj = f.getAttribute('data-subject') || 'Заказ сертификата', order = ta ? ta.value : '';
+      if (!url || !W.fetch) { fail(); return; }
+      btn.disabled = true;
+      var ctl = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+      fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl ? ctl.signal : undefined,
+        body: JSON.stringify({ subject: subj, name: name, contact: cr.value, about: order, goals: '', consent: true, page: W.location.pathname, utm: W.location.search.slice(1), text: order })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        clearTimeout(tm); btn.disabled = false;
+        if (!(j && j.ok)) { fail(); return; }
+        goal('lead');
+        f.hidden = true; if (tog) tog.hidden = true;
+        if (done) { done.hidden = false; done.focus(); }
+      }).catch(function () { clearTimeout(tm); btn.disabled = false; fail(); });
+    });
   })();
 
   /* ---------- тарифы на телефоне: «Что входит» раскрывается по нажатию ---------- */
@@ -892,24 +984,27 @@
     }
     /* окно «Куда отправить заказ?»: WhatsApp с готовым текстом или Telegram (текст копируем) */
     var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
-    var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote'), tgTried = false;
+    var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote');
     function showSheet(msg, why) {
       if (!sheet || typeof sheet.showModal !== 'function') { location.href = waUrl(msg); return; }
-      sheetText.value = msg; tgTried = false;
+      sheetText.value = msg;
       if (sheetWa) sheetWa.href = waUrl(msg);
+      if (sheetTg) sheetTg.href = tgUrl(msg);
       if (sheetCopy) $('span', sheetCopy).textContent = 'Скопировать текст';
       if (sheetNote) sheetNote.textContent = why || '';
       if (!sheet.open) sheet.showModal();
       if (sheetWa && !why) sheetWa.focus();
       else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
     }
+    /* Telegram откроется с готовым текстом (tgUrl). На всякий случай текст ещё и копируем:
+       старые версии Telegram и Telegram в браузере могут его не вставить */
     function goTg(msg) {
       copyText(msg, function (ok) {
-        if (!ok) { showSheet(msg, 'Не получилось скопировать текст. Выделите его ниже, скопируйте и нажмите Telegram ещё раз.'); tgTried = true; return; }
-        if (note) { note.textContent = 'Текст заказа скопирован — вставьте его в чат Telegram.'; note.className = 'order-note ok'; }
-        if (sheetNote && sheet && sheet.open) sheetNote.textContent = 'Текст скопирован. Открываем Telegram, вставьте его в чат.';
-        toast('Текст заказа скопирован. Открываем Telegram — вставьте текст в чат.');
-        setTimeout(function () { location.href = TG; }, 900);
+        var t = ok ? 'Открываем Telegram с текстом заказа. Если он не вставился сам, вставьте его: текст скопирован.' : 'Открываем Telegram с текстом заказа.';
+        if (note) { note.textContent = t; note.className = 'order-note ok'; }
+        if (sheetNote && sheet && sheet.open) sheetNote.textContent = t;
+        toast(t);
+        setTimeout(function () { location.href = tgUrl(msg); }, 900);
       });
     }
     if (sheet) {
@@ -920,7 +1015,6 @@
         copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте'; });
       });
       on(sheetTg, 'click', function (e) {
-        if (tgTried) return; /* второй раз после неудачного копирования — просто открываем чат */
         e.preventDefault();
         goTg(sheetText.value);
       });

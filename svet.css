@@ -1461,3 +1461,17 @@ img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -we
 .ord-copy:focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
 .ord-in .ord-alt { font-size: 14.5px; }
 .ord-in .ord-alt a { color: var(--ink); white-space: nowrap; }
+/* окно заказа: «Оставить телефон» и короткая форма, подсказка под полем контакта (6 декабря 2026) */
+.field-hint { font: 400 14px/1.4 var(--sans); color: var(--ink-2); }
+.field-hint.is-bad { color: var(--pencil); }
+.ord-in { grid-template-columns: minmax(0, 1fr); }
+.ord-sheet { color-scheme: light; }
+.ord-in .ord-call { justify-content: center; white-space: normal; text-align: center; padding-block: 10px; background: transparent; cursor: pointer; }
+.ord-form { display: grid; gap: 14px; }
+.ord-form .field input { min-height: 50px; padding: 12px 14px; font-size: 17px; }
+.ord-form .btn { justify-self: stretch; justify-content: center; }
+.ord-in .err { color: var(--pencil); }
+.ord-in .check { font-size: 14.5px; }
+.ord-sent { display: grid; gap: 6px; }
+.ord-sent h3 { font: 400 22px/1.2 var(--serif); color: var(--ink); }
+.ord-sent:focus { outline: none; }

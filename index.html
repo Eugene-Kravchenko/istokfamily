@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
-<link rel="stylesheet" href="/svet.css?v=28">
+<link rel="stylesheet" href="/svet.css?v=29">
 <link rel="canonical" href="https://istokfamily.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -700,7 +700,8 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         </div>
         <div class="field">
           <label for="f-contact">Телефон или @telegram</label>
-          <input id="f-contact" name="contact" type="text" autocomplete="tel" inputmode="text" required placeholder="+7 900 000-00-00 или @имя">
+          <input id="f-contact" name="contact" type="text" autocomplete="tel" inputmode="text" required placeholder="+7 900 000-00-00 или @имя" aria-describedby="f-contact-hint">
+          <small class="field-hint" id="f-contact-hint">Номер с&nbsp;кодом страны или @имя из&nbsp;Telegram</small>
         </div>
         <input type="hidden" name="family" id="f-family">
         <label class="check"><input type="checkbox" name="consent" id="f-consent" required><span>Даю <a href="/soglasie/">согласие на&nbsp;обработку персональных данных</a> и&nbsp;принимаю <a href="/politika/">политику конфиденциальности</a>.</span></label>
@@ -714,7 +715,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       </div>
       <div class="fallback" id="leadFallback" hidden tabindex="-1">
         <h3 class="h3">Заявка готова, осталось отправить</h3>
-        <p class="muted">В&nbsp;WhatsApp текст вставится сам. Для Telegram скопируйте его и&nbsp;вставьте в&nbsp;чат. Если мессенджеры не&nbsp;открываются, позвоните или пришлите&nbsp;СМС: <a href="tel:+79220089761">+7&nbsp;922&nbsp;008-97-61</a>.</p>
+        <p class="muted">В&nbsp;WhatsApp и&nbsp;Telegram текст вставится сам. Если не&nbsp;вставился, скопируйте его и&nbsp;вставьте в&nbsp;чат. Если мессенджеры не&nbsp;открываются, позвоните или пришлите&nbsp;СМС: <a href="tel:+79220089761">+7&nbsp;922&nbsp;008-97-61</a>.</p>
         <label class="vh" for="leadText">Текст заявки</label>
         <textarea id="leadText" readonly></textarea>
         <div class="row">
@@ -1037,6 +1038,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=23"></script>
+<script src="/svet.js?v=24"></script>
 </body>
 </html>

@@ -13,6 +13,8 @@
   var RM = h.classList.contains('rm');
   var TG = 'https://t.me/+79220089761', WA = 'https://wa.me/79220089761';
   function waUrl(msg) { return WA + '?text=' + encodeURIComponent(msg); }
+  /* Telegram тоже вставляет текст по ссылке на номер (6 декабря 2026) */
+  function tgUrl(msg) { return TG + '?text=' + encodeURIComponent(msg); }
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -266,26 +268,30 @@
       (f ? '\nКому: для ' + f : '') + (fm ? '\nФамилия рода: ' + fm : '') + (fr ? '\nОт кого: ' + fr : '') +
       '\nЧто дарю: ' + what + tailMsg();
   }
-  /* окно «Куда отправить заказ?»: WhatsApp с готовым текстом или Telegram (текст копируем) */
+  /* окно «Куда отправить заказ?»: WhatsApp и Telegram открываются с готовым текстом,
+     или можно оставить телефон (форма #ordForm, её отправляет svet.js) */
   var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
-  var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote'), tgTried = false;
+  var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote');
   function showSheet(msg, note) {
     if (!sheet || typeof sheet.showModal !== 'function') { W.location.href = waUrl(msg); return; }
-    sheetText.value = msg; tgTried = false;
+    sheetText.value = msg;
     if (sheetWa) sheetWa.href = waUrl(msg);
+    if (sheetTg) sheetTg.href = tgUrl(msg);
     if (sheetCopy) $('span', sheetCopy).textContent = sheetWa ? 'Скопировать текст' : 'Скопировать';
     if (sheetNote) sheetNote.textContent = note || '';
     if (!sheet.open) sheet.showModal();
     if (sheetWa && !note) sheetWa.focus();
     else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
   }
+  /* Telegram откроется с готовым текстом; на всякий случай текст ещё и копируем:
+     старые версии Telegram и Telegram в браузере могут его не вставить */
   function goTg(msg) {
     copyText(msg, function (ok) {
-      if (!ok) { showSheet(msg, 'Не получилось скопировать текст. Выделите его ниже, скопируйте и нажмите Telegram ещё раз.'); tgTried = true; return; }
-      $$('[data-order-note]').forEach(function (n) { n.textContent = 'Текст заказа скопирован. Вставьте его в чат Telegram.'; });
-      if (sheetNote && sheet && sheet.open) sheetNote.textContent = 'Текст скопирован. Открываем Telegram, вставьте его в чат.';
-      toast('Текст заказа скопирован. Открываем Telegram, вставьте текст в чат.');
-      setTimeout(function () { W.location.href = TG; }, 900);
+      var t = ok ? 'Открываем Telegram с текстом заказа. Если он не вставился сам, вставьте его: текст скопирован.' : 'Открываем Telegram с текстом заказа.';
+      $$('[data-order-note]').forEach(function (n) { n.textContent = t; });
+      if (sheetNote && sheet && sheet.open) sheetNote.textContent = t;
+      toast(t);
+      setTimeout(function () { W.location.href = tgUrl(msg); }, 900);
     });
   }
   if (sheet) {
@@ -296,9 +302,9 @@
       copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте'; });
     });
     on(sheetWa, 'click', function () { via('WhatsApp'); });
+    on($('#ordForm'), 'submit', function () { via('Оставил телефон'); });
     on(sheetTg, 'click', function (e) {
       via('Telegram');
-      if (tgTried) return; /* второй раз после неудачного копирования — просто открываем чат */
       e.preventDefault();
       goTg(sheetText.value);
     });
