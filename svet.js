@@ -753,20 +753,20 @@
   })();
 
   /* =====================================================================
-     Заказ сертификата без мессенджера (просьба владельца 6 декабря 2026): в окне
-     «Куда отправить заказ?» можно оставить имя и телефон, и заказ уйдёт сам, в тот же
-     Google-скрипт, что и заявки с главной. Текст заказа берётся из #ordText.
+     Окно заказа сертификата «Мы сами с вами свяжемся» (просьба владельца 6 декабря 2026:
+     «чтобы люди мне не писали»). Сразу открыта форма: имя, телефон или Telegram, согласие.
+     Заказ уходит сам, в тот же Google-скрипт, что и заявки с главной; текст берётся из #ordText.
+     WhatsApp и Telegram ниже (#ordSelf) — для тех, кому удобнее написать самим.
      ===================================================================== */
   (function () {
     var f = $('#ordForm'); if (!f) return;
-    var sheet = $('#ordSheet'), tog = $('#ordCall'), done = $('#ordSent'), ta = $('#ordText'), err = $('.err', f), btn = $('button[type="submit"]', f);
+    var sheet = $('#ordSheet'), self = $('#ordSelf'), done = $('#ordSent'), ta = $('#ordText'), err = $('.err', f), btn = $('button[type="submit"]', f);
     var check = contactField(f.contact);
     function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
-    function open(o) { f.hidden = !o; if (tog) tog.setAttribute('aria-expanded', o ? 'true' : 'false'); }
-    function fail() { err.textContent = 'Не получилось отправить. Отправьте заказ в WhatsApp или Telegram кнопками выше или позвоните: +7 922 008-97-61.'; err.hidden = false; }
-    on(tog, 'click', function () { var o = f.hidden; open(o); if (o) f.name.focus(); });
-    /* окно закрыли после отправки: в следующий раз оно снова начинается с выбора */
-    on(sheet, 'close', function () { if (done && !done.hidden) { done.hidden = true; if (tog) tog.hidden = false; open(false); } });
+    function sentView(s) { f.hidden = s; if (self) self.hidden = s; if (done) done.hidden = !s; }
+    function fail() { err.textContent = 'Не получилось отправить. Напишите нам в WhatsApp или Telegram кнопками ниже или позвоните: +7 922 008-97-61.'; err.hidden = false; }
+    /* окно закрыли после отправки: в следующий раз в нём снова форма */
+    on(sheet, 'close', function () { if (done && !done.hidden) sentView(false); });
     on(f, 'submit', function (e) {
       e.preventDefault();
       var name = f.name.value.trim(), cr = check(), msgs = [], fld = f.name.closest('.field');
@@ -792,8 +792,8 @@
         clearTimeout(tm); btn.disabled = false;
         if (!(j && j.ok)) { fail(); return; }
         goal('lead');
-        f.hidden = true; if (tog) tog.hidden = true;
-        if (done) { done.hidden = false; done.focus(); }
+        sentView(true);
+        if (done) done.focus();
       }).catch(function () { clearTimeout(tm); btn.disabled = false; fail(); });
     });
   })();
@@ -994,7 +994,7 @@
       if (sheetCopy) $('span', sheetCopy).textContent = 'Скопировать текст';
       if (sheetNote) sheetNote.textContent = why || '';
       if (!sheet.open) sheet.showModal();
-      if (sheetWa && !why) sheetWa.focus();
+      if (!why) ($('#ord-h') || sheetWa || sheet).focus();
       else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
     }
     /* Telegram откроется с готовым текстом (tgUrl). На всякий случай текст ещё и копируем:

@@ -268,8 +268,8 @@
       (f ? '\nКому: для ' + f : '') + (fm ? '\nФамилия рода: ' + fm : '') + (fr ? '\nОт кого: ' + fr : '') +
       '\nЧто дарю: ' + what + tailMsg();
   }
-  /* окно «Куда отправить заказ?»: WhatsApp и Telegram открываются с готовым текстом,
-     или можно оставить телефон (форма #ordForm, её отправляет svet.js) */
+  /* окно заказа «Мы сами с вами свяжемся»: форма #ordForm (её отправляет svet.js),
+     ниже WhatsApp и Telegram с готовым текстом для тех, кому удобнее написать самим */
   var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
   var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote');
   function showSheet(msg, note) {
@@ -280,7 +280,7 @@
     if (sheetCopy) $('span', sheetCopy).textContent = sheetWa ? 'Скопировать текст' : 'Скопировать';
     if (sheetNote) sheetNote.textContent = note || '';
     if (!sheet.open) sheet.showModal();
-    if (sheetWa && !note) sheetWa.focus();
+    if (!note) ($('#ord-h') || sheetWa || sheet).focus();
     else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
   }
   /* Telegram откроется с готовым текстом; на всякий случай текст ещё и копируем:

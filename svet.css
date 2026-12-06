@@ -1466,7 +1466,9 @@ img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -we
 .field-hint.is-bad { color: var(--pencil); }
 .ord-in { grid-template-columns: minmax(0, 1fr); }
 .ord-sheet { color-scheme: light; }
-.ord-in .ord-call { justify-content: center; white-space: normal; text-align: center; padding-block: 10px; background: transparent; cursor: pointer; }
+.ord-in h2:focus { outline: none; }
+.ord-self { display: grid; gap: 12px; margin-top: 8px; padding-top: 20px; border-top: 1px solid var(--line-p2); }
+.ord-in .ord-self-h { color: var(--ink); font-weight: 500; }
 .ord-form { display: grid; gap: 14px; }
 .ord-form .field input { min-height: 50px; padding: 12px 14px; font-size: 17px; }
 .ord-form .btn { justify-self: stretch; justify-content: center; }
