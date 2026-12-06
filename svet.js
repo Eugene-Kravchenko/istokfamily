@@ -735,7 +735,8 @@
         body: JSON.stringify({ subject: subj, name: name, contact: contact, about: fam, goals: goals.join(', '), consent: true, page: W.location.pathname, utm: q, text: txt })
       }).then(function (r) { return r.json(); }).then(function (j) {
         clearTimeout(tm); btn.disabled = false;
-        if (j && j.ok) { goal('lead'); show(sent); } else show(fb);
+        /* у формы может быть своя цель Метрики вдобавок к общей lead: на странице фильма — lead_film */
+        if (j && j.ok) { goal('lead'); if (form.getAttribute('data-goal')) goal(form.getAttribute('data-goal')); show(sent); } else show(fb);
       }).catch(function () { clearTimeout(tm); btn.disabled = false; show(fb); });
     });
     on(copyB, 'click', function () {
