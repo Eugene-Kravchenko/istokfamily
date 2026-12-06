@@ -342,3 +342,16 @@ figure.kl { margin-top: calc(5 * var(--u)); } figure.kl img { max-height: calc(1
   .fold.sc { --u: calc((100vw - 12px) / 210); width: calc(210 * var(--u)); height: auto; grid-template-columns: minmax(0, 1fr); }
   .sc .scl { padding: calc(10 * var(--u)) 0; } .sc .scl a { width: calc(180 * var(--u)); height: auto; } .sc .scl img { width: 100%; height: auto; }
 }
+/* настоящие карты (6 декабря 2026, владелец: «может нормальную карту найти?»): море и озёра цветом воды, реки, сетка градусов, масштаб */
+.rm .sea, .rm .lake { fill: #cdd8d2; } .rm .lake { stroke: #87a19b; stroke-width: .16; }
+.rm .land { fill: #f4ebd6; stroke: #87a19b; stroke-width: .2; stroke-linejoin: round; }
+.rm .grat { fill: none; stroke: #b3a487; stroke-width: .1; stroke-dasharray: .7 .7; }
+.rm .riv { fill: none; stroke: #7c9c97; stroke-linecap: round; stroke-linejoin: round; } .rm .r1 { stroke-width: .4; } .rm .r2 { stroke-width: .22; }
+.rm .halo { fill: none; stroke: #f8f1e2; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: .8; }
+.rm text { paint-order: stroke; stroke: #f6eedb; stroke-width: .7px; stroke-linejoin: round; }
+.rm text.w, .rm text.ws { font: italic 500 2.8px var(--dis); fill: #4f7069; letter-spacing: .03em; } .rm text.ws { stroke: none; font-size: 2.8px; letter-spacing: .1em; }
+.rm text.t { font: italic 500 2.6px var(--dis); fill: var(--tx2); }
+.rm .sct { font: 500 2.3px var(--txt); fill: var(--tx2); stroke-width: .5px; } .rm .sc { fill: none; stroke: var(--tx); stroke-width: .28; }
+.rm .nl { fill: none; stroke: #8b7a5c; stroke-width: .3; }
+.rpl .rm text.w { font-size: 3.6px; } .rpl .rm text.t { font-size: 3.3px; } .rpl .rm .sct { font-size: 3px; } .rpl .rm .riv.r1 { stroke-width: .7; } .rpl .rm .riv.r2 { stroke-width: .35; }
+.sh h2 + .rmf { margin-top: calc(6 * var(--u)); }
