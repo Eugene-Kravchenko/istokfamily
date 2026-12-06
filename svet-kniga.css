@@ -322,3 +322,23 @@ figure.kl { margin-top: calc(5 * var(--u)); } figure.kl img { max-height: calc(1
 .rm rect.tw { fill: var(--tx2); } .rm .sc { fill: none; stroke: var(--tx); stroke-width: .5; }
 .rpl .rm text { font-size: 4.1px; } .rpl .rm text.y { font-size: 3.2px; } .rpl + .rmf { margin-top: calc(7 * var(--u)); }
 .rl.one li { grid-template-columns: calc(23 * var(--u)) minmax(0, 1fr); }
+
+/* «Ваш вопрос» в «Судьбе предка»: снимок целиком слева, заголовок и вводка справа (6 декабря 2026, владелец: снимок не резать) */
+.ask { display: grid; grid-template-columns: calc(100 * var(--u)) minmax(0, 1fr); gap: calc(8 * var(--u)); margin-top: calc(1 * var(--u)); }
+.ask figure { margin: 0; }
+.ask > div { display: flex; flex-direction: column; justify-content: space-between; padding-bottom: calc(9 * var(--u)); }
+.ask .lead2 { margin-top: 0 !important; font-size: calc(5.9 * var(--u)); }
+.ask + .two { margin-top: calc(10 * var(--u)); }
+/* разворот: лист книги во всю высоту слева, перевод на правой половине (владелец: скан крупно, таблица рядом) */
+.sc { display: grid; grid-template-columns: 1fr 1fr; }
+.sc .scl { display: flex; align-items: center; justify-content: center; background: var(--pap2); }
+.sc .scl a { display: block; height: calc(267 * var(--u)); } .sc .scl img { width: auto; height: 100%; }
+.sc .scr { padding: calc(24 * var(--u)) calc(19 * var(--u)) calc(20 * var(--u)) calc(21 * var(--u)); }
+.sc .scn { margin: calc(6 * var(--u)) 0 calc(3 * var(--u)); color: var(--tx2); font-style: italic; }
+.sc .why { margin-top: calc(7 * var(--u)); }
+.sc .pv { font-size: calc(4.1 * var(--u)); } .sc .why { font-size: calc(4.35 * var(--u)); }
+/* на телефоне разворот с листом книги идёт столбиком: лист на всю ширину, перевод под ним */
+@media screen and (max-width: 760px) {
+  .fold.sc { --u: calc((100vw - 12px) / 210); width: calc(210 * var(--u)); height: auto; grid-template-columns: minmax(0, 1fr); }
+  .sc .scl { padding: calc(10 * var(--u)) 0; } .sc .scl a { width: calc(180 * var(--u)); height: auto; } .sc .scl img { width: 100%; height: auto; }
+}
