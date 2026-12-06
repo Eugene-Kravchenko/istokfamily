@@ -562,18 +562,24 @@
      Цены: Россия ₽ / Другая страна €
      ===================================================================== */
   (function () {
-    var sec = $('#ceny'); if (!sec || !$('input[name="cur"]', sec)) return;
+    /* переключателей может быть несколько (на /podarok — у конструктора и в ценах): они заодно, выбор помнится между страницами */
+    var radios = $$('input[name="cur"]'); if (!radios.length) return;
     function set(v, save) {
-      sec.setAttribute('data-cur', v);
-      $$('input[name="cur"]', sec).forEach(function (r) { r.checked = r.value === v; });
-      $$('[data-rub]', sec).forEach(function (e) { e.hidden = v !== 'rub'; });
-      $$('[data-eur]', sec).forEach(function (e) { e.hidden = v !== 'eur'; });
-      $$('[data-cur-show]', sec).forEach(function (e) { e.hidden = e.getAttribute('data-cur-show') !== v; });
+      d.body.setAttribute('data-cur', v);
+      $$('[data-cur]').forEach(function (e) { e.setAttribute('data-cur', v); });
+      radios.forEach(function (r) { r.checked = r.value === v; });
+      $$('[data-rub]').forEach(function (e) { e.hidden = v !== 'rub'; });
+      $$('[data-eur]').forEach(function (e) { e.hidden = v !== 'eur'; });
+      $$('[data-cur-show]').forEach(function (e) { e.hidden = e.getAttribute('data-cur-show') !== v; });
       if (save) store('istok_cur', v);
+      try { d.dispatchEvent(new CustomEvent('istok:cur', { detail: v })); } catch (e) {}
     }
-    $$('input[name="cur"]', sec).forEach(function (r) { on(r, 'change', function () { if (r.checked) set(r.value, true); }); });
+    radios.forEach(function (r) { on(r, 'change', function () { if (r.checked) set(r.value, true); }); });
     $$('[data-set-cur]').forEach(function (a) { on(a, 'click', function () { set(a.getAttribute('data-set-cur'), true); }); });
-    var saved = store('istok_cur'); if (saved === 'eur' || saved === 'rub') set(saved);
+    var saved = store('istok_cur');
+    if (saved === 'eur' || saved === 'rub') set(saved);
+    /* пришёл из сербского канала (бонус ?b= или метка serbia) и сам ещё не выбирал — показываем евро */
+    else if (/[?&](b=|utm_source=[^&]*serbia)/i.test(location.search)) set('eur');
   })();
 
   /* =====================================================================
@@ -796,11 +802,26 @@
   })();
 
   /* =====================================================================
+     МЕТРИКА: нажатия на Telegram, WhatsApp, MAX и телефон — цели tg, wa, max, call.
+     Видно, сколько людей пытались написать или позвонить, даже без заявки с формы.
+     Слушаем на погружении: обработчики страниц ниже меняют ссылку и отменяют переход.
+     ===================================================================== */
+  (function () {
+    function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
+    on(d, 'click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+      var h = a.getAttribute('href') || '';
+      var id = /\/\/t\.me\//.test(h) ? 'tg' : /\/\/(wa\.me|api\.whatsapp\.com)\//.test(h) ? 'wa' : /\/\/max\.ru\//.test(h) ? 'max' : /^tel:/.test(h) ? 'call' : '';
+      if (id) goal(id);
+    }, true);
+  })();
+
+  /* =====================================================================
      ОТКРЫТКА: бонус, живой сертификат, заказ через Telegram
      ===================================================================== */
   (function () {
     var page = $('body.svet-gift'); if (!page) return;
-    try { if (!sessionStorage.getItem('istok_utm') && !/[?&]utm_/.test(location.search)) sessionStorage.setItem('istok_utm', JSON.stringify({ utm_campaign: 'srbija' })); } catch (e) {}
+    try { if (!sessionStorage.getItem('istok_utm') && !/[?&]utm_/.test(location.search)) sessionStorage.setItem('istok_utm', JSON.stringify({ utm_campaign: page.getAttribute('data-campaign') || 'srbija' })); } catch (e) {}
 
     /* дней до Нового года */
     var now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1), days = Math.ceil((ny - now) / 864e5);
@@ -825,17 +846,21 @@
         t.innerHTML = 'Для читателей «Сербия — LIVE»: по&nbsp;слову <b>СЕРБИЯ</b> — ' + bonus;
         el.hidden = false;
       });
+      $$('[data-promo-note]').forEach(function (el) { el.hidden = false; });
     }
     var bonusPlain = bonus ? bonus.replace(/&nbsp;/g, ' ') : '';
 
     /* конструктор сертификата */
+    /* цена: рубли или евро — по переключателю «Где вы живёте»; без переключателя (старый конверт) — евро */
     var PKG = {
-      first: ['Экспертиза', '390 €', 'Экспертиза · ответ на один вопрос о семье'],
-      sud: ['Судьба предка', '490 €', 'Исследование «Судьба предка»'],
-      line: ['До 1800 года', '950 €', 'Исследование «До 1800 года» · одна фамилия'],
-      rod: ['Полное исследование', '1 650 €', 'Полное исследование · одна фамилия'],
-      card: ['Подарочная карта', '', '']
+      first: ['Экспертиза', { rub: '35 000 ₽', eur: '390 €' }, 'Экспертиза · ответ на один вопрос о семье'],
+      sud: ['Судьба предка', { rub: '45 000 ₽', eur: '490 €' }, 'Исследование «Судьба предка»'],
+      line: ['До 1800 года', { rub: '85 000 ₽', eur: '950 €' }, 'Исследование «До 1800 года» · одна фамилия'],
+      rod: ['Полное исследование', { rub: '150 000 ₽', eur: '1 650 €' }, 'Полное исследование · одна фамилия'],
+      card: ['Подарочная карта', {}, '']
     };
+    function cur() { var r = $('input[name="cur"]:checked'); return r ? r.value : 'eur'; }
+    function price(k) { return PKG[k][1][cur()] || PKG[k][1].eur; }
     var inFor = $('#inFor'), inFrom = $('#inFrom'), sums = $('#cardSums');
     var cFor = $$('[data-out="for"]'), cFrom = $$('[data-out="from"]'), cPkg = $$('[data-out="pkg"]');
     var pickName = $('#pickName'), pickPrice = $('#pickPrice'), note = $('#orderNote');
@@ -848,19 +873,21 @@
       var fr = ((inFrom && inFrom.value) || '').trim();
       cFrom.forEach(function (el) { el.textContent = fr ? 'от ' + fr : 'с любовью'; });
       var k = pkg();
+      /* подарочная карта только в евро: в рублях выбор переходит на «До 1800 года» */
+      if (k === 'card' && cur() !== 'eur') { var rl = $('input[name="pkg"][value="line"]'); if (rl) rl.checked = true; k = 'line'; }
       if (sums) sums.hidden = k !== 'card';
       var pk = k === 'card' ? 'Подарочная карта · ' + sum + ' € на любое исследование' : PKG[k][2];
       cPkg.forEach(function (el) { el.textContent = pk; });
       if (pickName) pickName.textContent = PKG[k][0];
-      if (pickPrice) pickPrice.textContent = k === 'card' ? sum + ' €' : 'от ' + PKG[k][1];
+      if (pickPrice) pickPrice.textContent = k === 'card' ? sum + ' €' : 'от ' + price(k);
     }
     function setPkg(k) { var r = $('input[name="pkg"][value="' + k + '"]'); if (r) { r.checked = true; touched = true; render(); } }
-    function tailMsg() { return (bonusPlain ? '\nБонус для читателей «Сербия — LIVE»: ' + bonusPlain + '.' : '') + '\nКодовое слово: СЕРБИЯ'; }
+    function tailMsg() { return bonusPlain || !page.hasAttribute('data-campaign') ? (bonusPlain ? '\nБонус для читателей «Сербия — LIVE»: ' + bonusPlain + '.' : '') + '\nКодовое слово: СЕРБИЯ' : ''; }
     function orderMsg() {
       var tail = tailMsg();
       if (!touched) return 'Здравствуйте! Хочу подарить сертификат «История вашего рода». Подскажите, какой пакет подойдёт.' + tail;
       var k = pkg(), fr = ((inFrom && inFrom.value) || '').trim();
-      var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + PKG[k][0] + '» (от ' + PKG[k][1] + ')';
+      var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + PKG[k][0] + '» (от ' + price(k) + ')';
       return 'Здравствуйте! Хочу подарочный сертификат «История вашего рода».\nКому: для ' + forText() + (fr ? '\nОт кого: ' + fr : '') + '\nПакет: ' + what + tail;
     }
     /* окно «Куда отправить заказ?»: WhatsApp с готовым текстом или Telegram (текст копируем) */
@@ -913,6 +940,7 @@
         });
       });
       on($('#orderBtn'), 'click', function () { touched = true; order(); });
+      on(d, 'istok:cur', render);
       render();
     }
     $$('[data-pick]').forEach(function (a) { on(a, 'click', function () { setPkg(a.getAttribute('data-pick')); }); });

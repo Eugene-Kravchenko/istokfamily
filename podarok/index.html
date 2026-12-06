@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="preload" as="image" href="/img/revizskaya-1858.webp" imagesrcset="/img/thumb/revizskaya-1858.webp 760w, /img/revizskaya-1858.webp 1600w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="/svet.css?v=27">
+<link rel="stylesheet" href="/svet.css?v=28">
 <link rel="canonical" href="https://istokfamily.com/podarok/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -38,7 +38,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 </script>
 <noscript><div><img src="https://mc.yandex.ru/watch/114898583" style="position:absolute;left:-9999px" alt=""></div></noscript>
 </head>
-<body class="svet svet-gift">
+<body class="svet svet-gift" data-campaign="podarok">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -124,13 +124,17 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           <label for="inFrom">От кого <small>— необязательно</small></label>
           <div class="pre"><span aria-hidden="true">от</span><input id="inFrom" name="from" type="text" maxlength="40" autocomplete="off" placeholder="Ани и Саши"></div>
         </div>
+        <div class="cur cur-maker" role="radiogroup" aria-label="Где вы живёте: цены в рублях или в евро">
+          <label><input type="radio" name="cur" value="rub" checked><span>Россия, ₽</span></label>
+          <label><input type="radio" name="cur" value="eur"><span>Другая страна, €</span></label>
+        </div>
         <fieldset class="pk">
           <legend>Что дарите</legend>
-          <label><input type="radio" name="pkg" value="first"><span class="opt"><b>Экспертиза</b><em data-todo="Цены в евро: подтвердить">от 390&nbsp;€</em><small>ответ на&nbsp;один вопрос о&nbsp;семье · 1–2 месяца</small></span></label>
-          <label><input type="radio" name="pkg" value="sud"><span class="opt"><b>Судьба предка</b><em data-todo="Цены в евро: подтвердить">от 490&nbsp;€</em><small>один человек: война, плен, ссылка · 1–2 месяца</small></span></label>
-          <label><input type="radio" name="pkg" value="line" checked><span class="opt"><b>До&nbsp;1800 года <i class="tag">лучший подарок</i></b><em data-todo="Цены в евро: подтвердить">от 950&nbsp;€</em><small>одна фамилия, если сохранились книги · 3–5 месяцев</small></span></label>
-          <label><input type="radio" name="pkg" value="rod"><span class="opt"><b>Полное исследование</b><em data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</em><small>одна фамилия до&nbsp;самых ранних документов · 6–8 месяцев</small></span></label>
-          <label><input type="radio" name="pkg" value="card"><span class="opt"><b>Подарочная карта</b><em>100–500&nbsp;€</em><small>сумма целиком идёт в&nbsp;оплату любого исследования</small></span></label>
+          <label><input type="radio" name="pkg" value="first"><span class="opt"><b>Экспертиза</b><em><span data-rub>от 35&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 390&nbsp;€</span></em><small>ответ на&nbsp;один вопрос о&nbsp;семье · 1–2 месяца</small></span></label>
+          <label><input type="radio" name="pkg" value="sud"><span class="opt"><b>Судьба предка</b><em><span data-rub>от 45&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 490&nbsp;€</span></em><small>один человек: война, плен, ссылка · 1–2 месяца</small></span></label>
+          <label><input type="radio" name="pkg" value="line" checked><span class="opt"><b>До&nbsp;1800 года <i class="tag">лучший подарок</i></b><em><span data-rub>от 85&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 950&nbsp;€</span></em><small>одна фамилия, если сохранились книги · 3–5 месяцев</small></span></label>
+          <label><input type="radio" name="pkg" value="rod"><span class="opt"><b>Полное исследование</b><em><span data-rub>от 150&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</span></em><small>одна фамилия до&nbsp;самых ранних документов · 6–8 месяцев</small></span></label>
+          <label data-eur hidden><input type="radio" name="pkg" value="card"><span class="opt"><b>Подарочная карта</b><em>100–500&nbsp;€</em><small>сумма целиком идёт в&nbsp;оплату любого исследования</small></span></label>
           <div class="sums" id="cardSums" role="group" aria-label="Сумма подарочной карты" hidden>
             <button type="button" data-sum="100">100&nbsp;€</button>
             <button type="button" data-sum="250">250&nbsp;€</button>
@@ -151,9 +155,9 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           </div>
         </div>
         <div class="order-box">
-          <p class="order-pick"><span>Ваш выбор: <b id="pickName">До&nbsp;1800 года</b></span><em id="pickPrice">от 950&nbsp;€</em></p>
+          <p class="order-pick"><span>Ваш выбор: <b id="pickName">До&nbsp;1800 года</b></span><em id="pickPrice">от 85&nbsp;000&nbsp;₽</em></p>
           <button class="btn btn-lamp" type="button" id="orderBtn">Заказать сертификат <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <p class="order-note" id="orderNote" role="status">Отправите заказ в&nbsp;WhatsApp или Telegram, текст соберётся сам. Кодовое слово СЕРБИЯ уже будет в&nbsp;тексте.</p>
+          <p class="order-note" id="orderNote" role="status">Отправите заказ в&nbsp;WhatsApp или Telegram, текст соберётся сам.<span data-promo-note hidden> Кодовое слово СЕРБИЯ уже будет в&nbsp;тексте.</span></p>
           <p class="order-note">Удобнее голосом? <a href="tel:+79220089761">+7 922 008-97-61</a>, в&nbsp;Сербии <a href="tel:+381653882534">+381 65 388 2534</a>, Пн–Сб, 10:00–20:00.</p>
         </div>
       </div>
@@ -243,35 +247,42 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <section class="s g-paper" id="ceny" aria-labelledby="price-h">
   <div class="wrap">
     <div class="head">
-      <h2 class="h2" id="price-h">Цены в&nbsp;евро</h2>
+      <h2 class="h2" id="price-h">Цены</h2>
       <p class="lead muted">До&nbsp;оплаты бесплатно оценим, что реально найти по&nbsp;вашей семье. Если архивы не&nbsp;сохранились&nbsp;— скажем честно.</p>
+    </div>
+    <div class="price-top">
+      <div class="cur" role="radiogroup" aria-label="Где вы живёте">
+        <label><input type="radio" name="cur" value="rub" checked><span>Россия, ₽</span></label>
+        <label><input type="radio" name="cur" value="eur"><span>Другая страна, €</span></label>
+      </div>
+      <p class="small muted" data-cur-show="eur" hidden data-todo="Цены в евро: подтвердить">Цены в&nbsp;евро&nbsp;— для клиентов из&nbsp;других стран.</p>
     </div>
     <ol class="ledger">
       <li>
         <div><h3>Экспертиза</h3><span class="term">1–2 месяца</span></div>
         <ul><li>один вопрос о&nbsp;семье: например, кем были родители прадеда</li><li>одно или два поколения: рождение, свадьба, дети, братья и&nbsp;сёстры</li><li>отчёт в&nbsp;PDF и&nbsp;копии документов</li></ul>
-        <p class="sum num" data-todo="Цены в евро: подтвердить">от 390&nbsp;€</p>
+        <p class="sum num"><span data-rub>от 35&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 390&nbsp;€</span></p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="first">Выбрать</a></div>
       </li>
       <li>
         <div><h3>Судьба предка</h3><span class="term">1–2 месяца</span></div>
         <ul><li>один человек: война, плен, ссылка или раскулачивание</li><li>документы и&nbsp;рассказ по&nbsp;датам</li></ul>
-        <p class="sum num" data-todo="Цены в евро: подтвердить">от 490&nbsp;€</p>
+        <p class="sum num"><span data-rub>от 45&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 490&nbsp;€</span></p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="sud">Выбрать</a></div>
       </li>
       <li class="is-best">
         <div><h3>До&nbsp;1800 года</h3><span class="term">3–5 месяцев · лучший подарок</span></div>
         <ul><li>одна фамилия, обычно пять–семь поколений, если сохранились книги</li><li>жёны и&nbsp;дети в&nbsp;каждом поколении, а&nbsp;не&nbsp;только прямые предки</li><li>схема семьи и&nbsp;отчёт со&nbsp;ссылками на&nbsp;архивы</li></ul>
-        <p class="sum num" data-todo="Цены в евро: подтвердить">от 950&nbsp;€</p>
+        <p class="sum num"><span data-rub>от 85&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 950&nbsp;€</span></p>
         <div class="act"><a class="btn btn-ink" href="#sertifikat" data-pick="line">Выбрать</a></div>
       </li>
       <li>
         <div><h3>Полное исследование</h3><span class="term">6–8 месяцев</span></div>
         <ul><li>одна фамилия до&nbsp;самых ранних документов, которые сохранились</li><li>откуда семья приехала и&nbsp;чем занималась</li><li>древо и&nbsp;подробный отчёт с&nbsp;источниками</li></ul>
-        <p class="sum num" data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</p>
+        <p class="sum num"><span data-rub>от 150&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</span></p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="rod">Выбрать</a></div>
       </li>
-      <li>
+      <li data-eur hidden>
         <div><h3>Подарочная карта</h3><span class="term">сумму выбираете вы</span></div>
         <ul><li>100, 250 или 500&nbsp;€</li><li>целиком идёт в&nbsp;оплату любого исследования</li></ul>
         <p class="sum num">100–500&nbsp;€</p>
@@ -281,23 +292,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <div class="price-notes">
       <p class="pay"><span><b>Оплата</b> из&nbsp;любой страны, частями&nbsp;— по&nbsp;этапам работы. Детали обсудим в&nbsp;переписке.</span></p>
       <p class="promo promo-ink" data-promo hidden><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg><span data-promo-text></span></p>
-    </div>
-  </div>
-</section>
-
-<!-- ============================ ПИСЬМО ОСНОВАТЕЛЯ ============================ -->
-<section class="s g-desk" id="pismo" aria-labelledby="letter-h" style="--pool-x:30%;--pool-y:46%">
-  <div class="wrap letter">
-    <div class="paper letter-sheet" data-todo="Текст и подпись основателя: подтвердить">
-      <h2 class="vh" id="letter-h">Письмо основателя</h2>
-      <p>Я&nbsp;тоже живу в&nbsp;Сербии. Здесь по-новому начинаешь ценить то, что осталось дома: голоса родителей, бабушкины рассказы, фамилию.</p>
-      <p>Лучший подарок&nbsp;— вернуть семье её&nbsp;историю.</p>
-      <p class="letter-sign">Основатель бюро «Исток»</p>
-    </div>
-    <div class="meet">
-      <h3 class="h3">Живёте в&nbsp;Сербии?</h3>
-      <p class="muted">Можем встретиться лично и&nbsp;показать настоящий отчёт-книгу: как он&nbsp;выглядит, что в&nbsp;нём и&nbsp;откуда что взялось.</p>
-      <a class="go" href="https://t.me/+79220089761" target="_blank" rel="noopener" data-choose data-msg="Здравствуйте! Живу в Сербии, хочу встретиться и посмотреть настоящий отчёт-книгу.">Договориться о&nbsp;встрече <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
@@ -385,7 +379,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <li><a href="#vnutri">Что внутри подарка</a></li>
     <li><a href="#nahodki">Настоящие страницы</a></li>
     <li><a href="#kak">Как это работает</a></li>
-    <li><a href="#ceny">Цены в&nbsp;евро</a></li>
+    <li><a href="#ceny">Цены</a></li>
     <li><a href="#voprosy">Вопросы</a></li>
     <li><a href="/">Главная «Истока»</a></li>
   </ul>
@@ -420,6 +414,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=21"></script>
+<script src="/svet.js?v=23"></script>
 </body>
 </html>

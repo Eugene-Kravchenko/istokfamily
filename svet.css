@@ -977,6 +977,12 @@ a.cab-mock:hover { transform: translateY(-6px); }
 .cur span { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; font: 500 15.5px/1 var(--sans); color: var(--ink-2); cursor: pointer; transition: background-color .25s, color .25s; }
 .cur input:checked + span { background: var(--ink); color: var(--paper-hi); }
 .cur input:focus-visible + span { outline: 2px solid var(--pencil); outline-offset: 2px; }
+/* на тёмном столе (/podarok, конструктор сертификата) */
+.g-desk .cur, .g-night .cur { background: rgba(255, 240, 210, .06); border-color: var(--line-d2); }
+.g-desk .cur span, .g-night .cur span { color: var(--text-2); }
+.g-desk .cur input:checked + span, .g-night .cur input:checked + span { background: var(--lamp); color: #1d1309; }
+.g-desk .cur input:focus-visible + span, .g-night .cur input:focus-visible + span { outline-color: var(--lamp); }
+.maker-form .cur { justify-self: start; }
 .price-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; margin-bottom: 26px; }
 .ledger { border-top: 1.5px solid var(--ink); }
 .ledger > li {
@@ -1353,7 +1359,7 @@ a.cab-mock:hover { transform: translateY(-6px); }
 .letter-sheet { padding: clamp(28px, 4.4vw, 64px); transform: rotate(-.6deg); }
 .letter-sheet p { font: 400 italic clamp(20px, 1.8vw, 25px)/1.55 var(--serif); color: var(--ink); text-wrap: pretty; }
 .letter-sheet p + p { margin-top: .8em; }
-.letter-sign { margin-top: 28px; font: 400 15px/1.4 var(--sans); color: var(--ink-2); }
+.letter-sheet .letter-sign { margin-top: 28px; font: 400 15px/1.4 var(--sans); color: var(--ink-2); }
 .meet { display: grid; gap: 16px; }
 .meet .h3 { color: var(--text); }
 
