@@ -128,6 +128,12 @@
     $$('[data-out="pkgname"]').forEach(function (el) { el.textContent = r.getAttribute('data-name'); });
     $$('[data-out="sub"]').forEach(function (el) { el.textContent = r.getAttribute('data-sub') || 'История рода'; });
     $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? sum + ' €' : priceOf(r); });
+    /* «пример книги» к выбранному пакету; у пакета без примера ссылки нет */
+    $$('[data-out="ex"]').forEach(function (a) {
+      var ex = r.getAttribute('data-ex');
+      a.hidden = !ex;
+      if (ex) { a.href = ex; a.textContent = r.getAttribute('data-ex-t') || 'Посмотреть пример книги'; }
+    });
     $$('[data-for-chip]').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-for-chip') === val('for').toLowerCase() ? 'true' : 'false'); });
     if (dock) dock.textContent = needFam() ? 'Вписать фамилию' : named ? 'Заказать сертификат' : 'Вписать имя';
   }
