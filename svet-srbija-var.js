@@ -26,7 +26,7 @@
   function clean(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max || 40); }
 
   /* Яндекс Метрика: шаги к заказу (счётчик вставляет сборка; в черновике молчим) */
-  var STEP = { sr_fam: 'вписал фамилию', sr_name: 'вписал имя', sr_package: 'выбрал пакет', sr_order: 'нажал «Заказать»' }, sent = {};
+  var STEP = { sr_fam: 'вписал фамилию', sr_name: 'вписал имя', sr_package: 'выбрал пакет', sr_order: 'нажал «Заказать»', sr_free: 'нажал «Узнать бесплатно»' }, sent = {};
   function goal(id, once) {
     if (once && sent[id]) return;
     sent[id] = true;
@@ -286,8 +286,23 @@
      ниже WhatsApp и Telegram с готовым текстом для тех, кому удобнее написать самим */
   var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
   var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote');
-  function showSheet(msg, note) {
+  /* то же окно в режиме «Узнать бесплатно, что можно найти» (6.12: единственный, кто написал
+     после поста, пришёл за бесплатной оценкой из «Вопросов»): другой заголовок, текст и тема письма */
+  var sheetH = $('#ord-h'), sheetP = sheetH && sheetH.nextElementSibling, sheetForm = $('#ordForm');
+  var SHEET = {
+    order: { h: sheetH ? sheetH.innerHTML : '', p: sheetP ? sheetP.innerHTML : '', subj: sheetForm ? sheetForm.getAttribute('data-subject') : '' },
+    free: { h: 'Узнаем бесплатно, что можно найти', p: 'Оставьте имя и&nbsp;телефон или Telegram. Спросим, что известно о&nbsp;семье, и&nbsp;до&nbsp;оплаты скажем, что сохранилось в&nbsp;архивах.', subj: 'Бесплатная оценка' + (RU ? '' : ' (Сербия)') }
+  };
+  function freeMsg() {
+    var fm = famText();
+    return 'Здравствуйте! Хочу узнать, что можно найти о моём роде.' + (fm ? '\nФамилия: ' + fm : '') + '\nЧто нужно для оценки?';
+  }
+  function showSheet(msg, note, mode) {
     if (!sheet || typeof sheet.showModal !== 'function') { W.location.href = waUrl(msg); return; }
+    var m = SHEET[mode === 'free' ? 'free' : 'order'];
+    if (sheetH) sheetH.innerHTML = m.h;
+    if (sheetP) sheetP.innerHTML = m.p;
+    if (sheetForm && m.subj) sheetForm.setAttribute('data-subject', m.subj);
     sheetText.value = msg;
     if (sheetWa) sheetWa.href = waUrl(msg);
     if (sheetTg) sheetTg.href = tgUrl(msg);
@@ -328,6 +343,7 @@
     showSheet(custom ? custom + tailMsg() : orderMsg());
   }
   $$('[data-order]').forEach(function (b) { on(b, 'click', function (e) { e.preventDefault(); order(); }); });
+  $$('[data-free]').forEach(function (b) { on(b, 'click', function (e) { e.preventDefault(); goal('sr_free'); showSheet(freeMsg() + tailMsg(), '', 'free'); }); });
 
   /* ссылки на мессенджеры (подвал, меню, панель) несут текст заказа:
      в WhatsApp он вставится сам, для Telegram копируем. Кнопки окна помечены data-direct. */
