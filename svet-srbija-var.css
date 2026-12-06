@@ -453,3 +453,28 @@ body[data-variant="kniga"] .top { background: var(--night-a94); box-shadow: 0 1p
 .rm .sr-sheet, .rm .sr-bk { transition: none; }
 @media (prefers-reduced-motion: reduce) { .sr-sheet, .sr-bk, .sr-reveal .sr-tuck { transition: none; } }
 .no-js .sr-var { display: none; }
+
+/* «Кроме книги»: фильм о семье и личный кабинет. Владелец хочет, чтобы
+   с /srbija шли и на основной сайт (6 декабря 2026). Строки, не карточки. */
+.sr-more .h2 { max-width: 16ch; }
+.sr-film { margin-top: clamp(28px, 4vw, 48px); display: grid; gap: clamp(22px, 3vw, 48px); align-items: center; }
+.sr-kab { margin-top: clamp(40px, 5vw, 64px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line-d); display: grid; gap: 20px; align-items: center; }
+@media (min-width: 900px) {
+  .sr-film, .sr-kab { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+.sr-film-v { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: var(--night-2); box-shadow: 0 30px 60px -30px var(--sh-90); }
+.sr-film-v img, .sr-film-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.sr-film-v video { opacity: 0; transition: opacity .8s; }
+.sr-film-v video.is-on { opacity: 1; }
+.sr-film-v:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 4px; }
+.sr-more h3 { font: 400 clamp(28px, 3vw, 40px)/1.08 var(--serif); color: var(--text); }
+.sr-more p { margin-top: 14px; max-width: 52ch; font: 400 17px/1.55 var(--sans); color: var(--text-2); }
+.sr-more .sr-more-act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 24px; }
+.sr-kab-faces { display: flex; justify-content: center; }
+.sr-kab-faces img { width: clamp(84px, 9vw, 124px); height: auto; border-radius: 50%; box-shadow: 0 0 0 3px var(--night), 0 0 0 4px var(--line-d2); }
+.sr-kab-faces img + img { margin-left: -16px; }
+.sr-more .sr-more-main { margin-top: clamp(36px, 4vw, 56px); max-width: none; color: var(--text); }
+.sr-more-main a { color: var(--lamp); text-decoration: underline; text-decoration-color: var(--lamp-a40); text-underline-offset: .18em; }
+.sr-more-main a:hover { color: var(--lamp-hot); }
+.sr-more-main a:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .sr-film-v video { transition: none; } }
