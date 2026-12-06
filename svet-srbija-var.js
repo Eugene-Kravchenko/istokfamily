@@ -30,6 +30,11 @@
       W.ym(W.ISTOK_YM, 'params', { 'Сербия, шаги': p, 'Сербия, вариант': body.getAttribute('data-variant') || '' });
     } catch (e) {}
   }
+  /* Вебвизор не записывает фамилию и имена, которые вписывает человек (так обещано в политике) */
+  $$('[data-in], [data-out="fam"], [data-out="for"], [data-out="from"], #ordText').forEach(function (el) {
+    el.classList.add('ym-hide-content');
+    if (el.hasAttribute('data-in')) el.classList.add('ym-disable-keys');
+  });
 
   /* 1. Бонус и метки из ссылки; без них — из прошлого захода (30 дней) */
   var BONUS = {
