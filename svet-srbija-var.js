@@ -208,25 +208,6 @@
     });
   })();
 
-  /* образец обложки: выбор виден только по ссылке с ?oblozhka (для владельца) */
-  (function () {
-    var pick = $('#coverPick'), cover = $('#heroCover'), qs = null;
-    if (!pick || !cover) return;
-    try { qs = new URLSearchParams(W.location.search); } catch (e) {}
-    if (!qs || !qs.has('oblozhka')) return;
-    var art = $('.art', cover), bs = $$('button[data-cover]', pick);
-    function set(k) {
-      var b = bs.filter(function (x) { return x.getAttribute('data-cover') === k; })[0];
-      if (!b || !art) return;
-      bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-      cover.setAttribute('data-cover', k);
-      art.src = b.getAttribute('data-src');
-    }
-    pick.hidden = false;
-    bs.forEach(function (b) { on(b, 'click', function () { set(b.getAttribute('data-cover')); }); });
-    set(qs.get('oblozhka'));
-  })();
-
   /* 3. Заказ: текст в буфер и Telegram; если копирование не вышло — окно с текстом */
   function copyText(s, cb) {
     var legacy = function () {
