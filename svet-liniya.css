@@ -1,0 +1,186 @@
+/* =====================================================================
+   «Исток» · первый экран «Живая линия рода» (вариант ?hero=liniya)
+   6 декабря 2026. Владелец: «не понимаю, зачем эти документы и что это даёт мне».
+   Вместо стола с чужими документами — одна настоящая линия, Тупиковы
+   (показаны с их разрешения): от Анны, 1917, до солдата Ивана, XVII век.
+   Лампа сама идёт по линии вверх, поколение за поколением; имя каждого —
+   почерком писаря на полоске бумаги, у трёх последних поколений — фото.
+   Подключается только с ?hero=liniya (svet.html, <head>), разметка в <template id="hero-liniya">.
+   ===================================================================== */
+
+.liniya-hero {
+  position: relative; overflow: hidden;
+  min-height: 100vh; min-height: calc(var(--vh, 1vh) * 100);
+  padding: clamp(96px, 12vh, 124px) var(--gut) clamp(28px, 5vh, 52px);
+  background:
+    radial-gradient(48% 62% at 76% 50%, rgba(242, 180, 94, .1), rgba(242, 180, 94, .03) 55%, transparent 78%),
+    linear-gradient(180deg, #0e0a07 0%, var(--night) 34%, #17110c 100%);
+}
+
+.lh {
+  --a: 0;                 /* какое поколение под лампой: 0 — Анна (внизу), 9 — Иван (вверху) */
+  --yc: 84px;             /* колонка года */
+  --nc: 56px;             /* колонка с точкой или фото, по её середине идёт нить */
+  --sc: 220px;            /* колонка с полоской почерка */
+  max-width: 1440px; margin-inline: auto;
+  display: grid; align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-areas: ". line" "h line" "copy line" ". line";
+  column-gap: clamp(40px, 5vw, 96px);
+  min-height: calc(var(--vh, 1vh) * 100 - clamp(96px, 12vh, 124px) - clamp(28px, 5vh, 52px));
+}
+.lh-h { grid-area: h; font-size: clamp(38px, 4vw, 64px); line-height: 1.04; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
+.lh-copy { grid-area: copy; }
+.lh-copy .lead { margin-top: 26px; max-width: 40ch; color: var(--text); }
+.lh-copy .hero-facts { color: var(--text-2); text-shadow: none; }
+
+/* ---------- линия ---------- */
+.lh-line {
+  grid-area: line; align-self: center;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto auto; gap: 16px;
+  height: clamp(600px, calc(var(--vh, 1vh) * 100 - 176px), 860px);
+}
+.lh-track { position: relative; min-height: 0; }
+.lh-rows { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column-reverse; }
+.lh-g { flex: 1 1 0; min-height: 0; display: flex; }
+
+/* нить: тусклая во всю длину, светлая — от Анны до того, кто сейчас под лампой */
+.lh-thread {
+  position: absolute; z-index: 1; top: 5%; bottom: 5%; width: 2px;
+  left: calc(var(--yc) + var(--nc) / 2 - 1px);
+  background: linear-gradient(180deg, rgba(242, 180, 94, .08), rgba(242, 180, 94, .3));
+  transform-origin: 50% 100%;
+}
+.lh-thread i {
+  position: absolute; inset: 0; display: block;
+  background: linear-gradient(0deg, var(--lamp-deep), var(--lamp) 70%, var(--lamp-hot));
+  box-shadow: 0 0 10px rgba(242, 180, 94, .55);
+  transform-origin: 50% 100%; transform: scaleY(calc(var(--a) / 9));
+  transition: transform 1s var(--ease);
+}
+/* лампа над поколением */
+.lh-glow {
+  position: absolute; z-index: 0; left: calc(var(--yc) - 140px); right: -10%;
+  top: calc((9.5 - var(--a)) * 10%); height: 260px; margin-top: -130px;
+  background: radial-gradient(closest-side, rgba(242, 180, 94, .26), rgba(242, 180, 94, .08) 55%, transparent);
+  pointer-events: none;
+  transition: top 1s var(--ease);
+}
+
+.lh-row {
+  flex: 1; display: grid; align-items: center;
+  grid-template-columns: var(--yc) var(--nc) var(--sc) minmax(0, 1fr);
+  margin: 0; padding: 0; border: 0; border-radius: 10px; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lh-row:focus-visible { outline-offset: -2px; }
+
+.lh-y {
+  justify-self: end; padding-right: 16px; white-space: nowrap;
+  font: italic 400 18px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums;
+  color: var(--text-2); opacity: .55;
+  transition: color .5s, opacity .5s;
+}
+.lh-node {
+  justify-self: center; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--night); box-shadow: 0 0 0 1.5px rgba(242, 180, 94, .5);
+  transition: background-color .5s, box-shadow .5s, transform .6s var(--ease);
+}
+.lh-ph { width: 48px; height: 48px; overflow: hidden; background: #2a2017; box-shadow: 0 0 0 1.5px rgba(242, 180, 94, .4), 0 8px 18px -8px #000; }
+.lh-ph img { width: 100%; height: 100%; object-fit: cover; filter: sepia(.4) brightness(.5); transition: filter .6s var(--ease); }
+
+/* имя почерком писаря на полоске бумаги */
+.lh-slip {
+  justify-self: start; display: block; max-width: calc(var(--sc) - 14px); margin-left: 8px;
+  padding: 5px 12px 6px; border-radius: 2px;
+  background: linear-gradient(174deg, var(--paper-hi), var(--paper) 55%, var(--paper-2));
+  box-shadow: 0 10px 16px -10px rgba(0, 0, 0, .95);
+  transform: rotate(var(--r, 0deg)); filter: brightness(.56) sepia(.35);
+  transition: filter .6s var(--ease), transform .6s var(--ease), box-shadow .6s;
+}
+.lh-slip img { display: block; height: 34px; width: auto; max-width: 100%; object-fit: contain; object-position: left center; }
+.lh-slip.is-none {
+  background: none; box-shadow: none; filter: none; border: 1px dashed rgba(239, 227, 200, .32);
+  padding: 9px 14px; font: italic 400 15px/1.1 var(--serif); color: var(--text-2); opacity: .6; white-space: nowrap;
+}
+.lh-n {
+  padding-left: 18px; font: 400 15.5px/1.25 var(--sans); color: var(--text-2); opacity: .6;
+  transition: color .5s, opacity .5s;
+}
+
+/* уже найденные (ниже лампы) */
+.lh-g.is-past .lh-y, .lh-g.is-past .lh-n { opacity: .85; }
+.lh-g.is-past .lh-node { background: var(--lamp-deep); box-shadow: 0 0 0 1.5px var(--lamp-deep); }
+.lh-g.is-past .lh-ph { box-shadow: 0 0 0 1.5px var(--lamp-deep), 0 8px 18px -8px #000; }
+.lh-g.is-past .lh-ph img { filter: sepia(.3) brightness(.78); }
+.lh-g.is-past .lh-slip { filter: brightness(.72) sepia(.25); }
+/* под лампой */
+.lh-g.is-on .lh-y { color: var(--lamp-hot); opacity: 1; }
+.lh-g.is-on .lh-node { background: var(--lamp-hot); box-shadow: 0 0 0 5px rgba(242, 180, 94, .18), 0 0 14px rgba(255, 215, 150, .7); transform: scale(1.25); }
+.lh-g.is-on .lh-ph { transform: none; box-shadow: 0 0 0 2px var(--lamp-hot), 0 0 0 7px rgba(242, 180, 94, .16), 0 10px 22px -8px #000; }
+.lh-g.is-on .lh-ph img { filter: sepia(.12) brightness(1.02); }
+.lh-g.is-on .lh-slip { filter: none; transform: rotate(var(--r, 0deg)) scale(1.06); box-shadow: 0 16px 26px -12px #000, 0 0 0 1px rgba(255, 215, 150, .45); }
+.lh-g.is-on .lh-slip.is-none { border-color: var(--lamp); color: var(--lamp-hot); opacity: 1; box-shadow: none; transform: rotate(var(--r, 0deg)); }
+.lh-g.is-on .lh-n { color: var(--text); opacity: 1; }
+.lh-row:hover .lh-n { color: var(--text); opacity: 1; }
+
+/* что известно о том, кто под лампой */
+.lh-note {
+  min-height: 3.1em; padding-left: calc(var(--yc) + var(--nc) / 2 - 1px); margin-left: 0;
+  font: italic 400 clamp(18px, 1.4vw, 21px)/1.4 var(--serif); color: var(--text); text-wrap: pretty;
+  transition: opacity .2s;
+}
+.lh-note b { font-style: normal; font-weight: 500; color: var(--lamp-hot); }
+.lh-note .lh-d { font: 400 14px/1 var(--sans); font-style: normal; color: var(--text-2); font-variant-numeric: lining-nums tabular-nums; margin: 0 .5em 0 .25em; }
+.lh-note .lh-f { display: block; margin-top: 2px; }
+.lh-note.is-swap { opacity: 0; }
+.lh-cap {
+  padding-left: calc(var(--yc) + var(--nc) / 2 - 1px);
+  font: 400 14px/1.5 var(--sans); color: var(--text-2); max-width: 62ch; text-wrap: pretty;
+}
+.lh-go {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  color: var(--lamp); text-decoration: underline; text-decoration-color: rgba(242, 180, 94, .4);
+}
+.lh-go:hover { color: var(--lamp-hot); text-decoration-color: var(--lamp-hot); }
+.lh-go .ico { transition: transform .3s var(--ease); }
+.lh-go:hover .ico { transform: translateX(3px); }
+
+/* появление: нить прорастает снизу вверх, поколения встают за ней */
+@keyframes lh-draw { from { transform: scaleY(0); } }
+@keyframes lh-in { from { opacity: 0; transform: translateY(10px); } }
+.motion .lh-thread { animation: lh-draw 1.5s var(--ease) .15s both; }
+.motion .lh-g { animation: lh-in .7s var(--ease) both; animation-delay: calc(.25s + var(--i) * .11s); }
+.motion .lh-note, .motion .lh-cap { animation: lh-in .7s var(--ease) 1.4s both; }
+
+/* ---------- планшет и телефон: заголовок, линия, текст столбиком ---------- */
+@media (max-width: 999px) {
+  .liniya-hero { padding: 84px 18px 28px; }
+  .lh {
+    --yc: 66px; --nc: 38px; --sc: 150px;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
+    grid-template-areas: "h" "line" "copy"; row-gap: 22px; min-height: 0; max-width: 640px;
+  }
+  .lh-h { font-size: clamp(32px, 8.6vw, 52px); }
+  .lh-line { height: auto; grid-template-rows: auto auto auto; gap: 12px; }
+  .lh-track { height: clamp(370px, 56vw, 440px); }
+  .lh-y { font-size: 14px; padding-right: 9px; }
+  .lh-node { width: 9px; height: 9px; }
+  .lh-ph { width: 30px; height: 30px; }
+  .lh-slip { padding: 3px 8px 4px; margin-left: 4px; }
+  .lh-slip img { height: 21px; }
+  .lh-slip.is-none { font-size: 12px; padding: 5px 8px; }
+  .lh-x { display: none; }
+  .lh-n { padding-left: 10px; font-size: 13.5px; line-height: 1.15; }
+  .lh-glow { height: 150px; margin-top: -75px; left: 0; right: 0; }
+  .lh-note { min-height: 4.3em; font-size: 17px; padding-left: 0; }
+  .lh-cap { padding-left: 0; font-size: 13.5px; }
+  .lh-copy .lead { margin-top: 0; font-size: 17px; }
+  .lh-copy .hero-act .btn { flex: 1 1 auto; }
+}
+@media (max-width: 420px) {
+  .lh { --yc: 60px; --nc: 32px; --sc: 124px; }
+  .lh-n { padding-left: 8px; font-size: 13px; }
+}

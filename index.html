@@ -18,6 +18,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="stylesheet" href="/svet.css?v=29">
+<!-- вариант первого экрана на выбор владельцу: ?hero=liniya («Живая линия рода», 6 декабря 2026) -->
+<script>/[?&]hero=liniya\b/.test(location.search) && document.write('<link rel="stylesheet" href="/svet-liniya.css?v=1"><script src="/svet-liniya.js?v=1" defer><\/script>');</script>
 <link rel="canonical" href="https://istokfamily.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -117,6 +119,59 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     </div>
   </div>
 </section>
+
+<!-- Вариант первого экрана «Живая линия рода» (?hero=liniya, на выбор владельцу, 6 декабря 2026).
+     Вместо стола с документами — одна настоящая линия Тупиковых, от Анны до солдата Ивана.
+     Факты те же, что в демо-кабинете (/svet-rod.js). Если владелец выберет — перенести в разметку
+     вместо стола, стили и скрипт влить в svet.css и svet.js, шаблон и переключатели удалить. -->
+<template id="hero-liniya">
+<section class="liniya-hero" aria-labelledby="lh-h">
+  <div class="lh">
+    <h1 class="h-display lh-h" id="lh-h">Не&nbsp;таблица имён, а&nbsp;<em>книга о&nbsp;вашем роде</em></h1>
+    <figure class="lh-line">
+      <div class="lh-track">
+        <div class="lh-glow" aria-hidden="true"></div>
+        <div class="lh-thread" aria-hidden="true"><i></i></div>
+        <ol class="lh-rows" aria-label="Десять поколений одной линии, от Анны к солдату Ивану">
+          <li class="lh-g is-on" style="--i:0;--r:-1.2deg" data-d="1917–2005"><button class="lh-row" type="button"><span class="lh-y">1917</span><span class="lh-node lh-ph"><img src="/img/kabinet/k-anna.webp" width="440" height="440" alt=""></span><span class="lh-slip"><img src="/img/kabinet/h-anna.webp" width="560" height="181" alt=""></span><span class="lh-n">Анна Семёновна</span><span class="lh-t vh">1917–2005. В&nbsp;двенадцать лет села верхом на&nbsp;конную косилку.</span></button></li>
+          <li class="lh-g" style="--i:1;--r:.9deg" data-d="1891–1945"><button class="lh-row" type="button"><span class="lh-y">1891</span><span class="lh-node lh-ph"><img src="/img/kabinet/k-sem.webp" width="440" height="440" alt=""></span><span class="lh-slip"><img src="/img/kabinet/h-sem.webp" width="560" height="134" alt=""></span><span class="lh-n">Семён Фёдорович</span><span class="lh-t vh">1891–1945. Ранен ночью 25&nbsp;июля 1916 года в&nbsp;атаке на&nbsp;реке Стоход.</span></button></li>
+          <li class="lh-g" style="--i:2;--r:-.5deg" data-d="1869–1936"><button class="lh-row" type="button"><span class="lh-y">1869</span><span class="lh-node lh-ph"><img src="/img/kabinet/k-fed.webp" width="440" height="440" alt=""></span><span class="lh-slip"><img src="/img/kabinet/h-fed.webp" width="503" height="190" alt=""></span><span class="lh-n">Фёдор Григорьевич</span><span class="lh-t vh">1869–1936. Поставил в&nbsp;Больших Ярках рубленый дом под&nbsp;железной крышей.</span></button></li>
+          <li class="lh-g" style="--i:3;--r:1.2deg" data-d="1850–1917"><button class="lh-row" type="button"><span class="lh-y">1850</span><span class="lh-node"></span><span class="lh-slip"><img src="/img/kabinet/h-grig.webp" width="548" height="190" alt=""></span><span class="lh-n">Григорий Иванович</span><span class="lh-t vh">1850–1917. Четырнадцать детей от&nbsp;двух браков.</span></button></li>
+          <li class="lh-g" style="--i:4;--r:-.9deg" data-d="род. 1818"><button class="lh-row" type="button"><span class="lh-y">1818</span><span class="lh-node"></span><span class="lh-slip"><img src="/img/kabinet/h-iv2.webp" width="560" height="167" alt=""></span><span class="lh-n">Иван Никифорович</span><span class="lh-t vh">Родился в&nbsp;1818 году. У&nbsp;них с&nbsp;Гликерией родилось тринадцать детей.</span></button></li>
+          <li class="lh-g" style="--i:5;--r:.6deg" data-d="1795–1855"><button class="lh-row" type="button"><span class="lh-y">1795</span><span class="lh-node"></span><span class="lh-slip"><img src="/img/kabinet/h-nik.webp" width="560" height="110" alt=""></span><span class="lh-n">Никифор Иванович</span><span class="lh-t vh">1795–1855. В&nbsp;1838 году его сына Степана сдали в&nbsp;рекруты. Тот отслужил и&nbsp;вернулся.</span></button></li>
+          <li class="lh-g" style="--i:6;--r:-1.1deg" data-d="около 1768–1837"><button class="lh-row" type="button"><span class="lh-y">ок.&nbsp;1768</span><span class="lh-node"></span><span class="lh-slip"><img src="/img/kabinet/h-iv1.webp" width="560" height="128" alt=""></span><span class="lh-n">Иван Васильевич</span><span class="lh-t vh">Около 1768–1837. В&nbsp;1834 году ему 65&nbsp;лет, у&nbsp;него девять внуков.</span></button></li>
+          <li class="lh-g" style="--i:7;--r:.8deg" data-d="около 1735–1818"><button class="lh-row" type="button"><span class="lh-y">ок.&nbsp;1735</span><span class="lh-node"></span><span class="lh-slip"><img src="/img/kabinet/h-vas.webp" width="560" height="96" alt=""></span><span class="lh-n">Василий Фёдорович</span><span class="lh-t vh">Около 1735–1818. Летом 1762 года уехал с&nbsp;женой из&nbsp;Тюмени на&nbsp;Красный Яр.</span></button></li>
+          <li class="lh-g" style="--i:8;--r:-.6deg" data-d="1704–1772"><button class="lh-row" type="button"><span class="lh-y">1704</span><span class="lh-node"></span><span class="lh-slip"><img src="/img/kabinet/h-fed0.webp" width="560" height="117" alt=""></span><span class="lh-n">Фёдор Иванович</span><span class="lh-t vh">1704–1772. Сын солдата. В&nbsp;1719 году ему пятнадцать.</span></button></li>
+          <li class="lh-g" style="--i:9;--r:1deg" data-d=""><button class="lh-row" type="button"><span class="lh-y">XVII&nbsp;в.</span><span class="lh-node"></span><span class="lh-slip is-none"><span class="lh-x">имя </span>по&nbsp;отчеству сына</span><span class="lh-n">Иван, солдат</span><span class="lh-t vh">В&nbsp;1719 году его жену в&nbsp;Тюмени записали «салдацкой женой».</span></button></li>
+        </ol>
+      </div>
+      <p class="lh-note" aria-hidden="true"><b>Анна Семёновна</b> <span class="lh-d">1917–2005</span> <span class="lh-f">В&nbsp;двенадцать лет села верхом на&nbsp;конную косилку.</span></p>
+      <figcaption class="lh-cap">Настоящая линия семьи Тупиковых, с&nbsp;их разрешения. Фото есть только у&nbsp;трёх последних поколений, дальше о&nbsp;семье рассказывают документы. <a class="lh-go" href="#otchet">Книга этой семьи <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></figcaption>
+    </figure>
+    <div class="lh-copy">
+      <p class="lead">Найдём предков в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;соберём всё в&nbsp;книгу: документы целиком, расшифровка каждой строки, глава о&nbsp;каждом предке. Сначала бесплатно скажем, что реально найти.</p>
+      <div class="hero-act">
+        <a class="btn btn-lamp" href="#zayavka">Бесплатная оценка <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#otchet">Посмотреть пример книги</a>
+      </div>
+      <ul class="hero-facts" aria-label="Коротко о бюро">
+        <li>Ищем предков с&nbsp;2020 года</li>
+        <li>100+ семейных проектов</li>
+        <li>Самый ранний предок&nbsp;— около 1615&nbsp;года</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</template>
+<script>
+  /* ?hero=liniya: подставить вариант первого экрана до svet.js, чтобы лампа стола не запускалась */
+  (function (d) {
+    var m = /[?&]hero=([a-z]+)/.exec(location.search), t = m && d.getElementById('hero-' + m[1]);
+    if (!t) return;
+    var old = d.querySelector('#main > section');
+    old.parentNode.replaceChild(t.content.cloneNode(true), old);
+  })(document);
+</script>
 
 <!-- ============================ ОТЧЁТ-КНИГА ============================ -->
 <section class="s g-paper book-sec" id="otchet" aria-labelledby="book-h">
