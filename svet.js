@@ -477,6 +477,8 @@
     var reports = $$('.book-report', root), ctrl = $('#bookCtrl'), pos = $('#bookPos'), tEl = $('#bookTitle'), xEl = $('#bookText');
     var cur = 0, idx = [], sub = 0, one = W.matchMedia('(max-width: 699px)');
     reports.forEach(function () { idx.push(0); });
+    /* открыт тот отчёт, чья вкладка выбрана в разметке (с 6 декабря 2026 это «Полное исследование») */
+    reports.forEach(function (r, k) { if (!r.hidden) cur = k; });
     function pagesOf(s) { return $$('.book-page:not(.book-blank)', s); }
     function show() {
       var rep = reports[cur], book = $('.book', rep), sp = $$('.book-spread', rep), i = idx[cur], s = sp[i], bs = ctrl ? $$('button', ctrl) : [];
@@ -538,7 +540,7 @@
       });
     });
     if (one.addEventListener) one.addEventListener('change', show);
-    show();
+    setLinks(); show();
   })();
 
   /* =====================================================================

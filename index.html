@@ -128,12 +128,12 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 
     <div id="bookRoot">
       <div class="book-tabs" role="tablist" aria-label="Примеры отчётов">
-        <button class="book-tab bt-ekspertiza" type="button" role="tab" id="bt-ekspertiza" aria-controls="br-ekspertiza" aria-selected="true"><b>Экспертиза</b><small>50 страниц</small></button>
+        <button class="book-tab bt-ekspertiza" type="button" role="tab" id="bt-ekspertiza" aria-controls="br-ekspertiza" aria-selected="false" tabindex="-1"><b>Экспертиза</b><small>50 страниц</small></button>
         <button class="book-tab bt-do-1800" type="button" role="tab" id="bt-do-1800" aria-controls="br-do-1800" aria-selected="false" tabindex="-1"><b>До&nbsp;1800 года</b><small>96 страниц</small></button>
-        <button class="book-tab bt-polnoe" type="button" role="tab" id="bt-polnoe" aria-controls="br-polnoe" aria-selected="false" tabindex="-1"><b>Полное исследование</b><small>135 страниц</small></button>
+        <button class="book-tab bt-polnoe" type="button" role="tab" id="bt-polnoe" aria-controls="br-polnoe" aria-selected="true"><b>Полное исследование</b><small>135 страниц</small></button>
         <button class="book-tab bt-sudba" type="button" role="tab" id="bt-sudba" aria-controls="br-sudba" aria-selected="false" tabindex="-1"><b>Судьба предка</b><small>38 страниц</small></button>
       </div>
-      <div class="book-report" id="br-ekspertiza" role="tabpanel" aria-labelledby="bt-ekspertiza" data-html="/otchet-ekspertiza/" data-pdf="/otchety/ekspertiza.pdf" data-dl="Пример отчёта Экспертиза.pdf">
+      <div class="book-report" id="br-ekspertiza" role="tabpanel" aria-labelledby="bt-ekspertiza" data-html="/otchet-ekspertiza/" data-pdf="/otchety/ekspertiza.pdf" data-dl="Пример отчёта Экспертиза.pdf" hidden>
         <p class="book-name">Экспертиза <span>· 50 страниц</span></p>
         <div class="book">
           <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление." data-pages="с. 1">
@@ -191,7 +191,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           </div>
         </div>
       </div>
-      <div class="book-report" id="br-polnoe" role="tabpanel" aria-labelledby="bt-polnoe" data-html="/otchet-polnoe/" data-pdf="/otchety/polnoe.pdf" data-dl="Пример отчёта Полное исследование.pdf" hidden>
+      <div class="book-report" id="br-polnoe" role="tabpanel" aria-labelledby="bt-polnoe" data-html="/otchet-polnoe/" data-pdf="/otchety/polnoe.pdf" data-dl="Пример отчёта Полное исследование.pdf">
         <p class="book-name">Полное исследование <span>· 135 страниц</span></p>
         <div class="book">
           <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление." data-pages="с. 1">
@@ -253,13 +253,13 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           </div>
         </div>
       </div>
-      <div class="book-cap" aria-live="polite"><b id="bookTitle">Обложка</b><p id="bookText">«Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление.</p></div>
+      <div class="book-cap" aria-live="polite"><b id="bookTitle">Обложка</b><p id="bookText">«Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление.</p></div>
       <div class="book-ctrl" id="bookCtrl" hidden>
         <button type="button" data-dir="-1" aria-label="Предыдущий разворот"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
-        <output id="bookPos">Разворот 1 из 6</output>
+        <output id="bookPos">Разворот 1 из 8</output>
         <button type="button" data-dir="1" aria-label="Следующий разворот"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
-      <p class="book-links" id="bookLinks"><a class="go" href="/otchet-ekspertiza/">Открыть отчёт целиком <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="go" href="/otchety/ekspertiza.pdf" download="Пример отчёта Экспертиза.pdf">Скачать PDF</a></p>
+      <p class="book-links" id="bookLinks"><a class="go" href="/otchet-polnoe/">Открыть отчёт целиком <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="go" href="/otchety/polnoe.pdf" download="Пример отчёта Полное исследование.pdf">Скачать PDF</a></p>
     </div>
 
     <ul class="book-facts">
@@ -1037,6 +1037,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=21"></script>
+<script src="/svet.js?v=22"></script>
 </body>
 </html>
