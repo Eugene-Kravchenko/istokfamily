@@ -482,6 +482,8 @@
       sp.forEach(function (x, k) { x.classList.toggle('is-on', k === i); });
       /* на телефоне показываем по одной странице: разворот там нечитаемо мелкий */
       book.classList.toggle('is-single', one.matches);
+      /* широкий лист показываем на всю ширину и на телефоне */
+      book.classList.toggle('is-wide', !!$('.book-wide', s));
       var pg = pagesOf(s); sub = clamp(sub, 0, pg.length - 1);
       pg.forEach(function (x, k) { x.classList.toggle('is-off', one.matches && k !== sub); });
       if (one.matches) {

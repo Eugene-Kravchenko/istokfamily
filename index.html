@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
-<link rel="stylesheet" href="/svet.css?v=25">
+<link rel="stylesheet" href="/svet.css?v=26">
 <link rel="canonical" href="https://istokfamily.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -117,71 +117,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   </div>
 </section>
 
-<!-- Варианты первого экрана на выбор владельцу (5 декабря 2026): ?hero=semya и ?hero=kniga.
-     Без параметра — прежний стол. Когда владелец выберет, оставить один вариант, а шаблоны и скрипт ниже удалить. -->
-<template id="hero-semya">
-  <h1 class="h-display">Найдём ваших предков <em>в&nbsp;подлинных документах</em></h1>
-  <p class="lead">В&nbsp;метрических книгах, переписях, ревизских сказках и&nbsp;военных картотеках России и&nbsp;соседних стран. Сначала бесплатно скажем, что реально найти о&nbsp;вашей семье.</p>
-  <div class="stage-doc desk" data-ar="1.6" data-ar-m="0.5">
-    <img src="/img/stol/t-1747.webp" width="720" height="587" alt="" style="--x:3%;--y:5%;--w:27%;--r:-5deg;--xm:-9%;--ym:7%;--wm:46%">
-    <img class="d-plan" src="/img/stol/t-1762.webp" width="720" height="540" alt="" style="--x:3%;--y:52%;--w:26%;--r:-3deg">
-    <img src="/img/stol/t-1782.webp" width="560" height="947" alt="" style="--x:31%;--y:44%;--w:15%;--r:6deg;--xm:1%;--ym:63%;--wm:30%;--rm:5deg">
-    <img src="/img/stol/t-1850.webp" width="720" height="590" alt="" style="--x:36%;--y:3%;--w:24%;--r:-4deg;--xm:22%;--ym:44%;--wm:46%;--rm:-4deg">
-    <img class="d-foto" src="/img/stol/t-troe.webp" width="640" height="853" alt="" style="--x:62%;--y:8%;--w:19%;--r:3deg;--xm:29%;--ym:9%;--wm:40%;--rm:-2deg">
-    <img src="/img/stol/t-1916.webp" width="560" height="657" alt="" style="--x:83%;--y:-4%;--w:19%;--r:7deg;--xm:64%;--ym:8%;--wm:42%;--rm:7deg">
-    <img src="/img/stol/t-1897.webp" width="720" height="582" alt="" style="--x:52%;--y:58%;--w:28%;--r:-4deg;--xm:40%;--ym:62%;--wm:58%;--rm:-3deg">
-    <img src="/img/stol/t-1943.webp" width="720" height="540" alt="" style="--x:81%;--y:46%;--w:21%;--r:-6deg;--xm:62%;--ym:37%;--wm:44%;--rm:6deg">
-    <ol class="stage-lines desk-tags" aria-label="Документы одной семьи, Тупиковых, с 1747 по 1943 год">
-      <li style="--x:4%;--y:38%;--xm:3%;--ym:29%"><b>1747 · Василий, сын Фёдора</b> <span>ревизская сказка</span></li>
-      <li class="d-plan" style="--x:4%;--y:83%"><b>1762 · уезжают из&nbsp;Тюмени</b> <span>список переселенцев</span></li>
-      <li style="--x:31%;--y:80%;--xm:3%;--ym:86%"><b>1782 · Василий, Мавра и&nbsp;дети</b> <span>ревизская сказка</span></li>
-      <li style="--x:38%;--y:36%;--xm:24%;--ym:58%"><b>1850 · родился Григорий</b> <span>метрическая книга</span></li>
-      <li style="--x:56%;--y:91%;--xm:44%;--ym:81%"><b>1897 · двор Григория</b> <span>перепись: сын Фёдор, внук Семён</span></li>
-      <li style="--x:76%;--y:33%;--xm:37%;--ym:32.5%"><b>1916 · Семён ранен на&nbsp;Стоходе</b> <span>журнал полка</span></li>
-      <li style="--x:61%;--y:52%;--xm:29%;--ym:38%"><b>Фёдор, Семён и&nbsp;Аксинья</b> <span>фото, около 1917 года</span></li>
-      <li style="--x:78%;--y:75%;--xm:55%;--ym:56%"><b>1943 · Семён в&nbsp;колхозе</b> <span>похозяйственная книга</span></li>
-    </ol>
-  </div>
-  <p class="found-t">Это одна семья&nbsp;— Тупиковы, от&nbsp;ревизской сказки 1747&nbsp;года до&nbsp;колхозной книги 1943-го. <b>Скажем бесплатно, что сохранилось о&nbsp;вашей.</b></p>
-</template>
-<template id="hero-kniga">
-  <h1 class="h-display">Книга о&nbsp;вашем роде <em>из&nbsp;подлинных документов</em></h1>
-  <p class="lead">Найдём предков вашей семьи в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;соберём о&nbsp;них книгу: древо, глава о&nbsp;каждом предке, документы с&nbsp;расшифровкой. Сначала бесплатно скажем, что реально найти.</p>
-  <div class="stage-doc desk" data-ar="1.6" data-ar-m="0.5">
-    <img src="/img/kniga-str/polnoe-006-560.webp" width="560" height="396" alt="" style="--x:2%;--y:7%;--w:27%;--r:-4deg;--xm:-4%;--ym:4%;--wm:58%;--rm:-4deg">
-    <img src="/img/kniga-str/do-1800-010-560.webp" width="560" height="793" alt="" style="--x:31%;--y:2%;--w:16%;--r:3deg;--xm:-6%;--ym:37%;--wm:40%;--rm:4deg">
-    <img src="/img/kniga-str/ekspertiza-016-560.webp" width="560" height="793" alt="" style="--x:49%;--y:5%;--w:16%;--r:-3deg;--xm:63%;--ym:3%;--wm:40%;--rm:6deg">
-    <img class="d-plan" src="/img/kniga-str/polnoe-132-560.webp" width="560" height="793" alt="" style="--x:4%;--y:49%;--w:15%;--r:4deg">
-    <img src="/img/kniga-str/sudba-021-560.webp" width="560" height="793" alt="" style="--x:23%;--y:54%;--w:15%;--r:-4deg;--xm:62%;--ym:40%;--wm:40%;--rm:-5deg">
-    <img src="/img/kniga-str/polnoe-098-560.webp" width="560" height="793" alt="" style="--x:42%;--y:50%;--w:15%;--r:5deg;--xm:28%;--ym:53%;--wm:40%;--rm:-2deg">
-    <img src="/img/kniga-str/do-1800-014-560.webp" width="560" height="793" alt="" style="--x:81%;--y:55%;--w:15%;--r:-6deg;--xm:2%;--ym:72%;--wm:36%;--rm:3deg">
-    <img class="d-book" src="/img/kniga-str/polnoe-001-560.webp" width="560" height="793" alt="" style="--x:66%;--y:2%;--w:21%;--r:2deg;--xm:27%;--ym:13%;--wm:46%;--rm:2deg">
-    <ol class="stage-lines desk-tags" aria-label="Что внутри книги о роде">
-      <li style="--x:4%;--y:38%;--xm:2%;--ym:27%"><b>Древо прямой линии</b> <span>от&nbsp;вас до&nbsp;самого раннего предка</span></li>
-      <li style="--x:31%;--y:41%;--xm:2%;--ym:63%"><b>Карта</b> <span>где жила семья</span></li>
-      <li style="--x:50%;--y:44%;--xm:54%;--ym:33%"><b>Глава о&nbsp;каждом предке</b> <span>жизнь по&nbsp;годам</span></li>
-      <li class="d-plan" style="--x:3%;--y:86%"><b>Все документы</b> <span>архив, фонд, опись, дело</span></li>
-      <li style="--x:25%;--y:92%;--xm:46%;--ym:69%"><b>Документ и&nbsp;расшифровка</b> <span>на&nbsp;одном листе</span></li>
-      <li style="--x:45%;--y:86%;--xm:30%;--ym:82%"><b>Фотографии семьи</b> <span>рядом с&nbsp;документами</span></li>
-      <li class="d-plan" style="--x:65%;--y:93%"><b>Имя почерком писаря</b> <span>из&nbsp;подлинного документа</span></li>
-      <li style="--x:69%;--y:53%;--xm:31%;--ym:47%"><b>Обложка</b> <span>с&nbsp;фамилией вашего рода</span></li>
-    </ol>
-  </div>
-  <p class="found-t">На&nbsp;столе&nbsp;— страницы настоящих книг о&nbsp;семье Тупиковых. <b>Скажем бесплатно, что можно найти о&nbsp;вашей.</b></p>
-</template>
-<script>
-/* подставляет вариант первого экрана по ссылке ?hero=…; работает до svet.js, поэтому лампа и прокрутка видят новый стол */
-(function () {
-  var m = /[?&]hero=(semya|kniga)(?:&|$)/.exec(location.search), t = m && document.getElementById('hero-' + m[1]);
-  var s = document.querySelector('.desk-hero');
-  if (!t || !s || !t.content) return;
-  var f = t.content, pairs = [['h1', 'h1'], ['.hero-copy .lead', '.lead'], ['.stage-doc', '.stage-doc'], ['.found p', '.found-t']];
-  pairs.forEach(function (p) { var a = s.querySelector(p[0]), b = f.querySelector(p[1]); if (a && b) a.parentNode.replaceChild(b.cloneNode(true), a); });
-  s.classList.add('hero-' + m[1]);
-  s.setAttribute('aria-label', s.querySelector('h1').textContent);
-})();
-</script>
-
 <!-- ============================ ОТЧЁТ-КНИГА ============================ -->
 <section class="s g-paper book-sec" id="otchet" aria-labelledby="book-h">
   <div class="wrap">
@@ -202,48 +137,56 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         <div class="book">
           <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление." data-pages="с. 1">
             <div class="book-page book-blank" aria-hidden="true"></div>
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-001-560.webp" srcset="/img/kniga-str/ekspertiza-001-560.webp 560w, /img/kniga-str/ekspertiza-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-001-560.webp" srcset="/img/kniga-str/ekspertiza-001-560.webp 560w, /img/kniga-str/ekspertiza-001.webp 1201w, /img/kniga-str/ekspertiza-001-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление."></figure>
           </div>
           <div class="book-spread" data-title="Ваш вопрос · Короткий ответ" data-text="Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано." data-pages="с. 3–4">
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-003-560.webp" srcset="/img/kniga-str/ekspertiza-003-560.webp 560w, /img/kniga-str/ekspertiza-003.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ваш вопрос. Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-004-560.webp" srcset="/img/kniga-str/ekspertiza-004-560.webp 560w, /img/kniga-str/ekspertiza-004.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Короткий ответ. Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-003-560.webp" srcset="/img/kniga-str/ekspertiza-003-560.webp 560w, /img/kniga-str/ekspertiza-003.webp 1201w, /img/kniga-str/ekspertiza-003-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ваш вопрос. Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-004-560.webp" srcset="/img/kniga-str/ekspertiza-004-560.webp 560w, /img/kniga-str/ekspertiza-004.webp 1201w, /img/kniga-str/ekspertiza-004-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Короткий ответ. Книга начинается с вашего вопроса и ответа на одной странице: что нашли и чем это доказано."></figure>
           </div>
-          <div class="book-spread" data-title="Родословное древо · 27 документов" data-text="Четыре поколения на одном листе и все документы, на которых держится ответ." data-pages="с. 7–8">
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-007-560.webp" srcset="/img/kniga-str/ekspertiza-007-560.webp 560w, /img/kniga-str/ekspertiza-007.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Родословное древо. Четыре поколения на одном листе и все документы, на которых держится ответ."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-008-560.webp" srcset="/img/kniga-str/ekspertiza-008-560.webp 560w, /img/kniga-str/ekspertiza-008.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="27 документов. Четыре поколения на одном листе и все документы, на которых держится ответ."></figure>
+          <div class="book-spread" data-title="Родословное древо" data-text="Четыре поколения на одном развороте: прямые предки, их братья и сёстры и фотографии, где они сохранились." data-pages="с. 7">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/ekspertiza-007-560.webp" srcset="/img/kniga-str/ekspertiza-007-560.webp 1120w, /img/kniga-str/ekspertiza-007.webp 2405w, /img/kniga-str/ekspertiza-007-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="Родословное древо. Четыре поколения на одном развороте: прямые предки, их братья и сёстры и фотографии, где они сохранились."></figure>
+          </div>
+          <div class="book-spread" data-title="27 документов" data-text="Все документы, на которых держится ответ. Номера совпадают со списком в конце книги." data-pages="с. 8">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/ekspertiza-008-560.webp" srcset="/img/kniga-str/ekspertiza-008-560.webp 1120w, /img/kniga-str/ekspertiza-008.webp 2405w, /img/kniga-str/ekspertiza-008-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="27 документов. Все документы, на которых держится ответ. Номера совпадают со списком в конце книги."></figure>
           </div>
           <div class="book-spread" data-title="Глава о предке · Жизнь по годам" data-text="У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах." data-pages="с. 16 и 19">
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-016-560.webp" srcset="/img/kniga-str/ekspertiza-016-560.webp 560w, /img/kniga-str/ekspertiza-016.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о предке. У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-019-560.webp" srcset="/img/kniga-str/ekspertiza-019-560.webp 560w, /img/kniga-str/ekspertiza-019.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Жизнь по годам. У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-016-560.webp" srcset="/img/kniga-str/ekspertiza-016-560.webp 560w, /img/kniga-str/ekspertiza-016.webp 1201w, /img/kniga-str/ekspertiza-016-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о предке. У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-019-560.webp" srcset="/img/kniga-str/ekspertiza-019-560.webp 560w, /img/kniga-str/ekspertiza-019.webp 1201w, /img/kniga-str/ekspertiza-019-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Жизнь по годам. У каждого предка своя глава: портрет, если он сохранился, и жизнь по годам, как её видно в документах."></figure>
           </div>
           <div class="book-spread" data-title="Карточка лазарета · Что ещё можно найти" data-text="Находки, которых семья не ждала, и честный список того, что можно искать дальше." data-pages="с. 35 и 48">
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-035-560.webp" srcset="/img/kniga-str/ekspertiza-035-560.webp 560w, /img/kniga-str/ekspertiza-035.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Карточка лазарета. Находки, которых семья не ждала, и честный список того, что можно искать дальше."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-048-560.webp" srcset="/img/kniga-str/ekspertiza-048-560.webp 560w, /img/kniga-str/ekspertiza-048.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что ещё можно найти. Находки, которых семья не ждала, и честный список того, что можно искать дальше."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-035-560.webp" srcset="/img/kniga-str/ekspertiza-035-560.webp 560w, /img/kniga-str/ekspertiza-035.webp 1201w, /img/kniga-str/ekspertiza-035-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Карточка лазарета. Находки, которых семья не ждала, и честный список того, что можно искать дальше."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/ekspertiza-048-560.webp" srcset="/img/kniga-str/ekspertiza-048-560.webp 560w, /img/kniga-str/ekspertiza-048.webp 1201w, /img/kniga-str/ekspertiza-048-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что ещё можно найти. Находки, которых семья не ждала, и честный список того, что можно искать дальше."></figure>
           </div>
         </div>
       </div>
       <div class="book-report" id="br-do-1800" role="tabpanel" aria-labelledby="bt-do-1800" data-html="/otchet-do-1800/" data-pdf="/otchety/do-1800.pdf" data-dl="Пример отчёта До 1800 года.pdf" hidden>
-        <p class="book-name">До 1800 года <span>· 96 страниц</span></p>
+        <p class="book-name">До&nbsp;1800 года <span>· 96 страниц</span></p>
         <div class="book">
           <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«До 1800 года»: одна фамилия, семь поколений. У этого отчёта зелёное оформление." data-pages="с. 1">
             <div class="book-page book-blank" aria-hidden="true"></div>
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-001-560.webp" srcset="/img/kniga-str/do-1800-001-560.webp 560w, /img/kniga-str/do-1800-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «До 1800 года»: одна фамилия, семь поколений. У этого отчёта зелёное оформление."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-001-560.webp" srcset="/img/kniga-str/do-1800-001-560.webp 560w, /img/kniga-str/do-1800-001.webp 1201w, /img/kniga-str/do-1800-001-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «До 1800 года»: одна фамилия, семь поколений. У этого отчёта зелёное оформление."></figure>
           </div>
-          <div class="book-spread" data-title="Род в цифрах · Древо прямой линии" data-text="Семь поколений и 67 документов. На древе прямые предки вместе с жёнами, братьями и сёстрами." data-pages="с. 5–6">
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-005-560.webp" srcset="/img/kniga-str/do-1800-005-560.webp 560w, /img/kniga-str/do-1800-005.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Род в цифрах. Семь поколений и 67 документов. На древе прямые предки вместе с жёнами, братьями и сёстрами."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-006-560.webp" srcset="/img/kniga-str/do-1800-006-560.webp 560w, /img/kniga-str/do-1800-006.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Древо прямой линии. Семь поколений и 67 документов. На древе прямые предки вместе с жёнами, братьями и сёстрами."></figure>
+          <div class="book-spread" data-title="Содержание · Род в цифрах" data-text="Что внутри книги, и весь род в шести цифрах: семь поколений, 67 документов, 64 человека на древе." data-pages="с. 4–5">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-004-560.webp" srcset="/img/kniga-str/do-1800-004-560.webp 560w, /img/kniga-str/do-1800-004.webp 1201w, /img/kniga-str/do-1800-004-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Содержание. Что внутри книги, и весь род в шести цифрах: семь поколений, 67 документов, 64 человека на древе."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-005-560.webp" srcset="/img/kniga-str/do-1800-005-560.webp 560w, /img/kniga-str/do-1800-005.webp 1201w, /img/kniga-str/do-1800-005-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Род в цифрах. Что внутри книги, и весь род в шести цифрах: семь поколений, 67 документов, 64 человека на древе."></figure>
           </div>
-          <div class="book-spread" data-title="Деревня на карте 1798 года · Большие Ярки" data-text="Где жила семья: старые карты, деревня по фамилии и село, которое из неё выросло." data-pages="с. 9–10">
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-009-560.webp" srcset="/img/kniga-str/do-1800-009-560.webp 560w, /img/kniga-str/do-1800-009.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Деревня на карте 1798 года. Где жила семья: старые карты, деревня по фамилии и село, которое из неё выросло."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-010-560.webp" srcset="/img/kniga-str/do-1800-010-560.webp 560w, /img/kniga-str/do-1800-010.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Большие Ярки. Где жила семья: старые карты, деревня по фамилии и село, которое из неё выросло."></figure>
+          <div class="book-spread" data-title="Древо прямой линии" data-text="Семь поколений: прямые предки вместе с жёнами, братьями и сёстрами." data-pages="с. 6">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/do-1800-006-560.webp" srcset="/img/kniga-str/do-1800-006-560.webp 1120w, /img/kniga-str/do-1800-006.webp 2405w, /img/kniga-str/do-1800-006-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="Древо прямой линии. Семь поколений: прямые предки вместе с жёнами, братьями и сёстрами."></figure>
+          </div>
+          <div class="book-spread" data-title="Деревня на карте 1798 года" data-text="Старая карта, на которой уже подписана деревня Тупикова." data-pages="с. 9">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/do-1800-009-560.webp" srcset="/img/kniga-str/do-1800-009-560.webp 1120w, /img/kniga-str/do-1800-009.webp 2405w, /img/kniga-str/do-1800-009-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="Деревня на карте 1798 года. Старая карта, на которой уже подписана деревня Тупикова."></figure>
+          </div>
+          <div class="book-spread" data-title="Проект церкви 1914 года · Дорога в церковь" data-text="Что окружало семью: проект новой церкви в селе и дорога в соседнее село, куда ездили крестить и венчаться." data-pages="с. 12–13">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-012-560.webp" srcset="/img/kniga-str/do-1800-012-560.webp 560w, /img/kniga-str/do-1800-012.webp 1201w, /img/kniga-str/do-1800-012-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Проект церкви 1914 года. Что окружало семью: проект новой церкви в селе и дорога в соседнее село, куда ездили крестить и венчаться."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-013-560.webp" srcset="/img/kniga-str/do-1800-013-560.webp 560w, /img/kniga-str/do-1800-013.webp 1201w, /img/kniga-str/do-1800-013-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Дорога в церковь. Что окружало семью: проект новой церкви в селе и дорога в соседнее село, куда ездили крестить и венчаться."></figure>
           </div>
           <div class="book-spread" data-title="Глава о предке · Три поколения на двух листах" data-text="Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения." data-pages="с. 14 и 16">
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-014-560.webp" srcset="/img/kniga-str/do-1800-014-560.webp 560w, /img/kniga-str/do-1800-014.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о предке. Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-016-560.webp" srcset="/img/kniga-str/do-1800-016-560.webp 560w, /img/kniga-str/do-1800-016.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Три поколения на двух листах. Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-014-560.webp" srcset="/img/kniga-str/do-1800-014-560.webp 560w, /img/kniga-str/do-1800-014.webp 1201w, /img/kniga-str/do-1800-014-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о предке. Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-016-560.webp" srcset="/img/kniga-str/do-1800-016-560.webp 560w, /img/kniga-str/do-1800-016.webp 1201w, /img/kniga-str/do-1800-016-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Три поколения на двух листах. Глава о каждом прямом предке. Ревизская сказка 1795 года, где записаны сразу три поколения."></figure>
           </div>
-          <div class="book-spread" data-title="Проект церкви 1914 года · Что ещё можно найти" data-text="Что окружало семью, и куда можно вести поиск дальше." data-pages="с. 12 и 93">
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-012-560.webp" srcset="/img/kniga-str/do-1800-012-560.webp 560w, /img/kniga-str/do-1800-012.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Проект церкви 1914 года. Что окружало семью, и куда можно вести поиск дальше."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/do-1800-093-560.webp" srcset="/img/kniga-str/do-1800-093-560.webp 560w, /img/kniga-str/do-1800-093.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что ещё можно найти. Что окружало семью, и куда можно вести поиск дальше."></figure>
+          <div class="book-spread" data-title="Что ещё можно найти · Все документы" data-text="Куда можно вести поиск дальше, и список всех документов с архивными шифрами: любой исследователь проверит нашу работу." data-pages="с. 93–94">
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-093-560.webp" srcset="/img/kniga-str/do-1800-093-560.webp 560w, /img/kniga-str/do-1800-093.webp 1201w, /img/kniga-str/do-1800-093-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что ещё можно найти. Куда можно вести поиск дальше, и список всех документов с архивными шифрами: любой исследователь проверит нашу работу."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/do-1800-094-560.webp" srcset="/img/kniga-str/do-1800-094-560.webp 560w, /img/kniga-str/do-1800-094.webp 1201w, /img/kniga-str/do-1800-094-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Все документы. Куда можно вести поиск дальше, и список всех документов с архивными шифрами: любой исследователь проверит нашу работу."></figure>
           </div>
         </div>
       </div>
@@ -252,27 +195,32 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         <div class="book">
           <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление." data-pages="с. 1">
             <div class="book-page book-blank" aria-hidden="true"></div>
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-001-560.webp" srcset="/img/kniga-str/polnoe-001-560.webp 560w, /img/kniga-str/polnoe-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-001-560.webp" srcset="/img/kniga-str/polnoe-001-560.webp 560w, /img/kniga-str/polnoe-001.webp 1201w, /img/kniga-str/polnoe-001-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Полное исследование»: десять поколений одной фамилии. У этого отчёта красное оформление."></figure>
           </div>
-          <div class="book-spread" data-title="Имена из подлинников · Древо прямой линии" data-text="Имена предков, вырезанные из старых документов, почерком писарей. На древе 71 человек, десять поколений." data-pages="с. 2 и 6">
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-002-560.webp" srcset="/img/kniga-str/polnoe-002-560.webp 560w, /img/kniga-str/polnoe-002.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Имена из подлинников. Имена предков, вырезанные из старых документов, почерком писарей. На древе 71 человек, десять поколений."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-006-560.webp" srcset="/img/kniga-str/polnoe-006-560.webp 560w, /img/kniga-str/polnoe-006.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Древо прямой линии. Имена предков, вырезанные из старых документов, почерком писарей. На древе 71 человек, десять поколений."></figure>
+          <div class="book-spread" data-title="Имена из подлинников · Всё началось с газеты" data-text="Имена предков почерком писарей, вырезанные из старых документов, и заметка в районной газете, с которой начался поиск." data-pages="с. 2–3">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-002-560.webp" srcset="/img/kniga-str/polnoe-002-560.webp 560w, /img/kniga-str/polnoe-002.webp 1201w, /img/kniga-str/polnoe-002-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Имена из подлинников. Имена предков почерком писарей, вырезанные из старых документов, и заметка в районной газете, с которой начался поиск."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-003-560.webp" srcset="/img/kniga-str/polnoe-003-560.webp 560w, /img/kniga-str/polnoe-003.webp 1201w, /img/kniga-str/polnoe-003-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Всё началось с газеты. Имена предков почерком писарей, вырезанные из старых документов, и заметка в районной газете, с которой начался поиск."></figure>
           </div>
-          <div class="book-spread" data-title="91 документ · Глава первая" data-text="Все документы, на которых держится книга, и первая глава: солдат Иван, начало XVIII века." data-pages="с. 7 и 9">
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-007-560.webp" srcset="/img/kniga-str/polnoe-007-560.webp 560w, /img/kniga-str/polnoe-007.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="91 документ. Все документы, на которых держится книга, и первая глава: солдат Иван, начало XVIII века."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-009-560.webp" srcset="/img/kniga-str/polnoe-009-560.webp 560w, /img/kniga-str/polnoe-009.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава первая. Все документы, на которых держится книга, и первая глава: солдат Иван, начало XVIII века."></figure>
+          <div class="book-spread" data-title="Древо прямой линии" data-text="Десять поколений, 71 человек на древе." data-pages="с. 6">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/polnoe-006-560.webp" srcset="/img/kniga-str/polnoe-006-560.webp 1120w, /img/kniga-str/polnoe-006.webp 2405w, /img/kniga-str/polnoe-006-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="Древо прямой линии. Десять поколений, 71 человек на древе."></figure>
           </div>
-          <div class="book-spread" data-title="Дорога Василия · Деревня Тупикова" data-text="Путь семьи на старых картах: переезд 1762 года и деревня, которую назвали по фамилии." data-pages="с. 18 и 26">
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-018-560.webp" srcset="/img/kniga-str/polnoe-018-560.webp 560w, /img/kniga-str/polnoe-018.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Дорога Василия. Путь семьи на старых картах: переезд 1762 года и деревня, которую назвали по фамилии."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-026-560.webp" srcset="/img/kniga-str/polnoe-026-560.webp 560w, /img/kniga-str/polnoe-026.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Деревня Тупикова. Путь семьи на старых картах: переезд 1762 года и деревня, которую назвали по фамилии."></figure>
+          <div class="book-spread" data-title="91 документ" data-text="Все документы, на которых держится книга. Номера совпадают со списком в конце." data-pages="с. 7">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/polnoe-007-560.webp" srcset="/img/kniga-str/polnoe-007-560.webp 1120w, /img/kniga-str/polnoe-007.webp 2405w, /img/kniga-str/polnoe-007-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="91 документ. Все документы, на которых держится книга. Номера совпадают со списком в конце."></figure>
+          </div>
+          <div class="book-spread" data-title="Часть первая · Иван и Пелагея" data-text="Начало рода: солдат Иван и его жена Пелагея, Тюмень, начало XVIII века." data-pages="с. 8–9">
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-008-560.webp" srcset="/img/kniga-str/polnoe-008-560.webp 560w, /img/kniga-str/polnoe-008.webp 1201w, /img/kniga-str/polnoe-008-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Часть первая. Начало рода: солдат Иван и его жена Пелагея, Тюмень, начало XVIII века."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-009-560.webp" srcset="/img/kniga-str/polnoe-009-560.webp 560w, /img/kniga-str/polnoe-009.webp 1201w, /img/kniga-str/polnoe-009-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Иван и Пелагея. Начало рода: солдат Иван и его жена Пелагея, Тюмень, начало XVIII века."></figure>
+          </div>
+          <div class="book-spread" data-title="Деревня Тупикова" data-text="Деревня, которую назвали по фамилии, на старой карте." data-pages="с. 26">
+            <figure class="book-page book-wide"><img src="/img/kniga-str/polnoe-026-560.webp" srcset="/img/kniga-str/polnoe-026-560.webp 1120w, /img/kniga-str/polnoe-026.webp 2405w, /img/kniga-str/polnoe-026-1800.webp 3600w" sizes="(min-width: 1080px) 1180px, (min-width: 700px) 94vw, 92vw" width="2405" height="1700" loading="lazy" alt="Деревня Тупикова. Деревня, которую назвали по фамилии, на старой карте."></figure>
           </div>
           <div class="book-spread" data-title="Глава о прадеде · Война по датам" data-text="Прадед Семён и его Первая мировая, день за днём по журналу полка." data-pages="с. 98 и 101">
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-098-560.webp" srcset="/img/kniga-str/polnoe-098-560.webp 560w, /img/kniga-str/polnoe-098.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о прадеде. Прадед Семён и его Первая мировая, день за днём по журналу полка."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-101-560.webp" srcset="/img/kniga-str/polnoe-101-560.webp 560w, /img/kniga-str/polnoe-101.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Война по датам. Прадед Семён и его Первая мировая, день за днём по журналу полка."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-098-560.webp" srcset="/img/kniga-str/polnoe-098-560.webp 560w, /img/kniga-str/polnoe-098.webp 1201w, /img/kniga-str/polnoe-098-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Глава о прадеде. Прадед Семён и его Первая мировая, день за днём по журналу полка."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-101-560.webp" srcset="/img/kniga-str/polnoe-101-560.webp 560w, /img/kniga-str/polnoe-101.webp 1201w, /img/kniga-str/polnoe-101-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Война по датам. Прадед Семён и его Первая мировая, день за днём по журналу полка."></figure>
           </div>
           <div class="book-spread" data-title="Лесенка возрастов · Что осталось открытым" data-text="Как мы проверяем каждое родство и что ещё можно найти." data-pages="с. 129 и 131">
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-129-560.webp" srcset="/img/kniga-str/polnoe-129-560.webp 560w, /img/kniga-str/polnoe-129.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Лесенка возрастов. Как мы проверяем каждое родство и что ещё можно найти."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/polnoe-131-560.webp" srcset="/img/kniga-str/polnoe-131-560.webp 560w, /img/kniga-str/polnoe-131.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что осталось открытым. Как мы проверяем каждое родство и что ещё можно найти."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-129-560.webp" srcset="/img/kniga-str/polnoe-129-560.webp 560w, /img/kniga-str/polnoe-129.webp 1201w, /img/kniga-str/polnoe-129-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Лесенка возрастов. Как мы проверяем каждое родство и что ещё можно найти."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/polnoe-131-560.webp" srcset="/img/kniga-str/polnoe-131-560.webp 560w, /img/kniga-str/polnoe-131.webp 1201w, /img/kniga-str/polnoe-131-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Что осталось открытым. Как мы проверяем каждое родство и что ещё можно найти."></figure>
           </div>
         </div>
       </div>
@@ -281,30 +229,30 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         <div class="book">
           <div class="book-spread" data-kind="cover" data-title="Обложка" data-text="«Судьба предка»: один человек и его война. У этого отчёта оформление цвета хаки." data-pages="с. 1">
             <div class="book-page book-blank" aria-hidden="true"></div>
-            <figure class="book-page"><img src="/img/kniga-str/sudba-001-560.webp" srcset="/img/kniga-str/sudba-001-560.webp 560w, /img/kniga-str/sudba-001.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Судьба предка»: один человек и его война. У этого отчёта оформление цвета хаки."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-001-560.webp" srcset="/img/kniga-str/sudba-001-560.webp 560w, /img/kniga-str/sudba-001.webp 1201w, /img/kniga-str/sudba-001-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Обложка. «Судьба предка»: один человек и его война. У этого отчёта оформление цвета хаки."></figure>
           </div>
           <div class="book-spread" data-title="Ваш вопрос · Короткий ответ" data-text="Вопрос семьи и ответ на одной странице." data-pages="с. 3–4">
-            <figure class="book-page"><img src="/img/kniga-str/sudba-003-560.webp" srcset="/img/kniga-str/sudba-003-560.webp 560w, /img/kniga-str/sudba-003.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ваш вопрос. Вопрос семьи и ответ на одной странице."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/sudba-004-560.webp" srcset="/img/kniga-str/sudba-004-560.webp 560w, /img/kniga-str/sudba-004.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Короткий ответ. Вопрос семьи и ответ на одной странице."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-003-560.webp" srcset="/img/kniga-str/sudba-003-560.webp 560w, /img/kniga-str/sudba-003.webp 1201w, /img/kniga-str/sudba-003-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ваш вопрос. Вопрос семьи и ответ на одной странице."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-004-560.webp" srcset="/img/kniga-str/sudba-004-560.webp 560w, /img/kniga-str/sudba-004.webp 1201w, /img/kniga-str/sudba-004-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Короткий ответ. Вопрос семьи и ответ на одной странице."></figure>
           </div>
           <div class="book-spread" data-title="Дорога на фронт · Первые дни в Польше" data-text="Путь полка по точкам из журнала боевых действий." data-pages="с. 18–19">
-            <figure class="book-page"><img src="/img/kniga-str/sudba-018-560.webp" srcset="/img/kniga-str/sudba-018-560.webp 560w, /img/kniga-str/sudba-018.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Дорога на фронт. Путь полка по точкам из журнала боевых действий."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/sudba-019-560.webp" srcset="/img/kniga-str/sudba-019-560.webp 560w, /img/kniga-str/sudba-019.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Первые дни в Польше. Путь полка по точкам из журнала боевых действий."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-018-560.webp" srcset="/img/kniga-str/sudba-018-560.webp 560w, /img/kniga-str/sudba-018.webp 1201w, /img/kniga-str/sudba-018-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Дорога на фронт. Путь полка по точкам из журнала боевых действий."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-019-560.webp" srcset="/img/kniga-str/sudba-019-560.webp 560w, /img/kniga-str/sudba-019.webp 1201w, /img/kniga-str/sudba-019-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Первые дни в Польше. Путь полка по точкам из журнала боевых действий."></figure>
           </div>
           <div class="book-spread" data-title="Карточка лазарета · Ночь на Стоходе" data-text="Карточка о ранении и та самая ночь, описанная в журнале полка." data-pages="с. 21 и 24">
-            <figure class="book-page"><img src="/img/kniga-str/sudba-021-560.webp" srcset="/img/kniga-str/sudba-021-560.webp 560w, /img/kniga-str/sudba-021.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Карточка лазарета. Карточка о ранении и та самая ночь, описанная в журнале полка."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/sudba-024-560.webp" srcset="/img/kniga-str/sudba-024-560.webp 560w, /img/kniga-str/sudba-024.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ночь на Стоходе. Карточка о ранении и та самая ночь, описанная в журнале полка."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-021-560.webp" srcset="/img/kniga-str/sudba-021-560.webp 560w, /img/kniga-str/sudba-021.webp 1201w, /img/kniga-str/sudba-021-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Карточка лазарета. Карточка о ранении и та самая ночь, описанная в журнале полка."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-024-560.webp" srcset="/img/kniga-str/sudba-024-560.webp 560w, /img/kniga-str/sudba-024.webp 1201w, /img/kniga-str/sudba-024-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Ночь на Стоходе. Карточка о ранении и та самая ночь, описанная в журнале полка."></figure>
           </div>
           <div class="book-spread" data-title="Награды на снимке · Двор Семёна в 1935 году" data-text="Что видно на фотографии и как семья жила после войны." data-pages="с. 27 и 30">
-            <figure class="book-page"><img src="/img/kniga-str/sudba-027-560.webp" srcset="/img/kniga-str/sudba-027-560.webp 560w, /img/kniga-str/sudba-027.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Награды на снимке. Что видно на фотографии и как семья жила после войны."></figure>
-            <figure class="book-page"><img src="/img/kniga-str/sudba-030-560.webp" srcset="/img/kniga-str/sudba-030-560.webp 560w, /img/kniga-str/sudba-030.webp 1201w" sizes="(min-width: 1080px) 510px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Двор Семёна в 1935 году. Что видно на фотографии и как семья жила после войны."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-027-560.webp" srcset="/img/kniga-str/sudba-027-560.webp 560w, /img/kniga-str/sudba-027.webp 1201w, /img/kniga-str/sudba-027-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Награды на снимке. Что видно на фотографии и как семья жила после войны."></figure>
+            <figure class="book-page"><img src="/img/kniga-str/sudba-030-560.webp" srcset="/img/kniga-str/sudba-030-560.webp 560w, /img/kniga-str/sudba-030.webp 1201w, /img/kniga-str/sudba-030-1800.webp 1800w" sizes="(min-width: 1080px) 590px, (min-width: 700px) 47vw, 92vw" width="1201" height="1700" loading="lazy" alt="Двор Семёна в 1935 году. Что видно на фотографии и как семья жила после войны."></figure>
           </div>
         </div>
       </div>
       <div class="book-cap" aria-live="polite"><b id="bookTitle">Обложка</b><p id="bookText">«Экспертиза»: ответ на один вопрос о семье. У этого отчёта синее оформление.</p></div>
       <div class="book-ctrl" id="bookCtrl" hidden>
         <button type="button" data-dir="-1" aria-label="Предыдущий разворот"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
-        <output id="bookPos">1 из 5</output>
+        <output id="bookPos">Разворот 1 из 6</output>
         <button type="button" data-dir="1" aria-label="Следующий разворот"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
       </div>
       <p class="book-links" id="bookLinks"><a class="go" href="/otchet-ekspertiza/">Открыть отчёт целиком <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="go" href="/otchety/ekspertiza.pdf" download="Пример отчёта Экспертиза.pdf">Скачать PDF</a></p>
@@ -597,7 +545,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     </div>
     <div class="trust">
       <div>
-      <p class="trust-say">Мы&nbsp;ищем предков с&nbsp;<b>2020</b> года, бюро «Исток» работает с&nbsp;<b>2023</b>-го. За&nbsp;это время мы&nbsp;провели <b>90+</b> семейных проектов. Самый ранний предок, до&nbsp;которого мы&nbsp;дошли, жил около <b>1615</b> года&nbsp;— тринадцать поколений назад.</p>
+      <p class="trust-say">Мы&nbsp;ищем предков с&nbsp;<b>2020</b> года. За&nbsp;это время мы&nbsp;провели <b>90+</b> семейных проектов. Самый ранний предок, до&nbsp;которого мы&nbsp;дошли, жил около <b>1615</b> года&nbsp;— тринадцать поколений назад.</p>
       <figure class="trust-fig"><a class="leaf" href="/img/kniga-str/polnoe-132.webp" data-view data-cap="«Все документы»: страница из отчёта «Полное исследование»" data-ref="У каждого документа указаны архив, фонд, опись и дело."><img src="/img/kniga-str/polnoe-132-560.webp" width="560" height="793" loading="lazy" alt="Страница отчёта «Все документы»: сорок источников, у каждого архивный шифр"></a><figcaption><b>В&nbsp;конце каждой книги&nbsp;— список всех документов</b><span>У&nbsp;каждого указаны архив, фонд, опись и&nbsp;дело. По&nbsp;этому списку любой исследователь проверит нашу работу.</span></figcaption></figure>
       </div>
       <ul class="trust-list">
@@ -690,7 +638,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <div class="env-stage" aria-hidden="true">
       <div class="env" id="env">
         <div class="env-back"></div>
-        <div class="env-flap"></div>
+        <div class="env-flap"><i class="env-flap-out"></i><i class="env-flap-in"></i></div>
         <div class="cert-wrap env-cert">
           <div class="cert">
             <p class="cert-brand"><b>Исток</b><span>родословное бюро</span></p>
@@ -701,7 +649,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
             <p class="cert-foot"><span>с&nbsp;любовью</span><i>образец</i></p>
           </div>
         </div>
-        <div class="env-front"><p class="env-to">для <span data-gift="env">мамы и&nbsp;папы</span></p><p class="env-from">Исток · родословное бюро</p></div>
+        <div class="env-front"><div class="env-flaps"><i class="env-l"></i><i class="env-r"></i><span class="env-b"><i></i></span></div><p class="env-to">для <span data-gift="env">мамы и&nbsp;папы</span></p><p class="env-from">Исток · родословное бюро</p></div>
       </div>
     </div>
   </div>
@@ -1083,6 +1031,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=19"></script>
+<script src="/svet.js?v=20"></script>
 </body>
 </html>
