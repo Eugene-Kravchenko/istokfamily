@@ -86,6 +86,11 @@ html, body { overflow-x: clip; }
 .sr-promo b { font-weight: 600; color: var(--lamp-hot); letter-spacing: .02em; }
 .g-paper .sr-promo { color: var(--ink); }
 .g-paper .sr-promo b { color: var(--pencil); }
+/* сколько дней до Нового года (только в декабре, считает скрипт) */
+.sr-days { margin-top: 18px; max-width: 46ch; font: 400 16px/1.45 var(--sans); color: var(--text); }
+.sr-days b, .sr-small b { font-weight: 600; color: var(--lamp-hot); }
+.g-paper .sr-days { color: var(--ink); }
+.g-paper .sr-days b { color: var(--pencil); }
 
 /* имя «проступает чернилами» */
 [data-ink].is-ink { animation: srInk .9s var(--ease) both; }
@@ -150,10 +155,10 @@ html, body { overflow-x: clip; }
 /* шаг 2 «Книги»: семь настоящих документов. Лежат стопкой и раскрываются веером, когда видны;
    лист, на который нажали, поднимается к свету, остальные уходят в тень */
 .sr-fan { display: grid; gap: 20px; }
-.sr-fan-deck { position: relative; width: 100%; max-width: 620px; margin-inline: auto; aspect-ratio: 1 / .92; --k: 1; --kr: 1; }
+.sr-fan-deck { position: relative; width: 100%; max-width: 640px; margin-inline: auto; aspect-ratio: 1 / .8; container-type: inline-size; --k: 1; --kr: 1; }
 .js.motion .sr-fan:not(.is-open) .sr-fan-deck { --k: 0; --kr: .12; }
 .sr-sheet {
-  position: absolute; left: 50%; bottom: 12%; width: var(--w, 34%); z-index: var(--z); padding: 0; border: 0; background: none; cursor: pointer;
+  position: absolute; left: 50%; bottom: 13%; width: var(--w, 27%); z-index: var(--z); padding: 0; border: 0; background: none; cursor: pointer;
   border-radius: 2px; transform-origin: 50% 100%; --lift: 0%; --sc: 1;
   transform: translateX(-50%) translateX(calc(var(--x) * var(--k))) translateY(calc(var(--y) * var(--k) + var(--lift))) rotate(calc(var(--r) * var(--kr))) scale(var(--sc));
   transition: transform .85s var(--ease), filter .5s var(--ease);
@@ -167,6 +172,9 @@ html, body { overflow-x: clip; }
 .sr-sheet:active:not(.is-up) { --lift: -2%; }
 .sr-fan-cap { min-height: 4.4em; max-width: 52ch; font: 400 15.5px/1.45 var(--sans); color: var(--text-2); }
 .sr-fan-cap b { display: block; margin-bottom: 2px; font: 400 19px/1.3 var(--serif); color: var(--text); }
+.sr-fan-cap a { display: inline-block; margin-left: 4px; color: var(--lamp); text-decoration: underline; text-decoration-color: var(--lamp-a40); text-underline-offset: .18em; }
+.sr-fan-cap a:hover { color: var(--lamp-hot); }
+.sr-fan-cap a:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 2px; }
 
 /* шаг 3 «Книги»: четыре книги «Истока» с фамилией, которую вписал посетитель */
 .sr-shelf { display: grid; gap: 18px; }

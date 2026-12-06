@@ -4,13 +4,15 @@
    (шапка, меню, лампа первого экрана, просмотр).
    Здесь: бонус из ссылки (?b=10|card|meet) и метки utm, поля «для кого»,
    «от кого», «фамилия рода» — они сразу появляются на сертификате, книге
-   или деле; выбор исследования; заказ через Telegram (текст копируется).
+   или деле; выбор исследования; заказ через WhatsApp (текст вставится сам)
+   или Telegram (текст копируется).
    ===================================================================== */
 (function () {
   'use strict';
   var d = document, W = window, h = d.documentElement, body = d.body;
   var RM = h.classList.contains('rm');
-  var TG = 'https://t.me/+79220089761';
+  var TG = 'https://t.me/+79220089761', WA = 'https://wa.me/79220089761';
+  function waUrl(msg) { return WA + '?text=' + encodeURIComponent(msg); }
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -35,6 +37,9 @@
     el.classList.add('ym-hide-content');
     if (el.hasAttribute('data-in')) el.classList.add('ym-disable-keys');
   });
+
+  /* через какой мессенджер отправили заказ */
+  function via(name) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'params', { 'Сербия, мессенджер': name }); } catch (e) {} }
 
   /* 1. Бонус и метки из ссылки; без них — из прошлого захода (30 дней) */
   var BONUS = {
@@ -78,10 +83,9 @@
   (function () {
     var now = new Date(), ny = new Date(now.getFullYear() + 1, 0, 1), days = Math.ceil((ny - now) / 864e5);
     if (now.getMonth() !== 11) return;
-    $$('[data-days]').forEach(function (el) {
-      el.textContent = 'До Нового года ' + days + ' ' + plural(days, 'день', 'дня', 'дней') + ', заказы принимаем до 31 декабря.';
-      el.hidden = false;
-    });
+    var txt = days <= 1 ? 'Сегодня последний день: заказы принимаем до 31 декабря включительно.'
+      : 'До Нового года ' + plural(days, 'остался', 'осталось', 'осталось') + ' <b>' + days + ' ' + plural(days, 'день', 'дня', 'дней') + '</b>, заказы принимаем до 31 декабря.';
+    $$('[data-days]').forEach(function (el) { el.innerHTML = txt; el.hidden = false; });
   })();
 
   /* 2. Поля и всё, что от них зависит */
@@ -199,15 +203,24 @@
       var sh = $$('.sr-sheet', f), cap = $('.sr-fan-cap', f);
       sh.forEach(function (b) {
         on(b, 'click', function () {
-          var up = !b.classList.contains('is-up');
+          var big = b.getAttribute('data-full');
+          /* второй раз по поднятому листу — открыть его крупно (просмотр из svet.js) */
+          if (b.classList.contains('is-up')) { var l = cap && $('a[data-view]', cap); if (l) l.click(); return; }
           open(f);
-          sh.forEach(function (x) { var u = up && x === b; x.classList.toggle('is-up', u); x.setAttribute('aria-pressed', u ? 'true' : 'false'); });
-          if (!up || !cap) return;
+          sh.forEach(function (x) { var u = x === b; x.classList.toggle('is-up', u); x.setAttribute('aria-pressed', u ? 'true' : 'false'); });
+          if (!cap) return;
           var t = d.createElement('b');
           t.textContent = b.getAttribute('data-t');
           cap.textContent = '';
           cap.appendChild(t);
           cap.appendChild(d.createTextNode(' ' + b.getAttribute('data-d')));
+          if (big) {
+            var a = d.createElement('a');
+            a.href = big; a.setAttribute('data-view', ''); a.setAttribute('data-cap', b.getAttribute('data-t'));
+            a.textContent = 'Открыть крупно';
+            cap.appendChild(d.createTextNode(' '));
+            cap.appendChild(a);
+          }
         });
       });
     });
@@ -253,11 +266,27 @@
       (f ? '\nКому: для ' + f : '') + (fm ? '\nФамилия рода: ' + fm : '') + (fr ? '\nОт кого: ' + fr : '') +
       '\nЧто дарю: ' + what + tailMsg();
   }
+  /* окно «Куда отправить заказ?»: WhatsApp с готовым текстом или Telegram (текст копируем) */
   var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
-  function showSheet(msg) {
-    if (!sheet || typeof sheet.showModal !== 'function') { W.location.href = TG; return; }
-    sheetText.value = msg; $('span', sheetCopy).textContent = 'Скопировать';
-    sheet.showModal(); sheetText.focus(); sheetText.setSelectionRange(0, msg.length);
+  var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote'), tgTried = false;
+  function showSheet(msg, note) {
+    if (!sheet || typeof sheet.showModal !== 'function') { W.location.href = waUrl(msg); return; }
+    sheetText.value = msg; tgTried = false;
+    if (sheetWa) sheetWa.href = waUrl(msg);
+    if (sheetCopy) $('span', sheetCopy).textContent = sheetWa ? 'Скопировать текст' : 'Скопировать';
+    if (sheetNote) sheetNote.textContent = note || '';
+    if (!sheet.open) sheet.showModal();
+    if (sheetWa && !note) sheetWa.focus();
+    else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
+  }
+  function goTg(msg) {
+    copyText(msg, function (ok) {
+      if (!ok) { showSheet(msg, 'Не получилось скопировать текст. Выделите его ниже, скопируйте и нажмите Telegram ещё раз.'); tgTried = true; return; }
+      $$('[data-order-note]').forEach(function (n) { n.textContent = 'Текст заказа скопирован. Вставьте его в чат Telegram.'; });
+      if (sheetNote && sheet && sheet.open) sheetNote.textContent = 'Текст скопирован. Открываем Telegram, вставьте его в чат.';
+      toast('Текст заказа скопирован. Открываем Telegram, вставьте текст в чат.');
+      setTimeout(function () { W.location.href = TG; }, 900);
+    });
   }
   if (sheet) {
     on($('[data-close]', sheet), 'click', function () { sheet.close(); });
@@ -266,26 +295,30 @@
       sheetText.focus(); sheetText.setSelectionRange(0, sheetText.value.length);
       copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте'; });
     });
+    on(sheetWa, 'click', function () { via('WhatsApp'); });
+    on(sheetTg, 'click', function (e) {
+      via('Telegram');
+      if (tgTried) return; /* второй раз после неудачного копирования — просто открываем чат */
+      e.preventDefault();
+      goTg(sheetText.value);
+    });
   }
   function order(custom) {
     goal('sr_order');
-    var msg = custom ? custom + tailMsg() : orderMsg();
-    copyText(msg, function (ok) {
-      if (!ok) { showSheet(msg); return; }
-      $$('[data-order-note]').forEach(function (n) { n.textContent = 'Текст заказа скопирован. Вставьте его в чат Telegram.'; });
-      toast('Текст заказа скопирован. Открываем Telegram, вставьте текст в чат.');
-      setTimeout(function () { W.location.href = TG; }, 900);
-    });
+    showSheet(custom ? custom + tailMsg() : orderMsg());
   }
   $$('[data-order]').forEach(function (b) { on(b, 'click', function (e) { e.preventDefault(); order(); }); });
 
-  /* все ссылки на Telegram идут через заказ (кроме «Открыть Telegram» в окне) */
+  /* ссылки на мессенджеры (подвал, меню, панель) несут текст заказа:
+     в WhatsApp он вставится сам, для Telegram копируем. Кнопки окна помечены data-direct. */
   on(d, 'click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest('a[href*="t.me/"]');
+    var a = e.target.closest && e.target.closest('a[href*="t.me/"], a[href*="wa.me/"]');
     if (!a || a.hasAttribute('data-direct')) return;
-    e.preventDefault();
-    order(a.getAttribute('data-msg'));
+    var c = a.getAttribute('data-msg'), msg = c ? c + tailMsg() : orderMsg();
+    goal('sr_order');
+    if (a.href.indexOf('wa.me/') > -1) { via('WhatsApp'); a.href = waUrl(msg); return; }
+    e.preventDefault(); via('Telegram'); goTg(msg);
   });
 
   /* панель на телефоне: сначала «Вписать имя», потом «Заказать сертификат» */

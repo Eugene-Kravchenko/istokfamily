@@ -22,7 +22,8 @@
     return true;
   }
   lockVh();
-  var TG = 'https://t.me/+79220089761';
+  var TG = 'https://t.me/+79220089761', WA = 'https://wa.me/79220089761';
+  function waUrl(msg) { return WA + '?text=' + encodeURIComponent(msg); }
 
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -691,6 +692,8 @@
         else toast('Текст заявки скопирован — вставьте его в чат Telegram.');
       });
     });
+    /* WhatsApp в запасном окне заявки: текст вставится в чат сам */
+    on($('a[href*="wa.me/"]', fb), 'click', function (e) { e.currentTarget.href = waUrl(ta.value); });
     on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = 'Скопировать'; form.name.focus(); });
   })();
 
@@ -858,11 +861,27 @@
       var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + PKG[k][0] + '» (от ' + PKG[k][1] + ')';
       return 'Здравствуйте! Хочу подарочный сертификат «История вашего рода».\nКому: для ' + forText() + (fr ? '\nОт кого: ' + fr : '') + '\nПакет: ' + what + tail;
     }
+    /* окно «Куда отправить заказ?»: WhatsApp с готовым текстом или Telegram (текст копируем) */
     var sheet = $('#ordSheet'), sheetText = $('#ordText'), sheetCopy = $('#ordCopy');
-    function showSheet(msg) {
-      if (!sheet || typeof sheet.showModal !== 'function') { location.href = TG; return; }
-      sheetText.value = msg; $('span', sheetCopy).textContent = 'Скопировать';
-      sheet.showModal(); sheetText.focus(); sheetText.setSelectionRange(0, msg.length);
+    var sheetWa = $('#ordWa'), sheetTg = $('#ordTg'), sheetNote = $('#ordNote'), tgTried = false;
+    function showSheet(msg, why) {
+      if (!sheet || typeof sheet.showModal !== 'function') { location.href = waUrl(msg); return; }
+      sheetText.value = msg; tgTried = false;
+      if (sheetWa) sheetWa.href = waUrl(msg);
+      if (sheetCopy) $('span', sheetCopy).textContent = 'Скопировать текст';
+      if (sheetNote) sheetNote.textContent = why || '';
+      if (!sheet.open) sheet.showModal();
+      if (sheetWa && !why) sheetWa.focus();
+      else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
+    }
+    function goTg(msg) {
+      copyText(msg, function (ok) {
+        if (!ok) { showSheet(msg, 'Не получилось скопировать текст. Выделите его ниже, скопируйте и нажмите Telegram ещё раз.'); tgTried = true; return; }
+        if (note) { note.textContent = 'Текст заказа скопирован — вставьте его в чат Telegram.'; note.className = 'order-note ok'; }
+        if (sheetNote && sheet && sheet.open) sheetNote.textContent = 'Текст скопирован. Открываем Telegram, вставьте его в чат.';
+        toast('Текст заказа скопирован. Открываем Telegram — вставьте текст в чат.');
+        setTimeout(function () { location.href = TG; }, 900);
+      });
     }
     if (sheet) {
       on($('[data-close]', sheet), 'click', function () { sheet.close(); });
@@ -871,16 +890,13 @@
         sheetText.focus(); sheetText.setSelectionRange(0, sheetText.value.length);
         copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Скопировано' : 'Выделите текст и скопируйте'; });
       });
-    }
-    function order(custom) {
-      var msg = custom ? custom + tailMsg() : orderMsg();
-      copyText(msg, function (ok) {
-        if (!ok) { showSheet(msg); return; }
-        if (note) { note.textContent = 'Текст заказа скопирован — вставьте его в чат Telegram.'; note.className = 'order-note ok'; }
-        toast('Текст заказа скопирован. Открываем Telegram — вставьте текст в чат.');
-        setTimeout(function () { location.href = TG; }, 900);
+      on(sheetTg, 'click', function (e) {
+        if (tgTried) return; /* второй раз после неудачного копирования — просто открываем чат */
+        e.preventDefault();
+        goTg(sheetText.value);
       });
     }
+    function order(custom) { showSheet(custom ? custom + tailMsg() : orderMsg()); }
     if (inFor) {
       /* имя, вписанное на главной в «Родословная в подарок» */
       try { var preFor = sessionStorage.getItem('istok_gift_for'); if (preFor && !inFor.value) { inFor.value = preFor; touched = true; } } catch (e) {}
@@ -898,14 +914,17 @@
       render();
     }
     $$('[data-pick]').forEach(function (a) { on(a, 'click', function () { setPkg(a.getAttribute('data-pick')); }); });
-    /* все ссылки на Telegram на этой странице идут через заказ */
+    /* ссылки на мессенджеры на этой странице несут текст заказа: в WhatsApp он вставится сам,
+       для Telegram копируем; «Заказать сертификат» (data-choose) открывает окно выбора */
     on(d, 'click', function (e) {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      var a = e.target.closest && e.target.closest('a[href*="t.me/"]');
+      var a = e.target.closest && e.target.closest('a[href*="t.me/"], a[href*="wa.me/"]');
       if (!a || a.hasAttribute('data-direct')) return;
-      e.preventDefault();
       var k = a.getAttribute('data-pkg'); if (k) setPkg(k);
-      order(a.getAttribute('data-msg'));
+      var c = a.getAttribute('data-msg'), msg = c ? c + tailMsg() : orderMsg();
+      if (a.href.indexOf('wa.me/') > -1) { a.href = waUrl(msg); return; }
+      e.preventDefault();
+      if (a.hasAttribute('data-choose')) showSheet(msg); else goTg(msg);
     });
 
     /* пылинки в луче лампы — под Новый год они похожи на снег */

@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="preload" as="image" href="/img/revizskaya-1858.webp" imagesrcset="/img/thumb/revizskaya-1858.webp 760w, /img/revizskaya-1858.webp 1600w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="/svet.css?v=26">
+<link rel="stylesheet" href="/svet.css?v=27">
 <link rel="canonical" href="https://istokfamily.com/podarok/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -45,6 +45,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21 4.6 3.2 11.5c-.9.4-.8 1.6.1 1.9l4.4 1.4 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6L22.5 6c.2-.9-.6-1.7-1.5-1.4Z"/><path d="m7.7 14.8 9.8-7.3-7.4 8.6"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M20.4 11.7a8.4 8.4 0 0 1-12.5 7.4l-4.4 1.3 1.4-4.2a8.4 8.4 0 1 1 15.5-4.5Z"/><path d="M9.2 8c.3-.4.8-.4 1 0l.8 1.6c.1.3.1.6-.1.8l-.6.7c.5 1.1 1.5 2.1 2.6 2.6l.7-.6c.2-.2.5-.2.8-.1l1.6.8c.4.2.4.7 0 1l-.9.8c-.5.4-1.2.5-1.8.2a9.3 9.3 0 0 1-4.6-4.6c-.3-.6-.2-1.3.2-1.8Z"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.8h3.2l1.6 4.1-2.1 1.3a11 11 0 0 0 7.1 7.1l1.3-2.1 4.1 1.6V19a1.9 1.9 0 0 1-2.1 1.9A16.6 16.6 0 0 1 3.1 5.9 1.9 1.9 0 0 1 5 3.8Z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
   <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M10.5 7.5v6M7.5 10.5h6"/></symbol>
@@ -64,7 +65,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <a href="#vnutri">Что внутри</a>
     <a href="#ceny">Цены</a>
     <a href="#voprosy">Вопросы</a>
-    <a class="btn btn-lamp" href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg> Заказать в&nbsp;Telegram</a>
+    <a class="btn btn-lamp" href="https://t.me/+79220089761" target="_blank" rel="noopener" data-choose>Заказать сертификат</a>
   </nav>
 </header>
 
@@ -151,9 +152,9 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         </div>
         <div class="order-box">
           <p class="order-pick"><span>Ваш выбор: <b id="pickName">До&nbsp;1800 года</b></span><em id="pickPrice">от 950&nbsp;€</em></p>
-          <button class="btn btn-lamp" type="button" id="orderBtn"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg> Заказать в&nbsp;Telegram</button>
-          <p class="order-note" id="orderNote" role="status">Скопируем текст заказа и&nbsp;откроем Telegram&nbsp;— останется вставить его в&nbsp;чат. Кодовое слово СЕРБИЯ уже будет в&nbsp;тексте.</p>
-          <p class="order-note">Удобнее голосом? <a href="tel:+79220089761">+7 922 008-97-61</a>, Пн–Сб, 10:00–20:00.</p>
+          <button class="btn btn-lamp" type="button" id="orderBtn">Заказать сертификат <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <p class="order-note" id="orderNote" role="status">Отправите заказ в&nbsp;WhatsApp или Telegram, текст соберётся сам. Кодовое слово СЕРБИЯ уже будет в&nbsp;тексте.</p>
+          <p class="order-note">Удобнее голосом? <a href="tel:+79220089761">+7 922 008-97-61</a>, в&nbsp;Сербии <a href="tel:+381653882534">+381 65 388 2534</a>, Пн–Сб, 10:00–20:00.</p>
         </div>
       </div>
     </div>
@@ -293,10 +294,10 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       <p>Лучший подарок&nbsp;— вернуть семье её&nbsp;историю.</p>
       <p class="letter-sign">Основатель бюро «Исток»</p>
     </div>
-    <div class="meet" data-todo="Встреча в Сербии: подтвердить">
+    <div class="meet">
       <h3 class="h3">Живёте в&nbsp;Сербии?</h3>
       <p class="muted">Можем встретиться лично и&nbsp;показать настоящий отчёт-книгу: как он&nbsp;выглядит, что в&nbsp;нём и&nbsp;откуда что взялось.</p>
-      <a class="go" href="https://t.me/+79220089761" target="_blank" rel="noopener" data-msg="Здравствуйте! Живу в Сербии, хочу встретиться и посмотреть настоящий отчёт-книгу.">Договориться о&nbsp;встрече <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="go" href="https://t.me/+79220089761" target="_blank" rel="noopener" data-choose data-msg="Здравствуйте! Живу в Сербии, хочу встретиться и посмотреть настоящий отчёт-книгу.">Договориться о&nbsp;встрече <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
 </section>
@@ -323,6 +324,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <p class="lead muted" style="margin-top:20px">Заказы к&nbsp;Новому году&nbsp;— до&nbsp;31&nbsp;декабря. Поиск начнём, когда удобно родителям.</p>
     <div class="final-act">
       <a class="btn btn-lamp" href="#sertifikat">Собрать сертификат <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="go" href="https://wa.me/79220089761" target="_blank" rel="noopener">Написать в&nbsp;WhatsApp <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="go" href="https://t.me/+79220089761" target="_blank" rel="noopener">Написать в&nbsp;Telegram <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="go" href="tel:+79220089761">+7 922 008-97-61</a>
     </div>
@@ -354,6 +356,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       <ul>
         <li><a href="tel:+79220089761">+7 922 008-97-61</a></li>
         <li>Пн–Сб, 10:00–20:00</li>
+        <li><a href="https://wa.me/79220089761" target="_blank" rel="noopener">WhatsApp</a></li>
         <li><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></li>
       </ul>
       <ul>
@@ -368,9 +371,10 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   </div>
 </footer>
 
-<nav class="dock" aria-label="Быстрые действия">
+<nav class="dock dock-wa" aria-label="Быстрые действия">
   <button class="dock-ico" type="button" id="menuBtn" aria-controls="menuSheet" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span class="vh">Меню</span></button>
-  <a class="btn btn-lamp" href="#sertifikat">Вписать имя в&nbsp;сертификат</a>
+  <a class="btn btn-lamp" href="#sertifikat">Вписать имя</a>
+  <a class="dock-ico" href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span class="vh">Заказать в WhatsApp</span></a>
   <a class="dock-ico" href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg><span class="vh">Заказать в Telegram</span></a>
 </nav>
 <div class="scrim" id="scrim" hidden></div>
@@ -385,19 +389,22 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <li><a href="#voprosy">Вопросы</a></li>
     <li><a href="/">Главная «Истока»</a></li>
   </ul>
-  <div class="contacts"><a href="tel:+79220089761">+7 922 008-97-61 · Пн–Сб, 10:00–20:00</a><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></div>
+  <div class="contacts"><a href="tel:+79220089761">+7 922 008-97-61 · Пн–Сб, 10:00–20:00</a><a href="https://wa.me/79220089761" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></div>
 </div>
 
 <dialog class="ord-sheet" id="ordSheet" aria-labelledby="ord-h">
   <div class="ord-in">
-    <h2 id="ord-h">Текст заказа</h2>
-    <p>Скопировать автоматически не&nbsp;получилось. Скопируйте текст и&nbsp;отправьте его нам в&nbsp;Telegram&nbsp;— ответим в&nbsp;рабочее время.</p>
-    <label class="vh" for="ordText">Текст заказа</label>
-    <textarea id="ordText" readonly></textarea>
+    <h2 id="ord-h">Куда отправить заказ?</h2>
+    <p>В&nbsp;WhatsApp текст заказа вставится сам, для Telegram мы&nbsp;его скопируем. Ответим в&nbsp;рабочее время, Пн–Сб, 10:00–20:00.</p>
     <div class="row">
-      <button class="btn btn-ink" type="button" id="ordCopy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg> <span>Скопировать</span></button>
-      <a class="btn btn-line-ink" href="https://t.me/+79220089761" target="_blank" rel="noopener" data-direct><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg> Открыть Telegram</a>
+      <a class="btn btn-ink" id="ordWa" href="https://wa.me/79220089761" target="_blank" rel="noopener" data-direct><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> WhatsApp</a>
+      <a class="btn btn-ink" id="ordTg" href="https://t.me/+79220089761" target="_blank" rel="noopener" data-direct><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg> Telegram</a>
     </div>
+    <p class="ord-note" id="ordNote" role="status"></p>
+    <label class="ord-lbl" for="ordText">Текст заказа</label>
+    <textarea id="ordText" readonly></textarea>
+    <button class="ord-copy" type="button" id="ordCopy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg> <span>Скопировать текст</span></button>
+    <p class="ord-alt">Удобнее позвонить? <a href="tel:+79220089761">+7&nbsp;922&nbsp;008-97-61</a>, в&nbsp;Сербии <a href="tel:+381653882534">+381&nbsp;65&nbsp;388&nbsp;2534</a>.</p>
     <button class="ord-x" type="button" data-close><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg><span class="vh">Закрыть</span></button>
   </div>
 </dialog>
@@ -413,6 +420,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=20"></script>
+<script src="/svet.js?v=21"></script>
 </body>
 </html>

@@ -1430,3 +1430,28 @@ img { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -we
 .cm-more b { font: 500 italic 16px/1.2 var(--serif); color: var(--ink-2); }
 .cm-more p { font-style: normal; font-family: var(--sans); font-size: 13.5px; }
 @media (max-width: 520px) { .cm-line li { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; } .cm-line li > img, .cm-h { width: 48px; height: 48px; } .cm-line::before { left: 23px; } }
+
+/* =====================================================================
+   WhatsApp рядом с Telegram (6 декабря 2026, просьба владельца)
+   ===================================================================== */
+@media (max-width: 899px) {
+  .dock.dock-wa { grid-template-columns: 46px minmax(0, 1fr) 46px 46px; gap: 6px; }
+  .dock-wa .dock-ico { width: 46px; height: 46px; }
+  .dock-wa .btn { padding: 0 12px; font-size: 15px; }
+  .no-js .dock.dock-wa { grid-template-columns: minmax(0, 1fr) 46px 46px; }
+}
+/* окно «Куда отправить заказ?»: WhatsApp или Telegram, ниже текст заказа */
+.ord-in .row .btn { flex: 1 1 150px; justify-content: center; }
+.ord-in .ord-note { font-weight: 500; color: var(--pencil); }
+.ord-in .ord-note:empty { display: none; }
+.ord-lbl { margin-bottom: -8px; font: 400 14px/1.3 var(--sans); color: var(--ink-2); }
+.ord-in textarea { min-height: 150px; }
+.ord-copy {
+  justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: -6px; padding: 0 2px;
+  border: 0; background: none; color: var(--ink-2); font: 400 14.5px/1 var(--sans);
+  text-decoration: underline; text-underline-offset: .2em; cursor: pointer;
+}
+.ord-copy:hover { color: var(--ink); }
+.ord-copy:focus-visible { outline: 2px solid var(--pencil); outline-offset: 2px; }
+.ord-in .ord-alt { font-size: 14.5px; }
+.ord-in .ord-alt a { color: var(--ink); white-space: nowrap; }
