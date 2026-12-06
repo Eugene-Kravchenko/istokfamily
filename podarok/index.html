@@ -130,10 +130,10 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         </div>
         <fieldset class="pk">
           <legend>Что дарите</legend>
-          <label><input type="radio" name="pkg" value="first"><span class="opt"><b>Экспертиза</b><em><span data-rub>от 35&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 390&nbsp;€</span></em><small>ответ на&nbsp;один вопрос о&nbsp;семье · 1–2 месяца</small></span></label>
-          <label><input type="radio" name="pkg" value="sud"><span class="opt"><b>Судьба предка</b><em><span data-rub>от 45&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 490&nbsp;€</span></em><small>один человек: война, плен, ссылка · 1–2 месяца</small></span></label>
-          <label><input type="radio" name="pkg" value="line" checked><span class="opt"><b>До&nbsp;1800 года <i class="tag">лучший подарок</i></b><em><span data-rub>от 85&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 950&nbsp;€</span></em><small>одна фамилия, если сохранились книги · 3–5 месяцев</small></span></label>
-          <label><input type="radio" name="pkg" value="rod"><span class="opt"><b>Полное исследование</b><em><span data-rub>от 150&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</span></em><small>одна фамилия до&nbsp;самых ранних документов · 6–8 месяцев</small></span></label>
+          <label><input type="radio" name="pkg" value="first"><span class="opt"><b>Экспертиза</b><em><span data-rub>от 30&nbsp;000&nbsp;₽</span><span data-eur hidden>от 400&nbsp;€</span></em><small>ответ на&nbsp;один вопрос о&nbsp;семье · 1–2 месяца</small></span></label>
+          <label><input type="radio" name="pkg" value="sud"><span class="opt"><b>Судьба предка</b><em><span data-rub>от 40&nbsp;000&nbsp;₽</span><span data-eur hidden>от 500&nbsp;€</span></em><small>один человек: война, плен, ссылка · 1–2 месяца</small></span></label>
+          <label><input type="radio" name="pkg" value="line" checked><span class="opt"><b>До&nbsp;1800 года <i class="tag">лучший подарок</i></b><em><span data-rub>от 80&nbsp;000&nbsp;₽</span><span data-eur hidden>от 1&nbsp;000&nbsp;€</span></em><small>одна фамилия, если сохранились книги · 3–5 месяцев</small></span></label>
+          <label><input type="radio" name="pkg" value="rod"><span class="opt"><b>Полное исследование</b><em><span data-rub>от 130&nbsp;000&nbsp;₽</span><span data-eur hidden>от 1&nbsp;700&nbsp;€</span></em><small>одна фамилия до&nbsp;самых ранних документов · 6–8 месяцев</small></span></label>
           <label data-eur hidden><input type="radio" name="pkg" value="card"><span class="opt"><b>Подарочная карта</b><em>100–500&nbsp;€</em><small>сумма целиком идёт в&nbsp;оплату любого исследования</small></span></label>
           <div class="sums" id="cardSums" role="group" aria-label="Сумма подарочной карты" hidden>
             <button type="button" data-sum="100">100&nbsp;€</button>
@@ -155,7 +155,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
           </div>
         </div>
         <div class="order-box">
-          <p class="order-pick"><span>Ваш выбор: <b id="pickName">До&nbsp;1800 года</b></span><em id="pickPrice">от 85&nbsp;000&nbsp;₽</em></p>
+          <p class="order-pick"><span>Ваш выбор: <b id="pickName">До&nbsp;1800 года</b></span><em id="pickPrice">от 80&nbsp;000&nbsp;₽</em></p>
           <button class="btn btn-lamp" type="button" id="orderBtn">Заказать сертификат <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
           <p class="order-note" id="orderNote" role="status">Отправите заказ в&nbsp;WhatsApp или Telegram, текст соберётся сам.<span data-promo-note hidden> Кодовое слово СЕРБИЯ уже будет в&nbsp;тексте.</span></p>
           <p class="order-note">Удобнее голосом? <a href="tel:+79220089761">+7 922 008-97-61</a>, в&nbsp;Сербии <a href="tel:+381653882534">+381 65 388 2534</a>, Пн–Сб, 10:00–20:00.</p>
@@ -255,31 +255,31 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
         <label><input type="radio" name="cur" value="rub" checked><span>Россия, ₽</span></label>
         <label><input type="radio" name="cur" value="eur"><span>Другая страна, €</span></label>
       </div>
-      <p class="small muted" data-cur-show="eur" hidden data-todo="Цены в евро: подтвердить">Цены в&nbsp;евро&nbsp;— для клиентов из&nbsp;других стран.</p>
+      <p class="small muted" data-cur-show="eur" hidden>Цены в&nbsp;евро&nbsp;— для клиентов из&nbsp;других стран.</p>
     </div>
     <ol class="ledger">
       <li>
         <div><h3>Экспертиза</h3><span class="term">1–2 месяца</span></div>
         <ul><li>один вопрос о&nbsp;семье: например, кем были родители прадеда</li><li>одно или два поколения: рождение, свадьба, дети, братья и&nbsp;сёстры</li><li>отчёт в&nbsp;PDF и&nbsp;копии документов</li></ul>
-        <p class="sum num"><span data-rub>от 35&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 390&nbsp;€</span></p>
+        <p class="sum num"><span data-rub>от 30&nbsp;000&nbsp;₽</span><span data-eur hidden>от 400&nbsp;€</span></p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="first">Выбрать</a></div>
       </li>
       <li>
         <div><h3>Судьба предка</h3><span class="term">1–2 месяца</span></div>
         <ul><li>один человек: война, плен, ссылка или раскулачивание</li><li>документы и&nbsp;рассказ по&nbsp;датам</li></ul>
-        <p class="sum num"><span data-rub>от 45&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 490&nbsp;€</span></p>
+        <p class="sum num"><span data-rub>от 40&nbsp;000&nbsp;₽</span><span data-eur hidden>от 500&nbsp;€</span></p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="sud">Выбрать</a></div>
       </li>
       <li class="is-best">
         <div><h3>До&nbsp;1800 года</h3><span class="term">3–5 месяцев · лучший подарок</span></div>
         <ul><li>одна фамилия, обычно пять–семь поколений, если сохранились книги</li><li>жёны и&nbsp;дети в&nbsp;каждом поколении, а&nbsp;не&nbsp;только прямые предки</li><li>схема семьи и&nbsp;отчёт со&nbsp;ссылками на&nbsp;архивы</li></ul>
-        <p class="sum num"><span data-rub>от 85&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 950&nbsp;€</span></p>
+        <p class="sum num"><span data-rub>от 80&nbsp;000&nbsp;₽</span><span data-eur hidden>от 1&nbsp;000&nbsp;€</span></p>
         <div class="act"><a class="btn btn-ink" href="#sertifikat" data-pick="line">Выбрать</a></div>
       </li>
       <li>
         <div><h3>Полное исследование</h3><span class="term">6–8 месяцев</span></div>
         <ul><li>одна фамилия до&nbsp;самых ранних документов, которые сохранились</li><li>откуда семья приехала и&nbsp;чем занималась</li><li>древо и&nbsp;подробный отчёт с&nbsp;источниками</li></ul>
-        <p class="sum num"><span data-rub>от 150&nbsp;000&nbsp;₽</span><span data-eur hidden data-todo="Цены в евро: подтвердить">от 1&nbsp;650&nbsp;€</span></p>
+        <p class="sum num"><span data-rub>от 130&nbsp;000&nbsp;₽</span><span data-eur hidden>от 1&nbsp;700&nbsp;€</span></p>
         <div class="act"><a class="btn btn-line-ink" href="#sertifikat" data-pick="rod">Выбрать</a></div>
       </li>
       <li data-eur hidden>
@@ -426,6 +426,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="page-lamp" aria-hidden="true"></div>
 
-<script src="/svet.js?v=25"></script>
+<script src="/svet.js?v=26"></script>
 </body>
 </html>
