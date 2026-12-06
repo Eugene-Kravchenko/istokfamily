@@ -473,8 +473,9 @@ body[data-variant="kniga"] .top { background: var(--night-a94); box-shadow: 0 1p
 .sr-kab-faces { display: flex; justify-content: center; }
 .sr-kab-faces img { width: clamp(84px, 9vw, 124px); height: auto; border-radius: 50%; box-shadow: 0 0 0 3px var(--night), 0 0 0 4px var(--line-d2); }
 .sr-kab-faces img + img { margin-left: -16px; }
-.sr-more .sr-more-main { margin-top: clamp(36px, 4vw, 56px); max-width: none; color: var(--text); }
-.sr-more-main a { color: var(--lamp); text-decoration: underline; text-decoration-color: var(--lamp-a40); text-underline-offset: .18em; }
-.sr-more-main a:hover { color: var(--lamp-hot); }
-.sr-more-main a:focus-visible { outline: 2px solid var(--lamp-hot); outline-offset: 2px; }
+/* третья строка: сайт «Истока» — адрес крупно, как вывеска (просьба владельца сделать заметнее) */
+.sr-site { margin-top: clamp(40px, 5vw, 64px); padding-top: clamp(28px, 3vw, 40px); border-top: 1px solid var(--line-d); display: grid; gap: 16px 20px; align-items: center; }
+@media (min-width: 900px) { .sr-site { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .sr-site-url { justify-self: center; } }
+.sr-site-url { justify-self: start; font: 400 clamp(36px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.02em; color: var(--lamp); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+.sr-site-url:hover { color: var(--lamp-hot); }
 @media (prefers-reduced-motion: reduce) { .sr-film-v video { transition: none; } }
