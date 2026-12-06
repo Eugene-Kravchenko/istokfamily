@@ -1,6 +1,6 @@
 /* =====================================================================
    «Исток» · варианты страницы-сертификата для рекламы в Сербии
-   (/srbija/lampa, /srbija/kniga, /srbija/delo). Работает вместе с svet.js
+   (/srbija — «Книга рода»; черновики lampa и delo). Работает вместе с svet.js
    (шапка, меню, лампа первого экрана, просмотр).
    Здесь: бонус из ссылки (?b=10|card|meet) и метки utm, поля «для кого»,
    «от кого», «фамилия рода» — они сразу появляются на сертификате, книге
@@ -171,6 +171,60 @@
     var started = false, start = function () { if (!started) { started = true; go(); } };
     if (d.fonts && d.fonts.ready) d.fonts.ready.then(start, start);
     setTimeout(start, 1000);
+  })();
+
+  /* документы и книги лежат стопкой и раскрываются веером, когда их видно;
+     без движения или без скриптов они раскрыты сразу (закрытое состояние только у .js.motion) */
+  (function () {
+    var fans = $$('[data-fan]'); if (!fans.length) return;
+    function open(f) {
+      if (f.classList.contains('is-open')) return;
+      f.classList.add('is-open');
+      setTimeout(function () { f.classList.add('is-done'); }, 1500);
+    }
+    if (RM || !('IntersectionObserver' in W)) fans.forEach(function (f) { f.classList.add('is-open', 'is-done'); });
+    else {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); open(e.target); } });
+      }, { threshold: .35 });
+      fans.forEach(function (f) { io.observe(f); });
+    }
+    /* лист, на который нажали, поднимается к свету, под веером — что это за документ */
+    $$('.sr-fan').forEach(function (f) {
+      var sh = $$('.sr-sheet', f), cap = $('.sr-fan-cap', f);
+      sh.forEach(function (b) {
+        on(b, 'click', function () {
+          var up = !b.classList.contains('is-up');
+          open(f);
+          sh.forEach(function (x) { var u = up && x === b; x.classList.toggle('is-up', u); x.setAttribute('aria-pressed', u ? 'true' : 'false'); });
+          if (!up || !cap) return;
+          var t = d.createElement('b');
+          t.textContent = b.getAttribute('data-t');
+          cap.textContent = '';
+          cap.appendChild(t);
+          cap.appendChild(d.createTextNode(' ' + b.getAttribute('data-d')));
+        });
+      });
+    });
+  })();
+
+  /* образец обложки: выбор виден только по ссылке с ?oblozhka (для владельца) */
+  (function () {
+    var pick = $('#coverPick'), cover = $('#heroCover'), qs = null;
+    if (!pick || !cover) return;
+    try { qs = new URLSearchParams(W.location.search); } catch (e) {}
+    if (!qs || !qs.has('oblozhka')) return;
+    var art = $('.art', cover), bs = $$('button[data-cover]', pick);
+    function set(k) {
+      var b = bs.filter(function (x) { return x.getAttribute('data-cover') === k; })[0];
+      if (!b || !art) return;
+      bs.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      cover.setAttribute('data-cover', k);
+      art.src = b.getAttribute('data-src');
+    }
+    pick.hidden = false;
+    bs.forEach(function (b) { on(b, 'click', function () { set(b.getAttribute('data-cover')); }); });
+    set(qs.get('oblozhka'));
   })();
 
   /* 3. Заказ: текст в буфер и Telegram; если копирование не вышло — окно с текстом */
