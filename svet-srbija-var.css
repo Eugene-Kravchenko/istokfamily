@@ -479,3 +479,7 @@ body[data-variant="kniga"] .top { background: var(--night-a94); box-shadow: 0 1p
 .sr-site-url { justify-self: start; font: 400 clamp(36px, 4.6vw, 64px)/1 var(--serif); letter-spacing: -.02em; color: var(--lamp); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
 .sr-site-url:hover { color: var(--lamp-hot); }
 @media (prefers-reduced-motion: reduce) { .sr-film-v video { transition: none; } }
+
+/* /podarok на основном сайте: переключатель ₽/€ под заголовком «Что подарить» (6 декабря 2026) */
+.sr-cur { justify-self: start; margin-top: 8px; }
+.sr-row .pr [data-rub], .sr-row .pr [data-eur] { white-space: nowrap; }

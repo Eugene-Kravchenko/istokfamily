@@ -1,6 +1,6 @@
 /* =====================================================================
-   «Исток» · варианты страницы-сертификата для рекламы в Сербии
-   (/srbija — «Книга рода»; черновики lampa и delo). Работает вместе с svet.js
+   «Исток» · страницы-сертификаты: /srbija «Книга рода» (реклама в Сербии; черновики lampa и delo)
+   и /podarok на основном сайте (data-market="ru": рубли по умолчанию, без Сербии). Работает вместе с svet.js
    (шапка, меню, лампа первого экрана, просмотр).
    Здесь: бонус из ссылки (?b=10|card|meet) и метки utm, поля «для кого»,
    «от кого», «фамилия рода» — они сразу появляются на сертификате, книге
@@ -11,6 +11,9 @@
   'use strict';
   var d = document, W = window, h = d.documentElement, body = d.body;
   var RM = h.classList.contains('rm');
+  /* /podarok на основном сайте (data-market="ru"): рубли или евро по переключателю из svet.js,
+     без бонусов «Сербия — LIVE» и слова СЕРБИЯ (6 декабря 2026) */
+  var RU = body.getAttribute('data-market') === 'ru', MK = RU ? 'Подарок' : 'Сербия';
   var TG = 'https://t.me/+79220089761', WA = 'https://wa.me/79220089761';
   function waUrl(msg) { return WA + '?text=' + encodeURIComponent(msg); }
   /* Telegram тоже вставляет текст по ссылке на номер (6 декабря 2026) */
@@ -31,7 +34,8 @@
       if (!W.ym || !W.ISTOK_YM) return;
       var p = {}; p[STEP[id]] = 1;
       W.ym(W.ISTOK_YM, 'reachGoal', id);
-      W.ym(W.ISTOK_YM, 'params', { 'Сербия, шаги': p, 'Сербия, вариант': body.getAttribute('data-variant') || '' });
+      var q = {}; q[MK + ', шаги'] = p; q[MK + ', вариант'] = body.getAttribute('data-variant') || '';
+      W.ym(W.ISTOK_YM, 'params', q);
     } catch (e) {}
   }
   /* Вебвизор не записывает фамилию и имена, которые вписывает человек (так обещано в политике) */
@@ -41,7 +45,7 @@
   });
 
   /* через какой мессенджер отправили заказ */
-  function via(name) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'params', { 'Сербия, мессенджер': name }); } catch (e) {} }
+  function via(name) { try { var q = {}; q[MK + ', мессенджер'] = name; if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'params', q); } catch (e) {} }
 
   /* 1. Бонус и метки из ссылки; без них — из прошлого захода (30 дней) */
   var BONUS = {
@@ -50,15 +54,15 @@
     'meet': { html: 'личная встреча: покажем настоящую книгу о&nbsp;роде и&nbsp;ответим на&nbsp;вопросы', text: 'личная встреча: покажем настоящую книгу о роде и ответим на вопросы' }
   };
   var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
-  var KEY = 'istok_sr', bonusKey = null, utm = {};
+  var KEY = RU ? 'istok_gift' : 'istok_sr', bonusKey = null, utm = {};
   (function () {
     var qs = null, fromUrl = false;
     try { qs = new URLSearchParams(W.location.search); } catch (e) {}
     if (qs) {
       UTM_KEYS.forEach(function (k) { var v = qs.get(k); if (v) { utm[k] = v.replace(/[^\w.\-]/g, '').slice(0, 60); fromUrl = true; } });
       var b = qs.get('b');
-      if (b && BONUS[b]) { bonusKey = b; fromUrl = true; }
-      if (!bonusKey && /serbia/i.test(utm.utm_source || '')) bonusKey = 'card';
+      if (!RU && b && BONUS[b]) { bonusKey = b; fromUrl = true; }
+      if (!RU && !bonusKey && /serbia/i.test(utm.utm_source || '')) bonusKey = 'card';
     }
     if (fromUrl) {
       try { localStorage.setItem(KEY, JSON.stringify({ b: bonusKey, utm: utm, t: Date.now() })); } catch (e) {}
@@ -67,7 +71,7 @@
     try {
       var s = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (s && s.t && Date.now() - s.t < 30 * 864e5) {
-        if (s.b && BONUS[s.b]) bonusKey = s.b;
+        if (!RU && s.b && BONUS[s.b]) bonusKey = s.b;
         if (s.utm && typeof s.utm === 'object') UTM_KEYS.forEach(function (k) { if (s.utm[k]) utm[k] = String(s.utm[k]).replace(/[^\w.\-]/g, '').slice(0, 60); });
       }
     } catch (e) {}
@@ -99,6 +103,9 @@
   function val(k) { var v = ''; IN[k].forEach(function (i) { if (!v && i.value) v = i.value; }); return clean(v); }
   function sync(src) { var k = src.getAttribute('data-in'); IN[k].forEach(function (i) { if (i !== src) i.value = src.value; }); }
   function radio() { return $('input[name="pkg"]:checked') || $('input[name="pkg"][value="line"]'); }
+  /* цена в рублях или евро — по переключателю; без него (на /srbija) — data-price */
+  function cur() { var c = $('input[name="cur"]:checked'); return c ? c.value : ''; }
+  function priceOf(r) { var c = cur(); return (c && r.getAttribute('data-price-' + c)) || r.getAttribute('data-price') || ''; }
   function sizeCls(s, a, b) { return s.length > b ? 'xlong' : s.length > a ? 'long' : ''; }
   /* фамилия на обложке и на деле: «Ивановы» как вписали, первая буква заглавная */
   /* пост зовёт «впишите фамилию»: если на странице есть это поле, панель сначала ведёт к нему */
@@ -120,7 +127,7 @@
     $$('[data-out="pkg"]').forEach(function (el) { el.textContent = pk; });
     $$('[data-out="pkgname"]').forEach(function (el) { el.textContent = r.getAttribute('data-name'); });
     $$('[data-out="sub"]').forEach(function (el) { el.textContent = r.getAttribute('data-sub') || 'История рода'; });
-    $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? sum + ' €' : r.getAttribute('data-price'); });
+    $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? sum + ' €' : priceOf(r); });
     $$('[data-for-chip]').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-for-chip') === val('for').toLowerCase() ? 'true' : 'false'); });
     if (dock) dock.textContent = needFam() ? 'Вписать фамилию' : named ? 'Заказать сертификат' : 'Вписать имя';
   }
@@ -257,14 +264,14 @@
   function tailMsg() {
     var t = '';
     if (bonus) t += '\nБонус для читателей «Сербия — LIVE»: ' + bonus.text + '.';
-    t += '\nКодовое слово: СЕРБИЯ';
+    if (!RU) t += '\nКодовое слово: СЕРБИЯ';
     var u = UTM_KEYS.filter(function (k) { return utm[k]; }).map(function (k) { return k + '=' + utm[k]; });
     if (u.length) t += '\nМетки: ' + u.join(', ');
     return t;
   }
   function orderMsg() {
     var r = radio(), k = r.value, f = val('for'), fr = val('from'), fm = famText();
-    var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + r.getAttribute('data-name') + '», ' + r.getAttribute('data-price');
+    var what = k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + r.getAttribute('data-name') + '», ' + priceOf(r);
     if (!pkgChosen) what += ' (или подскажите, что лучше)';
     return 'Здравствуйте! Хочу подарочный сертификат «История вашего рода».' +
       (f ? '\nКому: для ' + f : '') + (fm ? '\nФамилия рода: ' + fm : '') + (fr ? '\nОт кого: ' + fr : '') +
@@ -339,5 +346,19 @@
     if (i) setTimeout(function () { i.focus({ preventScroll: true }); }, RM ? 0 : 420);
   });
 
+  /* переключатель ₽/€ (/svet.js шлёт istok:cur): подарочная карта только в евро,
+     в рублях выбор с неё переходит на «До 1800 года» */
+  on(d, 'istok:cur', function () {
+    var r = radio();
+    if (r && r.value === 'card' && cur() !== 'eur') { var l = $('input[name="pkg"][value="line"]'); if (l) l.checked = true; }
+    render();
+  });
+  /* имя, вписанное на главной в блоке «Родословная в подарок» */
+  if (RU) {
+    try {
+      var pre = clean(sessionStorage.getItem('istok_gift_for'));
+      if (pre && !val('for')) { IN.for.forEach(function (i) { i.value = pre; }); named = true; }
+    } catch (e) {}
+  }
   render();
 })();
