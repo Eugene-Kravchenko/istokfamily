@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="stylesheet" href="/svet.css?v=31">
-<link rel="stylesheet" href="/svet-usluga.css?v=1">
+<link rel="stylesheet" href="/svet-usluga.css?v=2">
 <link rel="canonical" href="https://istokfamily.com/za-granicej/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -69,11 +69,58 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <main id="main">
 
 <!-- ============================ ПЕРВЫЙ ЭКРАН ============================ -->
-<section class="u-hero" aria-labelledby="u-h">
+<!-- вариант 1: скоропись под лампой, как первый экран главной до 6.12.2026 (выбор владельца 10.12.2026 вместо карточки) -->
+<section class="lamp-hero v-a" data-lamp data-scroll aria-labelledby="u-h">
+  <div class="stage">
+    <div class="stage-doc" data-ar="0.9579">
+      <img src="/img/chelobitnaya-1699.webp" srcset="/img/thumb/chelobitnaya-1699-560.webp 560w, /img/chelobitnaya-1699.webp 1000w" sizes="100vw" width="1000" height="1044" fetchpriority="high" alt="Подлинная отписка 1699 года по челобитью Шмурыгиных: скоропись XVII века на столбце">
+      <div class="stage-tint" aria-hidden="true"></div>
+      <ol class="stage-lines" aria-label="Расшифровка начала отписки, строка в строку">
+        <li style="--y:14.7%">Господинам князю Михайлу Яковлевичю князю Пе-</li>
+        <li style="--y:23.2%">тру Михайловичю Тит Раевской челом</li>
+        <li style="--y:30.5%">бьет. В нынешнем 206-м <span class="ed">(1698)</span> году апреля</li>
+        <li style="--y:37.8%">в 7 день по вашей господа отписке велено</li>
+        <li style="--y:45.3%">на Тюмени в приказной избе против</li>
+        <li style="--y:53.7%">челобитья Тюменских казачьих детей</li>
+        <li style="--y:62.5%">Митки да Ларки да Ивашка <mark>Шмуры-</mark></li>
+        <li style="--y:68.9%"><mark>гиных</mark> с племянники из окладных имя-</li>
+        <li style="--y:75.7%">нных книг выписать и спра-</li>
+        <li style="--y:82.0%">витца подлинно — дед их Федка</li>
+        <li style="--y:88.4%">Шмурыгин на Тюмени в стрельцах</li>
+        <li style="--y:94.6%">служил ли, и дядя их родной Антипка…</li>
+      </ol>
+    </div>
+    <div class="stage-dark" aria-hidden="true"></div>
+    <div class="stage-vig" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <p class="u-kick">Поиск предков из-за&nbsp;рубежа</p>
+      <h1 class="h-display" id="u-h">Ищем ваших предков в&nbsp;архивах России, <em>где&nbsp;бы вы&nbsp;ни&nbsp;жили</em></h1>
+      <p class="lead">Ехать никуда не&nbsp;нужно. Вы&nbsp;рассказываете, что знаете о&nbsp;семье, а&nbsp;мы&nbsp;находим документы в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;собираем книгу о&nbsp;вашем роде. Сначала бесплатно скажем, что реально найти.</p>
+      <div class="hero-act">
+        <a class="btn btn-lamp" href="#zayavka">Бесплатная оценка <svg class="ico ico-arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#kak">Как это устроено</a>
+      </div>
+      <ul class="hero-facts" aria-label="Коротко о бюро">
+        <li>Ищем предков с&nbsp;2020 года</li>
+        <li>100+ семейных проектов</li>
+        <li>Самый ранний предок&nbsp;— около 1615&nbsp;года</li>
+      </ul>
+    </div>
+    <p class="hero-hint" aria-hidden="true"><i></i><span class="hint-mouse">Ведите мышью по&nbsp;темноте</span><span class="hint-touch">Проведите пальцем по&nbsp;темноте</span></p>
+    <div class="found">
+      <p>Отписка 1699 года. Мы&nbsp;прочитали её&nbsp;строка в&nbsp;строку&nbsp;— и&nbsp;нашли <b>три поколения одного рода</b>.</p>
+      <a class="go" href="#kak">Как мы&nbsp;работаем, пока вы&nbsp;далеко <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- вариант 2 (?v=2): ваша часть работы и наша в одном масштабе -->
+<section class="u-hero v-b" aria-labelledby="u-h2">
   <div class="wrap u-hero-in">
     <div class="u-copy">
       <p class="u-kick">Поиск предков из-за&nbsp;рубежа</p>
-      <h1 class="u-h1" id="u-h">Ищем ваших предков в&nbsp;архивах России, <em>где&nbsp;бы вы&nbsp;ни&nbsp;жили</em></h1>
+      <h1 class="u-h1" id="u-h2">Ищем ваших предков в&nbsp;архивах России, <em>где&nbsp;бы вы&nbsp;ни&nbsp;жили</em></h1>
       <p class="lead">Ехать никуда не&nbsp;нужно. Вы&nbsp;рассказываете, что знаете о&nbsp;семье, а&nbsp;мы&nbsp;находим документы в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;собираем книгу о&nbsp;вашем роде. Сначала бесплатно скажем, что реально найти.</p>
       <div class="u-act">
         <a class="btn btn-lamp" href="#zayavka">Бесплатная оценка</a>
@@ -81,24 +128,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       </div>
     </div>
 
-    <!-- вариант 1: каталожная карточка, строку «Откуда вы пишете» скрипт внизу заполняет по часовому поясу телефона (никуда не отправляется) -->
-    <figure class="kart v-a" aria-label="Карточка исследования">
-      <div class="kart-in">
-        <p class="kart-top"><b>Исток</b><span>карточка исследования</span></p>
-        <dl>
-          <div><dt>Откуда вы&nbsp;пишете</dt><dd class="ruk" data-tz>из&nbsp;любой страны</dd></div>
-          <div><dt>Где ищем</dt><dd>архивы России, Украины, Беларуси, Казахстана, Молдовы, Польши, Прибалтики</dd></div>
-          <div><dt>Ехать</dt><dd>не&nbsp;нужно</dd></div>
-          <div><dt>Связь</dt><dd>WhatsApp, Telegram, телефон</dd></div>
-          <div><dt>Оплата</dt><dd>из&nbsp;любой страны, частями</dd></div>
-          <div><dt>Итог</dt><dd>книга о&nbsp;вашем роде</dd></div>
-        </dl>
-        <span class="kart-stamp" aria-hidden="true">без поездки</span>
-      </div>
-    </figure>
-
-    <!-- вариант 2 (?v=2): ваша часть работы и наша в одном масштабе -->
-    <div class="dve v-b">
+    <div class="dve">
       <p class="dve-h">Сколько работы на&nbsp;вашей стороне</p>
       <dl>
         <div style="--w:10%"><dt>Ваша часть</dt><dd>рассказать, что знаете о&nbsp;семье: имена, места, семейные истории</dd></div>
@@ -361,32 +391,10 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   <div class="contacts"><a href="tel:+79220089761">+7 922 008-97-61 · Пн–Сб, 10:00–20:00</a><a href="https://wa.me/79220089761" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/svet.js?v=30"></script>
 <script>
-  /* «Откуда вы пишете» на карточке: страна по часовому поясу телефона. Ничего не отправляется и не сохраняется. */
-  (function () {
-    var el = document.querySelector('[data-tz]'); if (!el) return;
-    var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { return; }
-    var M = {
-      'Europe/Berlin': 'Германии', 'Europe/Vienna': 'Австрии', 'Europe/Zurich': 'Швейцарии', 'Europe/Paris': 'Франции', 'Europe/Madrid': 'Испании',
-      'Atlantic/Canary': 'Испании', 'Europe/Lisbon': 'Португалии', 'Europe/Rome': 'Италии', 'Europe/London': 'Великобритании', 'Europe/Dublin': 'Ирландии',
-      'Europe/Amsterdam': 'Нидерландов', 'Europe/Brussels': 'Бельгии', 'Europe/Luxembourg': 'Люксембурга', 'Europe/Copenhagen': 'Дании', 'Europe/Oslo': 'Норвегии',
-      'Europe/Stockholm': 'Швеции', 'Europe/Helsinki': 'Финляндии', 'Europe/Tallinn': 'Эстонии', 'Europe/Riga': 'Латвии', 'Europe/Vilnius': 'Литвы',
-      'Europe/Warsaw': 'Польши', 'Europe/Prague': 'Чехии', 'Europe/Bratislava': 'Словакии', 'Europe/Budapest': 'Венгрии', 'Europe/Ljubljana': 'Словении',
-      'Europe/Zagreb': 'Хорватии', 'Europe/Belgrade': 'Сербии', 'Europe/Podgorica': 'Черногории', 'Europe/Sarajevo': 'Боснии и Герцеговины',
-      'Europe/Skopje': 'Северной Македонии', 'Europe/Tirane': 'Албании', 'Europe/Sofia': 'Болгарии', 'Europe/Bucharest': 'Румынии', 'Europe/Athens': 'Греции',
-      'Asia/Nicosia': 'Кипра', 'Europe/Nicosia': 'Кипра', 'Asia/Famagusta': 'Кипра', 'Europe/Istanbul': 'Турции', 'Europe/Chisinau': 'Молдовы',
-      'Europe/Kyiv': 'Украины', 'Europe/Kiev': 'Украины', 'Europe/Minsk': 'Беларуси', 'Asia/Jerusalem': 'Израиля', 'Asia/Tel_Aviv': 'Израиля',
-      'Asia/Tbilisi': 'Грузии', 'Asia/Yerevan': 'Армении', 'Asia/Baku': 'Азербайджана', 'Asia/Tashkent': 'Узбекистана', 'Asia/Samarkand': 'Узбекистана',
-      'Asia/Bishkek': 'Киргизии', 'Asia/Dubai': 'ОАЭ', 'Asia/Bangkok': 'Таиланда', 'Pacific/Auckland': 'Новой Зеландии', 'Pacific/Honolulu': 'США'
-    };
-    var c = M[z];
-    if (!c && /^Asia\/(Almaty|Qostanay|Aqtobe|Aqtau|Atyrau|Oral|Qyzylorda)$/.test(z)) c = 'Казахстана';
-    if (!c && /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Moncton|Whitehorse|Yellowknife|Iqaluit)$/.test(z)) c = 'Канады';
-    if (!c && /^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\/|Kentucky\/|North_Dakota\/|Juneau|Sitka)/.test(z)) c = 'США';
-    if (!c && /^Australia\//.test(z)) c = 'Австралии';
-    if (c) el.textContent = 'из ' + c;
-  })();
+  /* первый экран: оставляем один вариант (?v=2 — второй), лишний убираем до запуска лампы в svet.js */
+  (function (d) { var two = d.documentElement.getAttribute('data-v') === '2'; var s = d.querySelector(two ? '.lamp-hero.v-a' : '.u-hero.v-b'); if (s) s.remove(); })(document);
 </script>
+<script src="/svet.js?v=30"></script>
 </body>
 </html>

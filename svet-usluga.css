@@ -24,38 +24,15 @@
 [data-v="2"] .v-a { display: none !important; }
 [data-v="2"] .v-b { display: block !important; }
 
-/* ---------- /za-granicej, вариант 1: каталожная карточка исследования ---------- */
-.kart { position: relative; justify-self: center; width: min(100%, 520px); transform: rotate(-1.6deg); }
-.kart-in {
-  position: relative; padding: 26px clamp(20px, 3vw, 34px) 58px clamp(44px, 5vw, 62px);
-  background:
-    linear-gradient(90deg, transparent calc(clamp(30px, 3.6vw, 44px) - 1px), rgba(154, 44, 23, .55) 0 calc(clamp(30px, 3.6vw, 44px) + 1px), transparent 0),
-    repeating-linear-gradient(180deg, transparent 0 43px, rgba(60, 90, 130, .2) 43px 44px),
-    radial-gradient(120% 90% at 30% 10%, var(--paper-hi), var(--paper) 55%, var(--paper-2));
-  background-position: 0 0, 0 26px, 0 0;
-  color: var(--ink); border-radius: 5px;
-  box-shadow: 0 50px 90px -40px #000, 0 16px 30px -16px rgba(0, 0, 0, .75);
-}
-/* отверстие под стержень каталожного ящика */
-.kart-in::after { content: ""; position: absolute; left: 50%; bottom: 16px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--night); box-shadow: inset 0 2px 3px rgba(0, 0, 0, .6); }
-.kart-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1.5px solid var(--pencil); }
-.kart-top b { font: 500 22px/1 var(--serif); }
-.kart-top span { font: 500 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-.kart dl { margin-top: 6px; }
-.kart dl div { display: grid; grid-template-columns: 9.2em minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 9px 0; min-height: 44px; }
-.kart dt { font: 400 14px/1.35 var(--sans); color: var(--ink-2); }
-.kart dd { margin: 0; font: 400 17px/1.4 var(--serif); }
-.kart .ruk { font: 400 italic 22px/1.2 var(--serif); color: var(--pencil); }
-.kart-stamp {
-  position: absolute; right: 22px; bottom: 30px; padding: 7px 12px; border: 1.5px solid var(--pencil); border-radius: 6px;
-  font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--pencil); transform: rotate(-7deg); opacity: .9;
-}
-@media (max-width: 520px) {
-  .kart dl div { grid-template-columns: 1fr; gap: 2px; }
-  .kart-stamp { bottom: 44px; }
-}
-/* вписанная от руки строка появляется, как будто её только что написали */
-.motion .kart .ruk { animation: u-write 1.4s .5s var(--ease) both; }
+/* ---------- /za-granicej, вариант 1: скоропись под лампой ----------
+   Тот же первый экран, что был на главной до 6.12.2026: тьма, под ней отписка 1699 года, круг лампы идёт за мышью или пальцем,
+   при прокрутке свет раскрывается и строки расшифровки проявляются (svet.css «ЛАМПА» + initLamp в svet.js).
+   Каталожную карточку владелец заменил на скоропись 10.12.2026. */
+.lamp-hero .u-kick { margin-bottom: 18px; text-shadow: 0 1px 3px #000, 0 0 14px #000; }
+.lamp-hero .h-display { max-width: 13em; font-size: clamp(38px, 5vw, 78px); }
+@media (max-width: 759px) { .lamp-hero .hero-facts { display: none; } }
+/* вариант 2 занимает весь первый экран: сетка, как у остальных страниц услуг */
+[data-v="2"] .u-hero.v-b { display: grid !important; }
 @keyframes u-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
 /* ---------- /za-granicej, вариант 2: ваша часть и наша часть в одном масштабе ---------- */
