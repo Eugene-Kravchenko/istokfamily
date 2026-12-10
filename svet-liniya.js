@@ -27,6 +27,25 @@
     note.appendChild(b); note.appendChild(d.createTextNode(' ')); if (dt) note.appendChild(s); note.appendChild(f);
   }
 
+  /* место под подпись берём по самой длинной из десяти, иначе при смене человека
+     подпись меняет высоту и сдвигает древо над собой (замечание владельца 10.12.2026) */
+  var lastW = 0;
+  function measure() {
+    var w = note.clientWidth;
+    if (!w || w === lastW) return;
+    lastW = w;
+    note.style.minHeight = '';
+    var max = 0;
+    gs.forEach(function (g) { fill(g); max = Math.max(max, note.offsetHeight); });
+    fill(gs[a]);
+    note.style.minHeight = Math.ceil(max) + 'px';
+  }
+  function remeasure() { lastW = 0; measure(); }
+  measure();
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(remeasure);
+  var rz = 0;
+  W.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(measure, 150); });
+
   function set(i, quiet) {
     if (i === a) return;
     a = i;
