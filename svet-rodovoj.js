@@ -2071,7 +2071,7 @@
         (p ? '<button type="button" class="rk-tm-p" data-open="' + m.person + '">в древе: ' + esc(full(p)) + '</button>' : '<span class="rk-tm-p">в древе не отмечен</span>') +
         (m.note ? '<small>о себе: «' + esc(m.note) + '»</small>' : '') + (m.contact ? '<small>' + esc(m.contact) + '</small>' : '') + '</div>' +
         '<div class="rk-tm-st">' + (m.seen ? 'последний вход: ' + esc(whenFull(m.seen)) + (m.days ? '<br>дней в кабинете: ' + m.days + (m.days7 ? ', за неделю ' + m.days7 : '') : '') : 'ещё не входил(а)') + (m.agreed || kp ? '' : '<br>анкету не заполнил(а)') + '</div>' +
-        (kp ? '<div></div>' : '<div class="rk-tm-act"><select data-role aria-label="Доступ для ' + esc(m.name) + '">' + ['member', 'editor', 'guest'].map(function (r) { return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE[r].charAt(0).toUpperCase() + ROLE[r].slice(1) + '</option>'; }).join('') + '</select>' +
+        (kp ? '<div class="rk-tm-act"><button type="button" class="rk-btn is-line" data-ed>Имя и место в древе</button></div>' : '<div class="rk-tm-act"><button type="button" class="rk-btn is-line" data-ed>Имя и место в древе</button><select data-role aria-label="Доступ для ' + esc(m.name) + '">' + ['member', 'editor', 'guest'].map(function (r) { return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE[r].charAt(0).toUpperCase() + ROLE[r].slice(1) + '</option>'; }).join('') + '</select>' +
           '<button type="button" class="rk-btn is-line" data-rekey>Новая ссылка</button><button type="button" class="rk-btn is-line" data-act="' + (m.active ? '0' : '1') + '">' + (m.active ? 'Закрыть доступ' : 'Открыть доступ') + '</button></div>') + '</li>';
     }).join('') + '</ul>';
   }
@@ -2079,6 +2079,8 @@
     var o = e.target.closest('[data-open]'); if (o) { openCard(+o.getAttribute('data-open')); return; }
     var li = e.target.closest('li[data-mid]'); if (!li) return;
     var mid = li.getAttribute('data-mid'), b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-ed')) { teamEd(li); return; }
+    if (b.hasAttribute('data-ed-no')) { var fo = b.closest('form'); if (fo) fo.remove(); return; }
     if (b.hasAttribute('data-rekey')) {
       if (!b.classList.contains('is-arm')) { b.classList.add('is-arm'); b.textContent = 'Старая перестанет работать. Да?'; setTimeout(function () { if (b.isConnected) { b.classList.remove('is-arm'); b.textContent = 'Новая ссылка'; } }, 5000); return; }
       api('/rest/v1/rpc/rod_rekey', { k: KEY, mid: mid }).then(function (r) { teamInv({ name: li.getAttribute('data-name'), key: r.key }); teamLoad(); });
@@ -2086,6 +2088,32 @@
       api('/rest/v1/rpc/rod_member_set', { k: KEY, mid: mid, act: b.getAttribute('data-act') === '1' }).then(teamLoad);
     }
   });
+  /* хранитель поправляет имя родного и отмечает, кто он в древе (rod_member_set) */
+  function teamEd(li) {
+    var old = $('#team-list .rk-tm-ed'); if (old) { var was = old.closest('li') === li; old.remove(); if (was) return; }
+    var mid = li.getAttribute('data-mid'), m = (TEAM || []).filter(function (x) { return String(x.id) === mid; })[0]; if (!m) return;
+    var who = m.person && P[m.person] ? m.person : 0, f = d.createElement('form');
+    f.className = 'rk-inv rk-tm-ed'; f.noValidate = true;
+    f.innerHTML = '<label class="rk-fl"><span>Имя в кабинете</span><input type="text" name="nm" maxlength="120" autocomplete="off" value="' + esc(m.name) + '"></label>' +
+      '<div class="rk-fl"><span>Кто в древе</span><div class="rk-find"><label for="ted-w">' + ic('i-find') + '</label><input id="ted-w" type="search" autocomplete="off" spellcheck="false" placeholder="Найти человека в древе" role="combobox" aria-expanded="false" aria-controls="ted-h" value="' + (who ? esc(full(P[who]) + (life(P[who]) ? ' (' + life(P[who]) + ')' : '')) : '') + '"><ul class="rk-hits" id="ted-h" role="listbox" hidden></ul></div>' +
+      '<small>Если этого человека ещё нет в древе, оставьте поле пустым.</small></div>' +
+      '<div class="rk-act"><button type="submit" class="rk-btn">Сохранить</button><button type="button" class="rk-btn is-line" data-ed-no>Отмена</button><span class="rk-say-err" hidden></span></div>';
+    li.appendChild(f);
+    var w = $('#ted-w', f), pick = who;
+    hitsBox(w, $('#ted-h', f), function (id) { pick = id; w.value = full(P[id]) + (life(P[id]) ? ' (' + life(P[id]) + ')' : ''); });
+    w.addEventListener('input', function () { pick = 0; });
+    f.elements.nm.focus();
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nm = f.elements.nm.value.trim(), er = $('.rk-say-err', f);
+      if (nm.length < 2) { er.textContent = 'Впишите имя.'; er.hidden = false; return; }
+      var body = { k: KEY, mid: mid, nm: nm };
+      if (pick !== who) body.who = pick || -1;
+      else if (who && !w.value.trim()) body.who = -1;
+      api('/rest/v1/rpc/rod_member_set', body).then(function () { teamLoad(); })
+        .catch(function (x) { er.textContent = x && /[а-яё]/i.test(x.message || '') ? x.message : 'Не сохранилось: нет связи.'; er.hidden = false; });
+    });
+  }
   $('#team-list').addEventListener('change', function (e) {
     var s = e.target.closest('select[data-role]'); if (!s) return;
     api('/rest/v1/rpc/rod_member_set', { k: KEY, mid: s.closest('li').getAttribute('data-mid'), rl: s.value }).then(teamLoad);
