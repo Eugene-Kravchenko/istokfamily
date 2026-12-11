@@ -63,12 +63,7 @@
   function build(j) {
     ME = j.me;
     (j.pl || []).forEach(function (r) { PL[r[0]] = { p: r[1], n: r[2] }; });
-    (j.p || []).forEach(function (r) {
-      P[r[0]] = { id: r[0], x: r[1] || '', s: r[2] || '', b: r[3] || '', n: r[4] || '', o: r[5] || '', t: r[6] || '', ex: r[7] || '', occ: r[8] || '', note: r[9] || '',
-        res: r[10], ph: r[11], live: !!r[12], ey: r[13], hid: !!r[14], ab: r[15] || '', ev: [] };
-      if (r[1] === 'f') { P[r[0]].s = fem(P[r[0]].s); P[r[0]].b = fem(P[r[0]].b); }
-      IDS.push(r[0]);
-    });
+    (j.p || []).forEach(function (r) { P[r[0]] = prow(r); IDS.push(r[0]); });
     (j.e || []).forEach(function (r) {
       var e = { id: r[0], t: r[1], d: r[2], m: r[3], y: r[4], d2: r[5], m2: r[6], y2: r[7], q: r[8] || 0, pl: r[9], note: r[10] || '', cause: r[11] || '', occ: r[12] || '', who: r[13] || [] };
       EV[e.id] = e;
@@ -122,6 +117,14 @@
         if (o) KOL[id] = KOL[o];
       });
     }
+  }
+  /* строка человека из базы; o — уже существующий объект (после правки обновляем его, а не заменяем) */
+  function prow(r, o) {
+    o = o || { id: r[0], ev: [] };
+    o.x = r[1] || ''; o.s = r[2] || ''; o.b = r[3] || ''; o.n = r[4] || ''; o.o = r[5] || ''; o.t = r[6] || ''; o.ex = r[7] || ''; o.occ = r[8] || ''; o.note = r[9] || '';
+    o.res = r[10]; o.ph = r[11]; o.live = !!r[12]; o.ey = r[13]; o.hid = !!r[14]; o.ab = r[15] || '';
+    if (o.x === 'f') { o.s = fem(o.s); o.b = fem(o.b); }
+    return o;
   }
   function pair(a, b) { return a < b ? a + '-' + b : b + '-' + a; }
   function mate(a, b, e) {
@@ -840,7 +843,7 @@
   }
 
   /* ---------- круг рода ---------- */
-  var KR = null, krMode = 'down', krRoot = 0, KD = 12, KUP = 8;
+  var KR = null, krMode = 'star', krRoot = 0, KD = 12, KUP = 8;
   var TRUNK = '#b6c0cb', PAL = ['#6b98c2', '#6aa88e', '#d9925e', '#c9b25a', '#7fb0b0', '#cf7f7f', '#93a2b8', '#a5b86a', '#b98fb0', '#8fbf9f'];
   function mix(a, b, t) {
     var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
@@ -886,14 +889,126 @@
     nodes.forEach(function (n) { n.r0 = R0 + (n.d - 1) * RW; n.r1 = n.r0 + RW - 3; n.mine = !!mineSet[n.id] || n.id === ME.person; });
     return { nodes: nodes, R0: R0, RW: RW, R: R0 + maxD * RW, maxD: maxD, count: nodes.length };
   }
+  /* ---------- звёздное древо (как картинка для поста) ---------- */
+  /* Потомки расходятся от корня кругом. Расстояние от центра — год рождения, кольца — годы.
+     Живые светятся, ваша линия — белая, пасынок — красный пунктир. Тёмный круг рисуем в любой теме. */
+  var STAR = { sky: ['#1d2c3a', '#142029', '#0e161e'], ring: '#2a3b4c', yr: '#7d8fa1', wire: '#3b4f63', warm: '#e8a04c', dead: '#5f7487', live: '#ffc477', glow: 'rgba(255,170,60,.85)', mine: '#ffffff', name: '#c6d1dc', nameL: '#ffd9a3', hub: '#121c26', hubt: '#eef1f4', hubs: '#9fb0c0' };
+  function starYear(id, py) {
+    var y = by(P[id]) || P[id].ey || null;
+    if (!y) y = py ? py + 28 : 1700;
+    if (py && y < py + 14) y = py + 14;
+    return y;
+  }
+  function starBuild() {
+    var seen = {}, nodes = [], leaves = 0, maxD = 0, mine = {}, ymax = 0;
+    if (ME.person && P[ME.person]) { var A = ups(ME.person, 1); Object.keys(A).forEach(function (k) { mine[k] = 1; }); }
+    var rec = function (id, dep, py, par) {
+      seen[id] = 1;
+      var y = starYear(id, py), n = { id: id, d: dep, y: y, k: [], p: par, live: P[id].live, mine: !!mine[id] };
+      nodes.push(n); maxD = Math.max(maxD, dep); ymax = Math.max(ymax, y);
+      (KI[id] || []).forEach(function (k) { if (!seen[k]) n.k.push(rec(k, dep + 1, y, n)); });
+      if (!n.k.length) n.leaf = leaves++;
+      n.hl = n.live || n.k.some(function (q) { return q.hl; });
+      return n;
+    };
+    var root = rec(krRoot, 0, 0, null);
+    var ang = function (n) {
+      if (!n.k.length) return (n.a = -Math.PI / 2 + (n.leaf + .5) / Math.max(1, leaves) * Math.PI * 2);
+      var s = 0; n.k.forEach(function (q) { s += ang(q); }); return (n.a = s / n.k.length);
+    };
+    ang(root);
+    var y0 = root.y, y1 = Math.max(ymax, new Date().getFullYear()), R0 = 46, R = Math.max(260, Math.min(900, leaves * 14 / (Math.PI * 2)));
+    var rr2 = function (y) { return R0 + (R - R0) * (y - y0) / Math.max(1, y1 - y0); };
+    nodes.forEach(function (n) {
+      n.r = n.d ? rr2(n.y) : 0; n.x = Math.cos(n.a) * n.r; n.yy = Math.sin(n.a) * n.r;
+      n.a0 = n.a1 = n.a; n.r0 = n.r1 = n.r;   /* для поиска и «Ко мне»: середина сектора = сама точка */
+    });
+    return { star: 1, nodes: nodes, root: root, R0: R0, RR: R, R: R + 50, rr: rr2, y0: y0, y1: y1, maxD: maxD, count: nodes.length - 1, leaves: leaves };
+  }
+  function drawStar() {
+    var K = KR, s = cam.s, ns = K.nodes, i, n, q, lw = 1 / Math.max(.35, s), S = STAR;
+    var g = c.createRadialGradient(0, 0, 0, 0, 0, K.R);
+    g.addColorStop(0, S.sky[0]); g.addColorStop(.6, S.sky[1]); g.addColorStop(1, S.sky[2]);
+    c.beginPath(); c.arc(0, 0, K.R, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+    /* кольца лет: века сплошные, полвека пунктиром */
+    for (var y = Math.ceil((K.y0 + 1) / 50) * 50; y <= K.y1; y += 50) {
+      var r = K.rr(y); if (r < K.R0 + 14) continue;
+      c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.setLineDash(y % 100 ? [2 * lw, 6 * lw] : []); c.lineWidth = lw; c.strokeStyle = S.ring; c.stroke();
+      if (y % 100 === 0) {
+        c.setLineDash([]); c.save(); c.lineWidth = 5 / s; c.strokeStyle = S.sky[1]; c.font = '500 ' + (13 / s) + 'px ' + SANS; c.textAlign = 'right';
+        c.strokeText(String(y), -r - 6 / s, -5 / s); c.fillStyle = S.yr; c.fillText(String(y), -r - 6 / s, -5 / s); c.restore();
+      }
+    }
+    c.setLineDash([]);
+    /* ветви: сначала без живых, потом к живым, сверху ваша линия */
+    var pass = function (want, col, alpha, w) {
+      c.beginPath();
+      for (i = 1; i < ns.length; i++) {
+        n = ns[i]; q = n.p; if (want(n, q) !== true) continue;
+        var rm = (q.r + n.r) / 2;
+        c.moveTo(q.x, q.yy); c.bezierCurveTo(Math.cos(q.a) * rm, Math.sin(q.a) * rm, Math.cos(n.a) * rm, Math.sin(n.a) * rm, n.x, n.yy);
+      }
+      c.globalAlpha = alpha; c.lineWidth = w; c.strokeStyle = col; c.stroke(); c.globalAlpha = 1;
+    };
+    pass(function (n) { return !n.hl; }, S.wire, .85, 1.1 * lw);
+    pass(function (n) { return n.hl; }, S.warm, .55, 1.5 * lw);
+    pass(function (n, q) { return n.mine && q.mine; }, S.mine, .9, 2.4 * lw);
+    c.setLineDash([5 * lw, 4 * lw]); pass(function (n, q) { return isStep(n.id, q.id); }, STEPC, 1, 2.2 * lw); c.setLineDash([]);
+    /* точки: умершие, затем светящиеся живые */
+    var k = Math.max(1, .8 / s);
+    c.fillStyle = S.dead; c.beginPath();
+    for (i = 1; i < ns.length; i++) { n = ns[i]; if (n.live) continue; c.moveTo(n.x + 3.4 * k, n.yy); c.arc(n.x, n.yy, 3.4 * k, 0, Math.PI * 2); }
+    c.fill();
+    c.save(); c.shadowColor = S.glow; c.shadowBlur = 10; c.fillStyle = S.live; c.beginPath();
+    for (i = 1; i < ns.length; i++) { n = ns[i]; if (!n.live) continue; c.moveTo(n.x + 4.6 * k, n.yy); c.arc(n.x, n.yy, 4.6 * k, 0, Math.PI * 2); }
+    c.fill(); c.restore();
+    for (i = 1; i < ns.length; i++) {
+      n = ns[i];
+      var ring = sel === n.id ? [S.mine, 3] : hot && hot.id === n.id ? [S.mine, 2] : STEP[n.id] ? [STEPC, 2.4] : null;
+      if (ring) { c.beginPath(); c.arc(n.x, n.yy, 9 * k, 0, Math.PI * 2); c.lineWidth = ring[1] * lw; c.strokeStyle = ring[0]; c.stroke(); }
+    }
+    /* подписи: при приближении — имена у точек, по лучу */
+    var leafOn = s >= .95, allOn = s >= 1.8, fs = 12 / s;
+    if (leafOn) {
+      c.font = '500 ' + fs + 'px ' + SANS;
+      for (i = 1; i < ns.length; i++) {
+        n = ns[i]; if (n.k.length && !allOn) continue;
+        var nm = P[n.id].n || '?', flip = Math.cos(n.a) < 0, off = 9 / s;
+        c.save(); c.translate(n.x, n.yy); c.rotate(flip ? n.a + Math.PI : n.a);
+        c.textAlign = flip ? 'right' : 'left'; c.fillStyle = n.mine ? S.mine : n.live ? S.nameL : S.name;
+        c.fillText(nm, flip ? -off : off, fs * .35); c.restore();
+      }
+    }
+    /* вы: белая точка и подпись «вы» */
+    var me = ns.filter(function (x) { return x.id === ME.person; })[0];
+    if (me && me.d) {
+      c.beginPath(); c.arc(me.x, me.yy, 6 * k, 0, Math.PI * 2); c.fillStyle = S.mine; c.fill();
+      pill('вы', me.x, me.yy - 26 / s, 12 / s, '#ffffff', '#111111');
+    }
+    /* середина: от кого древо */
+    var p = P[krRoot], hr = K.R0 - 8;
+    c.beginPath(); c.arc(0, 0, hr, 0, Math.PI * 2); c.fillStyle = S.hub; c.fill(); c.lineWidth = 2 * lw; c.strokeStyle = S.warm; c.stroke();
+    txt(p.n || given(p), 0, 4, 14, hr * 1.8, '600 # ' + SANS, S.hubt, 'center');
+    txt(life(p), 0, 20, 10.5, hr * 1.7, '400 # ' + SANS, S.hubs, 'center');
+  }
+  function starHit(w) {
+    var K = KR, best = null, bd = Math.pow(Math.max(8, 14 / cam.s), 2);
+    if (Math.hypot(w[0], w[1]) < K.R0 - 6) return { id: krRoot };
+    for (var i = 1; i < K.nodes.length; i++) {
+      var n = K.nodes[i], dx = n.x - w[0], dy = n.yy - w[1], dd = dx * dx + dy * dy;
+      if (dd < bd) { bd = dd; best = n; }
+    }
+    return best ? { id: best.id } : null;
+  }
   function layoutKrug() {
-    mode = 'krug'; KR = krBuild(); NODES = []; NK = {}; EDGES = []; BTNS = [];
+    mode = 'krug'; KR = krMode === 'star' ? starBuild() : krBuild(); NODES = []; NK = {}; EDGES = []; BTNS = [];
     setWhere(); legend(); krBar(); kick();
   }
   function reroot(id) { if (!P[id]) return; krRoot = id; if (app.getAttribute('data-view') !== 'krug') setView('krug', true); layoutKrug(); fitAll(); hash(); }
   function lum(h) { var v = parseInt(h.slice(1), 16); return (.299 * (v >> 16) + .587 * (v >> 8 & 255) + .114 * (v & 255)) / 255; }
   function drawKrug() {
     if (!KR) return;
+    if (KR.star) { drawStar(); return; }
     var s = cam.s, ns = KR.nodes, i, n, dark = T === TONE.dark;
     for (i = 0; i < ns.length; i++) {
       n = ns[i];
@@ -946,6 +1061,7 @@
   }
   function krHit(w) {
     if (!KR) return null;
+    if (KR.star) return starHit(w);
     var r = Math.hypot(w[0], w[1]), a = Math.atan2(w[1], w[0]);
     if (r < KR.R0 - 8) return { id: krRoot };
     var dep = Math.floor((r - KR.R0) / KR.RW) + 1;
@@ -978,8 +1094,8 @@
   function krBar() {
     var bar = $('#kr-bar'), ch = chips();
     bar.hidden = false;
-    bar.innerHTML = '<div class="rk-seg" role="group" aria-label="Что показать"><button type="button" data-km="down" aria-pressed="' + (krMode === 'down') + '">Потомки</button><button type="button" data-km="up" aria-pressed="' + (krMode === 'up') + '">Предки</button></div>' +
-      (krMode === 'down' ? '<span>от</span>' + ch.map(function (g) { return '<button type="button" class="rk-chip" data-kr="' + g.id + '" aria-pressed="' + (g.id === krRoot) + '" title="' + esc(full(P[g.id])) + '">' + esc(g.label) + '</button>'; }).join('') : '');
+    bar.innerHTML = '<div class="rk-seg" role="group" aria-label="Что показать"><button type="button" data-km="star" aria-pressed="' + (krMode === 'star') + '">Звёздное<span class="rk-w"> древо</span></button><button type="button" data-km="down" aria-pressed="' + (krMode === 'down') + '">Кольца<span class="rk-w"> потомков</span></button><button type="button" data-km="up" aria-pressed="' + (krMode === 'up') + '">Предки</button></div>' +
+      (krMode !== 'up' ? '<span>от</span>' + ch.map(function (g) { return '<button type="button" class="rk-chip" data-kr="' + g.id + '" aria-pressed="' + (g.id === krRoot) + '" title="' + esc(full(P[g.id])) + '">' + esc(g.label) + '</button>'; }).join('') : '');
   }
   $('#kr-bar').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -994,7 +1110,8 @@
     var w = $('#where'), p;
     if (mode === 'krug' && KR) {
       p = P[krRoot];
-      w.innerHTML = '<b>' + (krMode === 'down' ? 'Потомки: ' : 'Предки: ') + esc(full(p)) + '</b><span>' + num(KR.count) + ' ' + plural(KR.count, 'человек', 'человека', 'человек') + ', ' + KR.maxD + ' ' + plural(KR.maxD, 'поколение', 'поколения', 'поколений') + '.<i class="rk-hint"> Нажмите — карточка, дважды — круг от этого человека.</i></span>';
+      w.innerHTML = '<b>' + (krMode === 'up' ? 'Предки: ' : 'Потомки: ') + esc(full(p)) + '</b><span>' + num(KR.count) + ' ' + plural(KR.count, 'человек', 'человека', 'человек') + ', ' + KR.maxD + ' ' + plural(KR.maxD, 'поколение', 'поколения', 'поколений') + '.' +
+        (KR.star ? ' Чем дальше от середины, тем позже родился человек; кольца — годы.<i class="rk-hint"> Приблизьте, чтобы увидеть имена. Нажмите — карточка, дважды — древо от этого человека.</i>' : '<i class="rk-hint"> Нажмите — карточка, дважды — круг от этого человека.</i>') + '</span>';
     } else if (mode === 'path' && PATH) {
       w.innerHTML = '<b>Путь родства: ' + esc(given(P[PATH[0]])) + ' → ' + esc(given(P[PATH[PATH.length - 1]])) + '</b><span>' + (PATH.length - 1) + ' ' + plural(PATH.length - 1, 'шаг', 'шага', 'шагов') + ' по древу.</span>' +
         '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="path-off">Вернуться к древу</button></span>';
@@ -1026,7 +1143,9 @@
   var PATH0 = 0;
   function legend() {
     var L = $('#legend');
-    if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + T.sel + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
+    if (mode === 'krug' && KR && KR.star) L.innerHTML = '<span><i style="background:' + STAR.live + ';box-shadow:0 0 6px ' + STAR.glow + '"></i>живые сегодня</span><span><i style="background:' + STAR.dead + '"></i>умершие</span>' +
+      (ME.person && KR.nodes.some(function (n) { return n.id === ME.person; }) ? '<span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9aa5b1"></i>вы и ваша линия</span>' : '') + (Object.keys(STEP).length ? '<span><i style="background:' + STEPC + '"></i>пасынок, не по крови</span>' : '');
+    else if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + T.sel + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
     else if (BU && BU.list) {
       var sw = function (b) { return '<i style="background:' + b[1] + ';box-shadow:inset 0 0 0 2px ' + b[0] + '"></i>'; }, more = BU.list.length > BANDC.length;
       var lh = '<b>Цвет — общий с вами предок</b><span>' + sw(LINEC) + 'вы и ваша прямая линия</span>';
@@ -1395,9 +1514,16 @@
     evs.sort(function (x, y) { return (x.y || x.y2 || 9999) - (y.y || y.y2 || 9999); });
     var h = '<button type="button" class="rk-icon rk-x" id="card-x" aria-label="Закрыть карточку">' + ic('i-x') + '</button><div class="rk-card-in">';
     h += ph && ph.f ? '<div class="rk-phw"><img class="rk-ph" src="' + esc(ph.f) + '" alt="' + esc(full(p)) + '" data-zoom="' + esc(ph.f) + '"></div>' : '<div class="rk-mono" aria-hidden="true">' + esc(ini(p.n || p.s)) + '</div>';
+    if (CANPH()) {
+      h += '<div class="rk-phact' + (ph && ph.f ? '' : ' is-nophoto') + '">' + (CANED() ? (ph && ph.f ?
+        '<button type="button" data-phup="main">Поменять фото</button><button type="button" data-phup="more">Добавить ещё</button><button type="button" data-phact="off" data-doc="' + p.ph + '">Убрать фото</button>' :
+        '<button type="button" data-phup="main">Добавить фото</button>') : '<button type="button" data-phup="more">Добавить фото</button>') +
+        '<input type="file" accept="image/*" id="ph-in" hidden><span class="rk-phst" id="ph-st" role="status" aria-live="polite"></span></div>';
+    }
     h += '<h2 tabindex="-1">' + esc(given(p)) + '</h2><p class="rk-sur">' + esc(surLine(p) || 'фамилия неизвестна') + '</p>';
-    var bl = [life(p) || (p.live ? '' : 'годы неизвестны')].filter(Boolean);
-    if (p.live) bl.push('в живых');
+    var bl = [life(p) || (p.live ? '' : 'годы неизвестны')].filter(Boolean), ag = age(p);
+    if (ag) bl.push(ag);
+    else if (p.live) bl.push('в живых');
     h += '<p class="rk-life">' + esc(bl.join(' · ')) + '</p>';
     Object.keys(STEP[id] || {}).forEach(function (pid) {   /* пасынок или падчерица: красная плашка с объяснением */
       pid = +pid; var s0 = STEP[id][pid], wd = stepWord(id, pid), ds = descOf(id, 1), lv = ds.filter(function (x) { return P[x].live; }).length;
@@ -1408,7 +1534,7 @@
     });
     if (k) h += '<p class="rk-kinme"><span>' + esc(k) + '</span>' + (id !== ME.person ? '<button type="button" id="card-path">Показать путь</button>' : '') + '</p>';
     h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">В центр древа</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
-      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button></div>';
+      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button>' + (CANED() ? '<button type="button" class="rk-btn is-line" id="card-edit">' + ic('i-pen') + 'Изменить сведения</button>' : '') + '</div>';
     if (p.ab) h += '<div class="rk-about"><h3>Пояснение хранителя</h3><p>' + esc(p.ab) + '</p></div>';
     if (pa.length) h += '<div class="rk-sec"><h3>Родители</h3><ul class="rk-rel">' + pa.map(function (x) { return lnk(x, isStep(id, x) ? stepTag(stepWord(id, x).par) : ''); }).join('') + '</ul></div>';
     var mates = fams.filter(function (f) { return f.m; });
@@ -1442,10 +1568,13 @@
     var talk = WHO && WHO.chat ? '<div class="rk-sec rk-talk"><h3>Воспоминания и обсуждение</h3><ol class="rk-msgs is-card" id="talk"><li class="rk-talk-none">Загружаю…</li></ol>' +
       '<form class="rk-say is-card" id="talk-f" novalidate><label class="rk-sr" for="talk-t">Ваше воспоминание</label><textarea id="talk-t" rows="3" maxlength="4000" placeholder="Что вы знаете или помните об этом человеке? Истории, где жил, у кого хранятся фото…"></textarea>' +
       '<div><button class="rk-btn is-line" type="submit">Добавить</button><span class="rk-say-err" hidden></span></div></form></div>' : '';
-    if (gal.length) h += '<div class="rk-sec"><h3>Фото и документы</h3><div class="rk-gal">' + gal.map(function (x) { return '<img src="' + esc(URLS[x].t) + '" alt="" data-zoom="' + esc(URLS[x].f) + '" loading="lazy">'; }).join('') + '</div></div>';
+    if (gal.length) h += '<div class="rk-sec"><h3>Фото и документы</h3><div class="rk-gal' + (CANED() ? ' is-ed' : '') + '">' + gal.map(function (x) {
+      var im = '<img src="' + esc(URLS[x].t) + '" alt="" data-zoom="' + esc(URLS[x].f) + '" loading="lazy">';
+      return CANED() ? '<figure>' + im + '<figcaption><button type="button" data-phact="main" data-doc="' + x + '">Главное</button><button type="button" data-phact="off" data-doc="' + x + '">Убрать</button></figcaption></figure>' : im;
+    }).join('') + '</div></div>';
     h += talk + '</div>';
     var was = card.hidden;
-    card.innerHTML = h; card.hidden = false; card.scrollTop = 0; app.classList.add('card-on');
+    card.innerHTML = h; card.hidden = false; card.scrollTop = 0; app.classList.add('card-on'); app.classList.remove('card-ed');
     if (!fromPop) layerOn('card', id);
     if (kbd) $('h2', card).focus({ preventScroll: true });
     if (talk) talkLoad(id); else TALK = { id: 0, items: [] };
@@ -1454,6 +1583,8 @@
     var ck = $('#card-krug'); if (ck) ck.addEventListener('click', function () { if (VW <= 760) closeCard(true); krMode = 'down'; reroot(id); });
     $('#card-kin').addEventListener('click', function () { kinWith(ME.person || id, ME.person && ME.person !== id ? id : 0); });
     var cp = $('#card-path'); if (cp) cp.addEventListener('click', function () { var r = rel(ME.person, id); if (r) showPath(r.path); });
+    var ce = $('#card-edit'); if (ce) ce.addEventListener('click', function () { editCard(id); });
+    var fi = $('#ph-in'); if (fi) fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; fi.value = ''; if (f) phUp(id, f, PHMAIN); });
     var v = app.getAttribute('data-view');
     if (v === 'drevo' || v === 'krug') {
       var n = NK[String(id)];
@@ -1464,7 +1595,7 @@
   }
   function closeCard(quiet, fromPop) {
     if (card.hidden) return;
-    card.hidden = true; sel = 0; app.classList.remove('card-on');
+    card.hidden = true; sel = 0; app.classList.remove('card-on', 'card-ed');
     if (!fromPop) layerOff(quiet);
     if (!quiet) { fly({}, 350); if (app.getAttribute('data-view') === 'spisok') listPaint(); }
     if (RET && !d.contains(RET) && RETID) RET = $('#rows .rk-row[data-id="' + RETID + '"]');
@@ -1472,6 +1603,8 @@
   }
   card.addEventListener('click', function (e) {
     var b = e.target.closest('[data-open]'); if (b) { openCard(+b.getAttribute('data-open')); return; }
+    var u = e.target.closest('[data-phup]'); if (u) { PHMAIN = u.getAttribute('data-phup') === 'main'; $('#ph-in').click(); return; }
+    var a = e.target.closest('[data-phact]'); if (a) { phSet(sel, +a.getAttribute('data-doc'), a.getAttribute('data-phact'), a); return; }
     var z = e.target.closest('[data-zoom]'); if (z) zoomPic(z.getAttribute('data-zoom'));
   });
   function zoomPic(u) {
@@ -1480,6 +1613,223 @@
     var close = function () { o.remove(); d.removeEventListener('keydown', k); };
     var k = function (e) { if (e.key === 'Escape') close(); };
     o.addEventListener('click', close); d.addEventListener('keydown', k);
+  }
+
+  /* ---------- правка сведений и фото ---------- */
+  /* Сведения правят хранитель и редакторы (rod_person_set), фото добавляют все, кроме гостей (функция rod-foto-up).
+     После сохранения данные меняются на месте, без перезагрузки древа. Каждая правка пишется в журнал rod_log. */
+  var PHMAIN = false, PLX = null, WEBP = null, EDIT = false;   /* EDIT: включаем, когда в базе есть rod_person_set и rod-foto-up */
+  function CANED() { return EDIT && !!ME && (ME.role === 'keeper' || ME.role === 'editor'); }
+  function CANPH() { return EDIT && !!ME && ME.role !== 'guest'; }
+  /* возраст: сколько прожил(а) или сколько сейчас; «около», если месяц или год неточные */
+  function age(p) {
+    var b = p.birth && p.birth.y ? p.birth : p.chr && p.chr.y ? p.chr : null;
+    if (!b || (b.q && b.q !== 1)) return '';
+    var e = p.death, t = new Date(), ey, em, ed, about = b.q === 1 || !b.m;
+    if (e) { if (!e.y || (e.q && e.q !== 1)) return ''; ey = e.y; em = e.m; ed = e.d; about = about || e.q === 1 || !e.m; }
+    else if (p.live) { ey = t.getFullYear(); em = t.getMonth() + 1; ed = t.getDate(); }
+    else return '';
+    var n = ey - b.y;
+    if (b.m && em && (em < b.m || (em === b.m && b.d && ed && ed < b.d))) n--;
+    if (n < 0 || n > 120) return '';
+    var w = (about ? 'около ' : '') + n + ' ' + plural(n, 'год', 'года', 'лет');
+    return e ? (p.x === 'f' ? 'прожила ' : p.x === 'm' ? 'прожил ' : 'прожито ') + w : w;
+  }
+  /* места: полное название из списка → номер; новое название сервер заведёт сам */
+  function plIndex() {
+    if (PLX) return PLX;
+    PLX = { long: {}, short: {} };
+    Object.keys(PL).forEach(function (id) {
+      id = +id; var L = place(id, true), s = PL[id].n.toLowerCase();
+      if (PLX.long[L] == null) PLX.long[L] = id;
+      if (PLX.short[s] == null) PLX.short[s] = id;
+    });
+    var dl = $('#pl-list'); if (!dl) { dl = d.createElement('datalist'); dl.id = 'pl-list'; d.body.appendChild(dl); }
+    dl.innerHTML = Object.keys(PLX.long).sort(coll.compare).map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+    return PLX;
+  }
+  var QN = [[0, 'точно'], [1, 'около'], [2, 'до'], [3, 'после']];
+  function edDate(k, e, what) {
+    var q = e ? (e.q >= 0 && e.q <= 3 ? e.q : 1) : 0, y = e ? e.y || e.y2 || '' : '', pl = e && e.pl && PL[e.pl] ? place(e.pl, true) : '';
+    return '<div class="rk-ed-date">' +
+      '<label><span>День</span><input type="number" inputmode="numeric" min="1" max="31" name="' + k + 'd" value="' + (e && e.d || '') + '"></label>' +
+      '<label><span>Месяц</span><select name="' + k + 'm"><option value="">—</option>' + MONN.map(function (m, i) { return '<option value="' + (i + 1) + '"' + (e && e.m === i + 1 ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
+      '<label><span>Год</span><input type="number" inputmode="numeric" min="1000" max="' + new Date().getFullYear() + '" name="' + k + 'y" value="' + y + '"></label>' +
+      '<label><span>Точность</span><select name="' + k + 'q">' + QN.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === q ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label></div>' +
+      (e && e.q > 3 ? '<small class="rk-ed-hint">Сейчас записано: ' + esc(fdate(e)) + '. Если поменять дату, останется одна.</small>' : '') +
+      '<label class="rk-fl"><span>Место ' + what + '</span><input type="text" name="' + k + 'pl" list="pl-list" autocomplete="off" value="' + esc(pl) + '" placeholder="Начните писать: д. Б-Ярки…"></label>';
+  }
+  function edF(t, name, v) { return '<label class="rk-fl"><span>' + t + '</span><input type="text" name="' + name + '" value="' + esc(v) + '" autocomplete="off" maxlength="80"></label>'; }
+  function edRead(f) {
+    var E = f.elements, g = function (n) { var el = E[n]; return el ? String(el.value).trim() : ''; };
+    var dt = function (k) { return { d: g(k + 'd'), m: g(k + 'm'), y: g(k + 'y'), q: g(k + 'q') || '0', pl: g(k + 'pl') }; };
+    return { s: g('s'), b: g('b'), n: g('n'), o: g('o'), x: E.x.value || '', t: g('t'), occ: g('occ'), ab: g('ab'), note: g('note'),
+      live: E.live.checked, hid: E.hid ? E.hid.checked : null, bd: dt('b'), dd: dt('d') };
+  }
+  function editCard(id) {
+    var p = P[id]; if (!p || !CANED()) return;
+    plIndex();
+    var kp = ME.role === 'keeper';
+    var chr = !p.birth && p.chr && yr(p.chr) ? '<small class="rk-ed-hint">В древе есть крещение: ' + esc([fdate(p.chr), place(p.chr.pl, true)].filter(Boolean).join(', ')) + '.</small>' : '';
+    var h = '<button type="button" class="rk-icon rk-x" id="card-x" aria-label="Закрыть карточку">' + ic('i-x') + '</button><div class="rk-card-in rk-ed">' +
+      '<p class="rk-ed-k">Правка сведений</p><h2 tabindex="-1">' + esc(full(p)) + '</h2>' +
+      '<form id="ed-f" novalidate>' +
+      '<fieldset><legend>Имя</legend><div class="rk-ed-2">' + edF('Фамилия', 's', p.s) + edF('При рождении', 'b', p.b) + edF('Имя', 'n', p.n) + edF('Отчество', 'o', p.o) + '</div>' +
+        '<div class="rk-fl"><span id="ed-sx">Пол</span><div class="rk-ed-sx" role="radiogroup" aria-labelledby="ed-sx">' +
+        [['m', 'мужской'], ['f', 'женский'], ['', 'неизвестно']].map(function (o) { return '<label class="rk-check"><input type="radio" name="x" value="' + o[0] + '"' + (p.x === o[0] ? ' checked' : '') + '>' + o[1] + '</label>'; }).join('') + '</div></div></fieldset>' +
+      '<fieldset><legend>Рождение</legend>' + edDate('b', p.birth, 'рождения') + chr + '</fieldset>' +
+      '<fieldset><legend>Смерть</legend><label class="rk-check rk-ed-live"><input type="checkbox" name="live"' + (p.live ? ' checked' : '') + '>' + (p.x === 'f' ? 'Жива' : p.x === 'm' ? 'Жив' : 'Жив(а)') + '</label>' +
+        '<div class="rk-ed-dead"' + (p.live ? ' hidden' : '') + '>' + edDate('d', p.death, 'смерти') + '<small class="rk-ed-hint">Если дата смерти неизвестна, оставьте поля пустыми.</small></div></fieldset>' +
+      '<fieldset><legend>Ещё</legend>' + edF('Занятие', 'occ', p.occ) + edF('Сословие, чин', 't', p.t) +
+        '<label class="rk-fl"><span>Пояснение для родных</span><textarea name="ab" rows="4" maxlength="6000">' + esc(p.ab) + '</textarea><small>Отдельный блок в карточке: откуда родом, что известно о человеке и семье.</small></label>' +
+        '<label class="rk-fl"><span>Комментарий из древа</span><textarea name="note" rows="3" maxlength="8000">' + esc(p.note) + '</textarea></label>' +
+        (kp ? '<label class="rk-check rk-ed-hid"><input type="checkbox" name="hid"' + (p.hid ? ' checked' : '') + '>Скрыть карточку от родных: её увидит только хранитель</label>' : '') + '</fieldset>' +
+      '<p class="rk-ed-err" id="ed-err" role="alert" hidden></p>' +
+      '<div class="rk-ed-go"><button type="submit" class="rk-btn">Сохранить</button><button type="button" class="rk-btn is-line" id="ed-no">Отмена</button></div>' +
+      '<div class="rk-ed-hist" id="ed-hist"></div></form></div>';
+    card.innerHTML = h; card.scrollTop = 0; card.hidden = false; app.classList.add('card-on', 'card-ed');
+    $('h2', card).focus({ preventScroll: true });
+    var f = $('#ed-f'), S0 = edRead(f);
+    $('#card-x').addEventListener('click', function () { closeCard(); });
+    $('#ed-no').addEventListener('click', function () { openCard(id, true); });
+    f.elements.live.addEventListener('change', function () { $('.rk-ed-dead', f).hidden = f.elements.live.checked; });
+    f.addEventListener('input', function () { $('#ed-err').hidden = true; });
+    f.addEventListener('submit', function (e) { e.preventDefault(); edSave(id, f, S0); });
+    api('/rest/v1/rpc/rod_hist', { k: KEY, p: id }).then(function (L) {
+      if (!L || !L.length || !d.contains(f)) return;
+      $('#ed-hist').innerHTML = '<h3>Последние правки</h3><ul>' + L.map(function (x) {
+        return '<li><time datetime="' + esc(x[0]) + '">' + esc(whenFull(x[0])) + '</time> · ' + esc(x[1] || 'без имени') + (x[3] && x[3].length ? ': ' + esc(x[3].join(', ')) : '') + '</li>';
+      }).join('') + '</ul>';
+    }).catch(function () {});
+  }
+  function edDt(a) {
+    var o = { d: a.d, m: a.m, y: a.y, q: a.q }, t = a.pl, X = plIndex();
+    if (t) { var pid = X.long[t] != null ? X.long[t] : X.short[t.toLowerCase()]; if (pid != null) o.pl = pid; else o.pn = t; }
+    return o;
+  }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function edSave(id, f, S0) {
+    var S = edRead(f), v = {}, E = f.elements, err = $('#ed-err'), yr0 = new Date().getFullYear();
+    var bad = function (t, el) { err.textContent = t; err.hidden = false; if (el) el.focus(); return false; };
+    var chk = function (a, k, w) {
+      if (a.d && (!/^\d{1,2}$/.test(a.d) || +a.d < 1 || +a.d > 31)) return bad(w + ': день — число от 1 до 31.', E[k + 'd']);
+      if (a.y && (!/^\d{4}$/.test(a.y) || +a.y < 1000 || +a.y > yr0)) return bad(w + ': проверьте год, нужны четыре цифры.', E[k + 'y']);
+      if ((a.d || a.m) && !a.y) return bad(w + ': без года день и месяц не сохранить. Впишите год, хотя бы примерный, и выберите «около».', E[k + 'y']);
+      if (a.d && a.m && a.y) { var t = new Date(+a.y, +a.m - 1, +a.d); if (t.getMonth() !== +a.m - 1) return bad(w + ': такого дня нет в календаре.', E[k + 'd']); }
+      return true;
+    };
+    if (!S.n && !S.s && !S.b && !S.o) return bad('Нужно хотя бы имя или фамилия.', E.n);
+    var bch = !same(S.bd, S0.bd), dch = !S.live && !same(S.dd, S0.dd);
+    if (bch && !chk(S.bd, 'b', 'Рождение')) return;
+    if (dch && !chk(S.dd, 'd', 'Смерть')) return;
+    if (!S.live && S.bd.y && S.dd.y && +S.dd.y < +S.bd.y) return bad('Год смерти получается раньше года рождения.', E.dy);
+    ['s', 'b', 'n', 'o', 'x', 't', 'occ', 'ab', 'note'].forEach(function (k) { if (S[k] !== S0[k]) v[k] = S[k]; });
+    if (S.hid !== null && S.hid !== S0.hid) v.hid = S.hid;
+    if (S.live !== S0.live) v.live = S.live;
+    if (bch) v.bd = edDt(S.bd);
+    if (S.live) { if (P[id].death) v.dd = {}; }
+    else if (dch) v.dd = edDt(S.dd);
+    if (!Object.keys(v).length) { openCard(id, true); return; }
+    var go = $('button[type="submit"]', f); go.disabled = true; go.textContent = 'Сохраняю…';
+    api('/rest/v1/rpc/rod_person_set', { k: KEY, p: id, v: v }, 30000).then(function (r) {
+      edApply(id, r);
+      openCard(id, true);
+      var m = d.createElement('p'); m.className = 'rk-saved-ok'; m.setAttribute('role', 'status');
+      m.textContent = 'Сохранено. Родные увидят изменения, когда откроют кабинет заново.';
+      var ci = $('.rk-card-in', card); if (ci) ci.insertBefore(m, ci.firstChild);
+    }).catch(function (x) {
+      go.disabled = false; go.textContent = 'Сохранить';
+      bad(x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Не сохранилось: нет связи с сервером. Ничего не пропало, попробуйте ещё раз.');
+    });
+  }
+  /* ответ сервера: строка человека, его рождение и смерть, новые места, удалённые события */
+  function edApply(id, r) {
+    var p = P[id], sx = p.x;
+    (r.pl || []).forEach(function (q) { PL[q[0]] = { p: q[1], n: q[2] }; PLX = null; });
+    prow(r.p, p);
+    p.tok = norm([p.s, p.b, p.n, p.o].join(' ')).split(' ').filter(Boolean);
+    if (p.ph && !DOCS[p.ph]) p.ph = null;
+    (r.del || []).forEach(function (eid) {
+      p.ev = p.ev.filter(function (e) { return e.id !== eid; });
+      if (p.death && p.death.id === eid) p.death = null;
+      delete EV[eid];
+    });
+    (r.e || []).forEach(function (q) {
+      var e = EV[q[0]];
+      if (!e) { e = EV[q[0]] = { id: q[0], t: q[1], note: '', cause: '', occ: '', who: [[id, q[10]]] }; p.ev.push(e); }
+      e.d = q[2]; e.m = q[3]; e.y = q[4]; e.d2 = q[5]; e.m2 = q[6]; e.y2 = q[7]; e.q = q[8] || 0; e.pl = q[9];
+      if (q[1] === 'BIRT') p.birth = p.birth || e; else if (q[1] === 'DEAT') p.death = e;
+    });
+    if (p.x !== sx) KC = {};
+    var vw = app.getAttribute('data-view');
+    if (vw === 'drevo' && mode === 'tree') layoutTree(); else kick();
+    if (vw === 'spisok') listPaint();
+  }
+
+  /* фото: браузер сам делает миниатюру 320×320 и крупное до 1600 px, как при первой загрузке архива */
+  function canWebp() {
+    if (WEBP == null) { try { var c0 = d.createElement('canvas'); c0.width = c0.height = 2; WEBP = c0.toDataURL('image/webp').indexOf('data:image/webp') === 0; } catch (e) { WEBP = false; } }
+    return WEBP;
+  }
+  function cvBlob(cv0, q) {
+    return new Promise(function (ok, no) { cv0.toBlob(function (b) { if (b) ok(b); else no(new Error('Не получилось подготовить фото.')); }, canWebp() ? 'image/webp' : 'image/jpeg', q); });
+  }
+  function phOpen(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () { ok(im); setTimeout(function () { URL.revokeObjectURL(u); }, 1500); };
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('Этот файл не открылся как картинка. Подойдёт фото в формате JPG или PNG.')); };
+      im.src = u;
+    });
+  }
+  function phSay(t, bad) { var st = $('#ph-st'); if (st) { st.textContent = t; st.classList.toggle('is-bad', !!bad); } }
+  function phBusy(on) { $$('[data-phup],[data-phact]', card).forEach(function (b) { b.disabled = on; }); }
+  function phUp(id, file, main) {
+    if (file.type && !/^image\//.test(file.type)) { phSay('Это не картинка. Выберите фото.', 1); return; }
+    if (file.size > 40e6) { phSay('Файл больше 40 МБ. Выберите фото поменьше.', 1); return; }
+    phBusy(true); phSay('Готовлю фото…');
+    var fw, fh;
+    phOpen(file).then(function (im) {
+      var w = im.naturalWidth, h = im.naturalHeight;
+      if (!w || !h) throw new Error('Этот файл не открылся как картинка. Подойдёт фото в формате JPG или PNG.');
+      var k = Math.min(1, 1600 / Math.max(w, h)); fw = Math.max(1, Math.round(w * k)); fh = Math.max(1, Math.round(h * k));
+      var big = d.createElement('canvas'); big.width = fw; big.height = fh;
+      var bx = big.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(im, 0, 0, fw, fh);
+      var z = Math.min(w, h), th = d.createElement('canvas'); th.width = th.height = 320;
+      var tx = th.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(im, Math.round((w - z) / 2), Math.round((h - z) * .25), z, z, 0, 0, 320, 320);
+      return Promise.all([cvBlob(th, .8), cvBlob(big, .82)]);
+    }).then(function (B) {
+      phSay('Загружаю фото…');
+      var fd = new FormData(), ext = canWebp() ? 'webp' : 'jpg';
+      fd.append('k', KEY); fd.append('p', String(id)); fd.append('main', main ? '1' : '0'); fd.append('w', String(fw)); fd.append('h', String(fh));
+      fd.append('t', B[0], 't.' + ext); fd.append('f', B[1], 'f.' + ext);
+      var ctl = W.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, 120000) : 0;
+      return fetch(CFG.url + '/functions/v1/rod-foto-up', { method: 'POST', headers: { apikey: CFG.pub }, body: fd, signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { clearTimeout(tm); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j; }); },
+          function (e) { clearTimeout(tm); throw e; });
+    }).then(function (r) {
+      DOCS[r.id] = { id: r.id, w: r.w, h: r.h, who: [id] }; (DOCBY[id] = DOCBY[id] || []).push(r.id); URLS[r.id] = { t: r.t, f: r.f };
+      if (main) P[id].ph = r.id;
+      kick(); if (app.getAttribute('data-view') === 'spisok') listPaint();
+      if (sel === id) { openCard(id, true); phSay(main ? 'Фото сохранено.' : 'Фото добавлено, оно в разделе «Фото и документы» ниже.'); }
+    }).catch(function (e) {
+      phBusy(false);
+      phSay(e && /[а-яё]/i.test(e.message || '') ? e.message : 'Фото не загрузилось: нет связи. Попробуйте ещё раз.', 1);
+    });
+  }
+  function phSet(id, doc, act, btn) {
+    if (!id || !doc) return;
+    btn.disabled = true;
+    api('/rest/v1/rpc/rod_photo_set', { k: KEY, p: id, doc: doc, act: act }).then(function (r) {
+      P[id].ph = r.photo && DOCS[r.photo] ? r.photo : null;
+      if (act === 'off') DOCBY[id] = (DOCBY[id] || []).filter(function (x) { return x !== doc; });
+      kick(); if (app.getAttribute('data-view') === 'spisok') listPaint();
+      openCard(id, true);
+      phSay(act === 'main' ? 'Теперь это главное фото.' : 'Фото убрано из карточки.');
+    }).catch(function (x) {
+      btn.disabled = false;
+      phSay(x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Не получилось: нет связи. Попробуйте ещё раз.', 1);
+    });
   }
 
   /* ---------- беседа рода и воспоминания у карточки ---------- */
@@ -1602,7 +1952,7 @@
   /* ---------- родные в кабинете (только хранитель) ---------- */
   var TEAM = null, INV = { who: 0 };
   var ROLE = { keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' };
-  var ROLEH = { member: 'Видит всё древо, пишет в беседу и воспоминания.', editor: 'То же, что участник; позже сможет править сведения в древе.', guest: 'Видит только тех, кто умер больше 100 лет назад; без беседы.' };
+  var ROLEH = { member: 'Видит всё древо, пишет в беседу и воспоминания, добавляет фото.', editor: 'То же, что участник, и ещё правит сведения: имена, даты, места, главное фото.', guest: 'Видит только тех, кто умер больше 100 лет назад; без беседы.' };
   function clanWord() { return CLAN ? '«' + CLAN.name + '»' : 'нашего рода'; }
   function inviteLink(key) { return location.origin + location.pathname + '#k=' + key; }
   function inviteText() { return 'Здравствуйте! Приглашаю вас в семейный кабинет ' + clanWord() + ': там общее древо, фотографии и воспоминания родных. Откройте ссылку, древо откроется сразу, без паролей. Ссылка личная, не пересылайте её никому: по ней кабинет откроется любому.'; }
@@ -1876,7 +2226,7 @@
   }
   function route() {
     var m = location.hash.slice(1).split('/'), v = m[0];
-    if (v === 'krug' && P[+m[2]]) { krMode = m[1] === 'up' ? 'up' : 'down'; krRoot = +m[2]; setView('krug'); return; }
+    if (v === 'krug' && P[+m[2]]) { krMode = m[1] === 'up' ? 'up' : m[1] === 'down' ? 'down' : 'star'; krRoot = +m[2]; setView('krug'); return; }
     if (v === 'rodstvo') { KA = P[+m[1]] ? +m[1] : 0; KB = P[+m[2]] ? +m[2] : 0; setView('rodstvo'); return; }
     if (v === 'spisok') { setView('spisok'); return; }
     if (v === 'beseda' && WHO && WHO.chat) { setView('beseda'); return; }
@@ -1896,7 +2246,7 @@
   $('#to-me').addEventListener('click', function () {
     if (app.getAttribute('data-view') !== 'krug') { focusOn(ME.person); return; }
     /* в круге потомков, где вы есть, — к своему месту; иначе круг ваших предков */
-    var kn = krMode === 'down' && KR && KR.nodes.filter(function (n) { return n.id === ME.person; })[0];
+    var kn = krMode !== 'up' && KR && KR.nodes.filter(function (n) { return n.id === ME.person; })[0];
     if (kn) { openCard(ME.person); var m = (kn.a0 + kn.a1) / 2, r = (kn.r0 + kn.r1) / 2; fly({ x: Math.cos(m) * r, y: Math.sin(m) * r, s: Math.max(cam.s, .9) }, 700); }
     else { krMode = 'up'; reroot(ME.person); }
   });
