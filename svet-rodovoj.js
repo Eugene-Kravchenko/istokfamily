@@ -1534,7 +1534,7 @@
     });
     if (k) h += '<p class="rk-kinme"><span>' + esc(k) + '</span>' + (id !== ME.person ? '<button type="button" id="card-path">Показать путь</button>' : '') + '</p>';
     h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">В центр древа</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
-      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button>' + (CANED() ? '<button type="button" class="rk-btn is-line" id="card-edit">' + ic('i-pen') + 'Изменить сведения</button>' : '') + '</div>';
+      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button>' + (CANED() ? '<button type="button" class="rk-btn is-line" id="card-edit">' + ic('i-pen') + 'Изменить сведения</button><button type="button" class="rk-btn is-line" id="card-add">' + ic('i-plus') + 'Добавить родственника</button>' : '') + '</div>';
     if (p.ab) h += '<div class="rk-about"><h3>Пояснение хранителя</h3><p>' + esc(p.ab) + '</p></div>';
     if (pa.length) h += '<div class="rk-sec"><h3>Родители</h3><ul class="rk-rel">' + pa.map(function (x) { return lnk(x, isStep(id, x) ? stepTag(stepWord(id, x).par) : ''); }).join('') + '</ul></div>';
     var mates = fams.filter(function (f) { return f.m; });
@@ -1584,6 +1584,7 @@
     $('#card-kin').addEventListener('click', function () { kinWith(ME.person || id, ME.person && ME.person !== id ? id : 0); });
     var cp = $('#card-path'); if (cp) cp.addEventListener('click', function () { var r = rel(ME.person, id); if (r) showPath(r.path); });
     var ce = $('#card-edit'); if (ce) ce.addEventListener('click', function () { editCard(id); });
+    var ca = $('#card-add'); if (ca) ca.addEventListener('click', function () { addCard(id); });
     var fi = $('#ph-in'); if (fi) fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; fi.value = ''; if (f) phUp(id, f, PHMAIN); });
     var v = app.getAttribute('data-view');
     if (v === 'drevo' || v === 'krug') {
@@ -1604,7 +1605,7 @@
   card.addEventListener('click', function (e) {
     var b = e.target.closest('[data-open]'); if (b) { openCard(+b.getAttribute('data-open')); return; }
     var u = e.target.closest('[data-phup]'); if (u) { PHMAIN = u.getAttribute('data-phup') === 'main'; $('#ph-in').click(); return; }
-    var a = e.target.closest('[data-phact]'); if (a) { phSet(sel, +a.getAttribute('data-doc'), a.getAttribute('data-phact'), a); return; }
+    var a = e.target.closest('[data-phact]'); if (a) { if (a.getAttribute('data-phact') !== 'off' || arm(a, 'Точно убрать?')) phSet(sel, +a.getAttribute('data-doc'), a.getAttribute('data-phact'), a); return; }
     var z = e.target.closest('[data-zoom]'); if (z) zoomPic(z.getAttribute('data-zoom'));
   });
   function zoomPic(u) {
@@ -1686,7 +1687,7 @@
         (kp ? '<label class="rk-check rk-ed-hid"><input type="checkbox" name="hid"' + (p.hid ? ' checked' : '') + '>Скрыть карточку от родных: её увидит только хранитель</label>' : '') + '</fieldset>' +
       '<p class="rk-ed-err" id="ed-err" role="alert" hidden></p>' +
       '<div class="rk-ed-go"><button type="submit" class="rk-btn">Сохранить</button><button type="button" class="rk-btn is-line" id="ed-no">Отмена</button></div>' +
-      '<div class="rk-ed-hist" id="ed-hist"></div></form></div>';
+      '<div class="rk-ed-hist" id="ed-hist"></div></form>' + delBox(id) + '</div>';
     card.innerHTML = h; card.scrollTop = 0; card.hidden = false; app.classList.add('card-on', 'card-ed');
     $('h2', card).focus({ preventScroll: true });
     var f = $('#ed-f'), S0 = edRead(f);
@@ -1695,6 +1696,7 @@
     f.elements.live.addEventListener('change', function () { $('.rk-ed-dead', f).hidden = f.elements.live.checked; });
     f.addEventListener('input', function () { $('#ed-err').hidden = true; });
     f.addEventListener('submit', function (e) { e.preventDefault(); edSave(id, f, S0); });
+    var db = $('#ed-del'); if (db) db.addEventListener('click', function () { delPerson(id, db); });
     api('/rest/v1/rpc/rod_hist', { k: KEY, p: id }).then(function (L) {
       if (!L || !L.length || !d.contains(f)) return;
       $('#ed-hist').innerHTML = '<h3>Последние правки</h3><ul>' + L.map(function (x) {
@@ -1708,16 +1710,18 @@
     return o;
   }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function edChk(a, k, w, E, bad) {
+    var yr0 = new Date().getFullYear();
+    if (a.d && (!/^\d{1,2}$/.test(a.d) || +a.d < 1 || +a.d > 31)) return bad(w + ': день — число от 1 до 31.', E[k + 'd']);
+    if (a.y && (!/^\d{4}$/.test(a.y) || +a.y < 1000 || +a.y > yr0)) return bad(w + ': проверьте год, нужны четыре цифры.', E[k + 'y']);
+    if ((a.d || a.m) && !a.y) return bad(w + ': без года день и месяц не сохранить. Впишите год, хотя бы примерный, и выберите «около».', E[k + 'y']);
+    if (a.d && a.m && a.y) { var t = new Date(+a.y, +a.m - 1, +a.d); if (t.getMonth() !== +a.m - 1) return bad(w + ': такого дня нет в календаре.', E[k + 'd']); }
+    return true;
+  }
   function edSave(id, f, S0) {
-    var S = edRead(f), v = {}, E = f.elements, err = $('#ed-err'), yr0 = new Date().getFullYear();
+    var S = edRead(f), v = {}, E = f.elements, err = $('#ed-err');
     var bad = function (t, el) { err.textContent = t; err.hidden = false; if (el) el.focus(); return false; };
-    var chk = function (a, k, w) {
-      if (a.d && (!/^\d{1,2}$/.test(a.d) || +a.d < 1 || +a.d > 31)) return bad(w + ': день — число от 1 до 31.', E[k + 'd']);
-      if (a.y && (!/^\d{4}$/.test(a.y) || +a.y < 1000 || +a.y > yr0)) return bad(w + ': проверьте год, нужны четыре цифры.', E[k + 'y']);
-      if ((a.d || a.m) && !a.y) return bad(w + ': без года день и месяц не сохранить. Впишите год, хотя бы примерный, и выберите «около».', E[k + 'y']);
-      if (a.d && a.m && a.y) { var t = new Date(+a.y, +a.m - 1, +a.d); if (t.getMonth() !== +a.m - 1) return bad(w + ': такого дня нет в календаре.', E[k + 'd']); }
-      return true;
-    };
+    var chk = function (a, k, w) { return edChk(a, k, w, E, bad); };
     if (!S.n && !S.s && !S.b && !S.o) return bad('Нужно хотя бы имя или фамилия.', E.n);
     var bch = !same(S.bd, S0.bd), dch = !S.live && !same(S.dd, S0.dd);
     if (bch && !chk(S.bd, 'b', 'Рождение')) return;
@@ -1764,6 +1768,176 @@
     var vw = app.getAttribute('data-view');
     if (vw === 'drevo' && mode === 'tree') layoutTree(); else kick();
     if (vw === 'spisok') listPaint();
+  }
+
+  /* ---------- новые люди и удаление ---------- */
+  /* Хранитель и редакторы добавляют человека к уже известному: сына, дочь, отца, мать, супруга, брата, сестру (rod_person_add).
+     Удаление мягкое (rod_person_del): человек пропадает из древа, хранитель может вернуть его из журнала правок.
+     После добавления или удаления кабинет перезагружается и открывает нужную карточку (rk-after в sessionStorage). */
+  var AFTER = 'rk-after';
+  function after(open, say) { try { sessionStorage.setItem(AFTER, JSON.stringify({ open: open || 0, say: say || '' })); } catch (e) { /* приватный режим */ } }
+  function afterShow() {
+    var a = null; try { a = JSON.parse(sessionStorage.getItem(AFTER) || 'null'); sessionStorage.removeItem(AFTER); } catch (e) { a = null; }
+    if (!a || !a.open || !P[a.open]) return;
+    openCard(a.open, true);
+    if (a.say) { var m = d.createElement('p'); m.className = 'rk-saved-ok'; m.setAttribute('role', 'status'); m.textContent = a.say; var ci = $('.rk-card-in', card); if (ci) ci.insertBefore(m, ci.firstChild); }
+  }
+  function goReload(id) { history.replaceState(null, '', '#drevo/' + id); location.reload(); }
+  /* отчество по имени отца — только по надёжным правилам; иначе пусто, впишут сами */
+  var PATX = { 'павел': 'Павлов', 'лев': 'Львов', 'пётр': 'Петров', 'петр': 'Петров', 'михаил': 'Михайлов', 'яков': 'Яковлев' };
+  function patrOf(name, x) {
+    var n = String(name || '').trim(), l = n.toLowerCase(), st = '';
+    if (!n || / /.test(n)) return '';
+    if (PATX[l]) st = PATX[l];
+    else if (/[бвгдзклмнпрстфх]$/.test(l)) st = n + 'ов';
+    else if (/[еа]й$/.test(l) || /ь$/.test(l)) st = n.slice(0, -1) + 'ев';
+    if (!st) return '';
+    return st + (x === 'f' ? 'на' : 'ич');
+  }
+  var PATB = { 'павл': 'Павел', 'льв': 'Лев', 'петр': 'Петр', 'михайл': 'Михаил', 'яковл': 'Яков' };
+  function nameOfPatr(o) {   /* имя отца по отчеству: Иванович → Иван, Андреевич → Андрей */
+    var m = String(o || '').trim().match(/^(.+?)(ович|овна|евич|евна)$/i); if (!m) return '';
+    var st = m[1], l = st.toLowerCase();
+    if (PATB[l]) return PATB[l];
+    if (/^ов/i.test(m[2])) return /[бвгдзклмнпрстфх]$/.test(l) ? st : '';
+    return /[еа]$/.test(l) ? st + 'й' : '';
+  }
+  function patrSwap(o, x, x0) {   /* отчество брата по отчеству сестры и наоборот */
+    if (!o) return '';
+    if (x === x0) return o;
+    if (x === 'f') return /ович$/.test(o) ? o.replace(/ович$/, 'овна') : /евич$/.test(o) ? o.replace(/евич$/, 'евна') : '';
+    if (x === 'm') return /овна$/.test(o) ? o.replace(/овна$/, 'ович') : /евна$/.test(o) ? o.replace(/евна$/, 'евич') : '';
+    return '';
+  }
+  function surFor(v, x) { var m = surKey(v || ''); return x === 'f' ? fem(m) : m; }
+  /* кем можно добавить: только то, чего ещё нет (второго отца не бывает) */
+  function relOpts(id) {
+    var p = P[id], a = PA[id] || {}, hf = !!(a.f && P[a.f]), hm = !!(a.m && P[a.m]), o = [];
+    if (p.x === 'm' || p.x === 'f') o.push(['child', 'm', 'Сын'], ['child', 'f', 'Дочь']);
+    if (!hf) o.push(['father', 'm', 'Отец']);
+    if (!hm) o.push(['mother', 'f', 'Мать']);
+    o.push(['spouse', p.x === 'f' ? 'm' : p.x === 'm' ? 'f' : '', p.x === 'f' ? 'Муж' : p.x === 'm' ? 'Жена' : 'Супруг(а)']);
+    if (hf || hm) o.push(['sibling', 'm', 'Брат'], ['sibling', 'f', 'Сестра']);
+    return o;
+  }
+  /* что подставить в форму: фамилия, отчество, имя отца */
+  function addGuess(id, rel, x, other) {
+    var p = P[id], a = PA[id] || {}, fa = a.f && P[a.f], o = other && P[other], g = { s: '', b: '', n: '', o: '' };
+    if (rel === 'child') {
+      var f = p.x === 'm' ? p : o && o.x === 'm' ? o : null;
+      g.s = f ? surFor(f.s || f.b, x) : surFor(p.s || p.b, x);
+      g.o = f ? patrOf(f.n, x) : '';
+    } else if (rel === 'sibling') {
+      g.s = fa ? surFor(fa.s || fa.b, x) : surFor(p.b || p.s, x);
+      g.o = patrSwap(p.o, x, p.x);
+    } else if (rel === 'father') {
+      g.s = surFor(p.b || p.s, 'm'); g.n = nameOfPatr(p.o);
+    } else if (rel === 'mother') {
+      g.s = fa ? surFor(fa.s || fa.b, 'f') : '';
+    } else if (rel === 'spouse') {
+      if (x === 'f') g.s = surFor(p.s || p.b, 'f');
+      else if (x === 'm' && p.s && p.b && surKey(p.s) !== surKey(p.b)) g.s = surFor(p.s, 'm');
+    }
+    return g;
+  }
+  function addCard(id) {
+    var p = P[id]; if (!p || !CANED()) return;
+    plIndex();
+    var R = relOpts(id), sp = (SP[id] || []).filter(function (s) { return P[s]; });
+    var h = '<button type="button" class="rk-icon rk-x" id="card-x" aria-label="Закрыть карточку">' + ic('i-x') + '</button><div class="rk-card-in rk-ed">' +
+      '<p class="rk-ed-k">Новый человек в древе</p><h2 tabindex="-1">Родственник: ' + esc(full(p)) + '</h2>' +
+      '<form id="add-f" novalidate><input type="hidden" name="x" value="">' +
+      '<fieldset><legend>Кем ' + (p.x === 'f' ? 'ей' : 'ему') + ' приходится</legend><div class="rk-ed-rel" role="radiogroup" aria-label="Кем приходится">' +
+        R.map(function (r, i) { return '<label class="rk-pill"><input type="radio" name="rel" value="' + i + '">' + r[2] + '</label>'; }).join('') + '</div>' +
+        (p.x !== 'm' && p.x !== 'f' ? '<small class="rk-ed-hint">Чтобы добавить детей, сначала укажите пол в «Изменить сведения».</small>' : '') +
+        (sp.length ? '<label class="rk-fl" id="add-pa" hidden><span>Второй родитель</span><select name="other">' +
+          sp.map(function (s) { return '<option value="' + s + '">' + esc(full(P[s])) + '</option>'; }).join('') + '<option value="">Другой человек или неизвестно</option></select></label>' : '') + '</fieldset>' +
+      '<div id="add-rest" hidden>' +
+      '<fieldset><legend>Имя</legend><div class="rk-ed-2">' + edF('Фамилия', 's', '') + edF('При рождении', 'b', '') + edF('Имя', 'n', '') + edF('Отчество', 'o', '') + '</div>' +
+        '<small class="rk-ed-hint">Фамилию и отчество мы подставили сами, проверьте их.</small></fieldset>' +
+      '<fieldset id="add-mar" hidden><legend>Брак</legend>' + edDate('m', null, 'брака') + '</fieldset>' +
+      '<fieldset><legend>Рождение</legend>' + edDate('b', null, 'рождения') + '</fieldset>' +
+      '<fieldset><legend>Смерть</legend><label class="rk-check rk-ed-live"><input type="checkbox" name="live"><span id="add-lv">Жив(а)</span></label>' +
+        '<div class="rk-ed-dead">' + edDate('d', null, 'смерти') + '<small class="rk-ed-hint">Если дата смерти неизвестна, оставьте поля пустыми.</small></div></fieldset>' +
+      '</div>' +
+      '<p class="rk-ed-err" id="ed-err" role="alert" hidden></p>' +
+      '<div class="rk-ed-go"><button type="submit" class="rk-btn" disabled>Добавить в древо</button><button type="button" class="rk-btn is-line" id="ed-no">Отмена</button></div></form></div>';
+    card.innerHTML = h; card.scrollTop = 0; card.hidden = false; app.classList.add('card-on', 'card-ed');
+    $('h2', card).focus({ preventScroll: true });
+    var f = $('#add-f'), E = f.elements, touched = {};
+    ['s', 'b', 'n', 'o'].forEach(function (k) { E[k].addEventListener('input', function () { touched[k] = 1; }); });
+    E.live.addEventListener('change', function () { touched.live = 1; $('.rk-ed-dead', f).hidden = E.live.checked; });
+    var fill = function () {
+      var r = R[+(f.querySelector('input[name="rel"]:checked') || {}).value]; if (!r) return;
+      var rel = r[0], x = r[1], oth = rel === 'child' && E.other ? +E.other.value || 0 : 0, g = addGuess(id, rel, x, oth);
+      E.x.value = x;
+      ['s', 'b', 'n', 'o'].forEach(function (k) { if (!touched[k]) E[k].value = g[k]; });
+      if (!touched.live) { E.live.checked = rel === 'child' ? p.live || by(p) > new Date().getFullYear() - 110 : rel !== 'father' && rel !== 'mother' && p.live; $('.rk-ed-dead', f).hidden = E.live.checked; }
+      $('#add-lv').textContent = x === 'f' ? 'Жива' : x === 'm' ? 'Жив' : 'Жив(а)';
+      var pa = $('#add-pa'); if (pa) pa.hidden = rel !== 'child';
+      $('#add-mar').hidden = rel !== 'spouse';
+      $('#add-rest').hidden = false;
+      $('button[type="submit"]', f).disabled = false;
+    };
+    $$('input[name="rel"]', f).forEach(function (el) { el.addEventListener('change', fill); });
+    if (E.other) E.other.addEventListener('change', fill);
+    $('#card-x').addEventListener('click', function () { closeCard(); });
+    $('#ed-no').addEventListener('click', function () { openCard(id, true); });
+    f.addEventListener('input', function () { $('#ed-err').hidden = true; });
+    f.addEventListener('submit', function (e) { e.preventDefault(); addSave(id, f, R); });
+  }
+  function anyDate(a) { return !!(a.d || a.m || a.y || a.pl); }
+  function addSave(id, f, R) {
+    var E = f.elements, err = $('#ed-err'), r = R[+(f.querySelector('input[name="rel"]:checked') || {}).value];
+    var bad = function (t, el) { err.textContent = t; err.hidden = false; if (el) el.focus(); else err.scrollIntoView({ block: 'center' }); return false; };
+    if (!r) return bad('Выберите, кем новый человек приходится.');
+    var S = edRead(f), g = function (n) { return String(E[n].value).trim(); };
+    var md = { d: g('md'), m: g('mm'), y: g('my'), q: g('mq') || '0', pl: g('mpl') };
+    if (!S.n && !S.s && !S.b && !S.o) return bad('Нужно хотя бы имя или фамилия.', E.n);
+    if (anyDate(S.bd) && !edChk(S.bd, 'b', 'Рождение', E, bad)) return;
+    if (!S.live && anyDate(S.dd) && !edChk(S.dd, 'd', 'Смерть', E, bad)) return;
+    if (r[0] === 'spouse' && anyDate(md) && !edChk(md, 'm', 'Брак', E, bad)) return;
+    if (!S.live && S.bd.y && S.dd.y && +S.dd.y < +S.bd.y) return bad('Год смерти получается раньше года рождения.', E.dy);
+    var v = { s: S.s, b: S.b, n: S.n, o: S.o, x: S.x, live: S.live };
+    if (anyDate(S.bd)) v.bd = edDt(S.bd);
+    if (!S.live && anyDate(S.dd)) v.dd = edDt(S.dd);
+    if (r[0] === 'spouse' && anyDate(md)) v.md = edDt(md);
+    var oth = r[0] === 'child' && E.other ? +E.other.value || null : null;
+    var go = $('button[type="submit"]', f); go.disabled = true; go.textContent = 'Добавляю…';
+    api('/rest/v1/rpc/rod_person_add', { k: KEY, base: id, rel: r[0], other: oth, v: v }, 30000).then(function (res) {
+      after(res.id, 'Добавлено в древо. Фото и пояснение можно добавить здесь же, в карточке.');
+      goReload(res.id);
+    }).catch(function (x) {
+      go.disabled = false; go.textContent = 'Добавить в древо';
+      bad(x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Не сохранилось: нет связи с сервером. Попробуйте ещё раз.');
+    });
+  }
+  /* блок удаления внизу правки */
+  function delBox(id) {
+    var p = P[id], kids = (KI[id] || []).filter(function (k) { return P[k]; }), kp = ME.role === 'keeper', who = p.x === 'f' ? 'её' : 'его';
+    var why = CLAN && CLAN.root === id ? 'Это родоначальник рода, его удалить нельзя.' :
+      kids.length ? 'Удалить нельзя: в древе есть ' + (kids.length === 1 ? 'ребёнок' : 'дети, ' + kids.length) + '. Сначала удалите ' + (kids.length === 1 ? 'его' : 'их') + '.' : '';
+    return '<div class="rk-ed-del"><h3>Удалить из древа</h3>' + (why ? '<p>' + why + '</p>' :
+      '<p>Если человек записан по ошибке или дважды. ' + (kp ? 'Вернуть можно в «Родных», в журнале правок.' : 'Хранитель сможет вернуть ' + who + '.') + '</p>' +
+      '<button type="button" class="rk-btn is-danger" id="ed-del">Удалить ' + who + ' из древа</button><p class="rk-ed-err" id="del-err" role="alert" hidden></p>') + '</div>';
+  }
+  function arm(b, t) {   /* опасная кнопка срабатывает со второго нажатия */
+    if (b.classList.contains('is-armed')) return true;
+    var t0 = b.textContent; b.classList.add('is-armed'); b.textContent = t;
+    setTimeout(function () { if (d.contains(b) && !b.disabled) { b.classList.remove('is-armed'); b.textContent = t0; } }, 5000);
+    return false;
+  }
+  function delPerson(id, b) {
+    if (!arm(b, 'Точно удалить? Нажмите ещё раз')) return;
+    var p = P[id], a = PA[id] || {}, nb = [a.f, a.m].concat(SP[id] || []).filter(function (x) { return x && P[x] && x !== id; })[0] || (START !== id ? START : 0);
+    var er = $('#del-err'); b.disabled = true; b.textContent = 'Удаляю…'; er.hidden = true;
+    api('/rest/v1/rpc/rod_person_del', { k: KEY, p: id }, 30000).then(function () {
+      after(nb, 'Удалено из древа: ' + full(p) + '. ' + (ME.role === 'keeper' ? 'Вернуть можно в «Родных», в журнале правок.' : 'Хранитель сможет вернуть.'));
+      goReload(nb || '');
+    }).catch(function (x) {
+      b.disabled = false; b.classList.remove('is-armed'); b.textContent = 'Удалить ' + (p.x === 'f' ? 'её' : 'его') + ' из древа';
+      er.textContent = x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Не получилось: нет связи с сервером. Попробуйте ещё раз.'; er.hidden = false;
+    });
   }
 
   /* фото: браузер сам делает миниатюру 320×320 и крупное до 1600 px, как при первой загрузке архива */
@@ -1820,12 +1994,12 @@
   function phSet(id, doc, act, btn) {
     if (!id || !doc) return;
     btn.disabled = true;
-    api('/rest/v1/rpc/rod_photo_set', { k: KEY, p: id, doc: doc, act: act }).then(function (r) {
+    (act === 'off' ? api('/functions/v1/rod-foto-del', { k: KEY, p: id, doc: doc }, 30000) : api('/rest/v1/rpc/rod_photo_set', { k: KEY, p: id, doc: doc, act: act })).then(function (r) {
       P[id].ph = r.photo && DOCS[r.photo] ? r.photo : null;
-      if (act === 'off') DOCBY[id] = (DOCBY[id] || []).filter(function (x) { return x !== doc; });
+      if (act === 'off') { DOCBY[id] = (DOCBY[id] || []).filter(function (x) { return x !== doc; }); if (r.removed) { delete DOCS[doc]; delete URLS[doc]; } }
       kick(); if (app.getAttribute('data-view') === 'spisok') listPaint();
       openCard(id, true);
-      phSay(act === 'main' ? 'Теперь это главное фото.' : 'Фото убрано из карточки.');
+      phSay(act === 'main' ? 'Теперь это главное фото.' : r.removed ? 'Фото удалено.' : 'Фото убрано из карточки.');
     }).catch(function (x) {
       btn.disabled = false;
       phSay(x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Не получилось: нет связи. Попробуйте ещё раз.', 1);
@@ -2136,18 +2310,28 @@
   }
   $('#team-keys').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) { lsSet(CFG.key, b.getAttribute('data-k')); location.reload(); } });
   /* журнал правок: кто, когда и что поменял в древе; нажатие на имя открывает карточку */
-  var LOGW = { person: 'сведения', photo_add: 'добавил(а) фото', photo_main: 'главное фото', photo_off: 'убрал(а) фото' };
+  var LOGW = { person: 'сведения', photo_add: 'добавил(а) фото', photo_main: 'главное фото', photo_off: 'убрал(а) фото', person_add: 'новый человек', person_del: 'удалён из древа', person_back: 'возвращён в древо' };
   function logLoad() {
     if (!CANED() || ME.role !== 'keeper') { $('#team-log').innerHTML = ''; return; }
     api('/rest/v1/rpc/rod_journal', { k: KEY, lim: 60 }).then(function (L) {
+      var seen = {}, NM = {};
+      (L || []).forEach(function (x) { if (x[6] && !NM[x[4]]) NM[x[4]] = x[6]; });   /* имя удалённого — из записи о добавлении или удалении */
       $('#team-log').innerHTML = '<h2>Журнал правок</h2>' + (L && L.length ? '<ul class="rk-log">' + L.map(function (x) {
-        var q = P[x[4]], ch = (x[5] || []).join(', ');
+        var q = P[x[4]], ch = (x[5] || []).join(', '), back = x[3] === 'person_del' && x[7] && !q && !seen[x[4]];
+        if (x[3] === 'person_del') seen[x[4]] = 1;
         return '<li><time datetime="' + esc(x[1]) + '">' + esc(whenFull(x[1])) + '</time><span><b>' + esc(x[2] || 'без имени') + '</b> · ' +
-          (q ? '<button type="button" data-open="' + x[4] + '">' + esc(full(q)) + '</button>' : 'человек скрыт или удалён') + (ch ? ': ' + esc(ch) : x[3] !== 'person' ? ': ' + esc(LOGW[x[3]] || '') : '') + '</span></li>';
+          (q ? '<button type="button" data-open="' + x[4] + '">' + esc(full(q)) + '</button>' : esc(x[6] || NM[x[4]] || 'человек скрыт или удалён')) + (ch ? ': ' + esc(ch) : x[3] !== 'person' ? ': ' + esc(LOGW[x[3]] || '') : '') +
+          (back ? ' <button type="button" class="rk-log-back" data-back="' + x[4] + '">Вернуть в древо</button>' : '') + '</span></li>';
       }).join('') + '</ul>' : '<p class="rk-more">Правок пока не было. Когда вы или редакторы поменяете сведения или фото, здесь будет видно, кто, когда и что изменил.</p>');
     }).catch(function () { $('#team-log').innerHTML = ''; });
   }
-  $('#team-log').addEventListener('click', function (e) { var o = e.target.closest('[data-open]'); if (o) openCard(+o.getAttribute('data-open')); });
+  $('#team-log').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open]'); if (o) { openCard(+o.getAttribute('data-open')); return; }
+    var b = e.target.closest('[data-back]'); if (!b) return;
+    var id = +b.getAttribute('data-back'); b.disabled = true; b.textContent = 'Возвращаю…';
+    api('/rest/v1/rpc/rod_person_restore', { k: KEY, p: id }).then(function () { after(id, 'Возвращено в древо.'); goReload(id); })
+      .catch(function (x) { b.disabled = false; b.textContent = x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Нет связи, попробуйте ещё раз'; });
+  });
   function teamShow() { ASKOK = ''; teamInv(); teamTg(); teamKeys(); $('#team-list').innerHTML = '<p class="rk-more">Загружаю список…</p>'; teamLoad(); statLoad(); logLoad(); }
 
   /* ---------- анкета при первом входе ---------- */
@@ -2486,7 +2670,7 @@
         }, 60000);
       }
       $('#load').hidden = true;
-      route(); NOPUSH = false;
+      route(); NOPUSH = false; afterShow();
       if (WHO && WHO.chat) setTimeout(chatTick, 1200);
       if (WHO && ME.role !== 'keeper' && (!WHO.agreed || (!ME.person && !lsGet(NOSELF + WHO.id)))) hello();
     }).catch(function (e) {

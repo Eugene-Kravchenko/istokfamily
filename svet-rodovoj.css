@@ -734,3 +734,21 @@ button.rk-tm-p { border: 0; background: none; padding: 2px 0; cursor: pointer; t
 .rk-log button { padding: 0; border: 0; background: none; font: inherit; color: var(--fg); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; cursor: pointer; }
 .rk-log button:hover { color: var(--acc); text-decoration-color: currentColor; }
 @media (max-width: 760px) { .rk-log li { grid-template-columns: 1fr; } }
+
+/* новые люди и удаление (11.12.2026) */
+.rk-ed-rel { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+.rk-pill { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid var(--line2); border-radius: 20px; font: 500 15px/1 var(--sans); color: var(--fg); cursor: pointer; }
+.rk-pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rk-pill:hover { border-color: var(--acc); }
+.rk-pill:has(input:checked) { background: var(--acc); border-color: var(--acc); color: var(--acc-ink); }
+.rk-pill:has(input:focus-visible) { box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 30%, transparent); }
+.rk-ed-rel + .rk-ed-hint { margin-top: 10px; }
+.rk-ed-del { margin: 26px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.rk-ed-del h3 { margin: 0 0 6px; font: 600 15px/1.3 var(--sans); color: var(--fg); }
+.rk-ed-del p { margin: 0 0 12px; font: 400 14px/1.45 var(--sans); color: var(--fg2); }
+.rk-ed-del .rk-ed-err { margin-top: 12px; }
+.rk-btn.is-danger { background: transparent; color: var(--step); border-color: var(--step); }
+.rk-btn.is-danger:hover, .rk-btn.is-danger.is-armed { background: var(--step); border-color: var(--step); color: #fff; }
+.rk-gal.is-ed figcaption button.is-armed, .rk-phact button.is-armed { border-color: var(--step); color: var(--step); }
+.rk-log .rk-log-back { margin-left: 6px; padding: 3px 10px; border: 1px solid var(--line2); border-radius: 6px; text-decoration: none; font-size: 13.5px; }
+.rk-log .rk-log-back:hover { border-color: var(--acc); }
