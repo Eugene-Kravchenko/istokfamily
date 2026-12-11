@@ -1,0 +1,1691 @@
+/* Родовой кабинет: настоящее древо из базы кабинета.
+   Вход по личной ссылке (#k=…): ключ остаётся в этом браузере, из адреса стирается. Данные приходят с сервера только после проверки ключа,
+   в коде страницы и в git их нет. Виды: древо «песочные часы» вокруг выбранного человека, круг рода (потомки или предки),
+   список с поиском и сортировкой, родство двух любых людей с путём по древу, карточка человека. */
+(function () {
+  'use strict';
+  var CFG = {
+    url: 'https://fqaesccccjyubeimurrh.supabase.co',
+    pub: 'sb_publishable_ZqE6ylmGPqtk9J8N93f9Yg_sdGAIMT1',
+    key: 'istok-rod-k', light: 'istok-rod-svet'
+  };
+  var d = document, W = window;
+  var app = $('#app'), main = $('#main'), card = $('#card');
+  var calm = W.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function $(s, r) { return (r || d).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function norm(s) { return String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim(); }
+  function num(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function ic(n) { return '<svg class="ico" aria-hidden="true"><use href="#' + n + '"/></svg>'; }
+  function plural(n, a, b, c) { var m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 12 || h > 14) ? b : c; }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* приватный режим */ } }
+
+  /* ---------- данные ---------- */
+  var ME = null, KEY = '', P = {}, PA = {}, KI = {}, SP = {}, MAR = {}, EV = {}, PL = {}, DOCS = {}, DOCBY = {}, URLS = {}, DI = {}, COMP = {}, IDS = [];
+  var CLAN = null, KOL = {}, BLOOD = {};   /* кабинет рода: родоначальник, колено от него, кровные потомки */
+
+  function getKey() {
+    var m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{20,})/);
+    if (m) { lsSet(CFG.key, m[1]); history.replaceState(null, '', location.pathname + location.search); return m[1]; }
+    return lsGet(CFG.key);
+  }
+  function api(path, body) {
+    return fetch(CFG.url + path, { method: 'POST', headers: { apikey: CFG.pub, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) { var e = new Error(j.message || j.error || ('HTTP ' + r.status)); e.code = j.code; e.status = r.status; throw e; }
+          return j;
+        });
+      });
+  }
+
+  function build(j) {
+    ME = j.me;
+    (j.pl || []).forEach(function (r) { PL[r[0]] = { p: r[1], n: r[2] }; });
+    (j.p || []).forEach(function (r) {
+      P[r[0]] = { id: r[0], x: r[1] || '', s: r[2] || '', b: r[3] || '', n: r[4] || '', o: r[5] || '', t: r[6] || '', ex: r[7] || '', occ: r[8] || '', note: r[9] || '',
+        res: r[10], ph: r[11], live: !!r[12], ey: r[13], hid: !!r[14], ev: [] };
+      if (r[1] === 'f') { P[r[0]].s = fem(P[r[0]].s); P[r[0]].b = fem(P[r[0]].b); }
+      IDS.push(r[0]);
+    });
+    (j.e || []).forEach(function (r) {
+      var e = { id: r[0], t: r[1], d: r[2], m: r[3], y: r[4], d2: r[5], m2: r[6], y2: r[7], q: r[8] || 0, pl: r[9], note: r[10] || '', cause: r[11] || '', occ: r[12] || '', who: r[13] || [] };
+      EV[e.id] = e;
+      var who = e.who.filter(function (w) { return P[w[0]]; });
+      who.forEach(function (w) { P[w[0]].ev.push(e); });
+      var role = function (n) { return who.filter(function (w) { return w[1] === n; }).map(function (w) { return w[0]; }); };
+      if (e.t === 'BIRT') {
+        var f = role(2)[0] || 0, m = role(3)[0] || 0;
+        role(1).forEach(function (c) { P[c].birth = P[c].birth || e; if ((f || m) && !PA[c]) PA[c] = { f: f, m: m }; });
+      } else if (e.t === 'DEAT') {
+        role(4).forEach(function (c) { P[c].death = P[c].death || e; });
+      } else if (e.t === 'CHR' || e.t === 'BAPM') {
+        role(30).concat(role(1)).forEach(function (c) { P[c].chr = P[c].chr || e; });
+      } else if (e.t === 'BURI') {
+        role(36).forEach(function (c) { P[c].buri = P[c].buri || e; });
+      } else if (e.t === 'MARR' || e.t === 'Marriage' || e.t === 'MYHERITAGE:REL_PARTNERS') {
+        var h = role(5).concat(role(26)), w2 = role(6);
+        if (!w2.length && h.length > 1) w2 = h.splice(1);
+        h.forEach(function (a) { w2.forEach(function (b) { mate(a, b, e); }); });
+      }
+    });
+    Object.keys(PA).forEach(function (c) {
+      var a = PA[c]; c = +c;
+      [a.f, a.m].forEach(function (p) { if (p) (KI[p] = KI[p] || []).push(c); });
+      if (a.f && a.m) mate(a.f, a.m, null);
+    });
+    Object.keys(KI).forEach(function (p) { KI[p].sort(function (a, b) { return (by(P[a]) || P[a].ey || 9999) - (by(P[b]) || P[b].ey || 9999); }); });
+    Object.keys(SP).forEach(function (p) {
+      SP[p].sort(function (a, b) { var x = MAR[pair(p, a)], y = MAR[pair(p, b)]; return ((x && x.y) || 9999) - ((y && y.y) || 9999); });
+    });
+    (j.dc || []).forEach(function (r) {
+      DOCS[r[0]] = { id: r[0], w: r[1], h: r[2], who: (r[3] || []).map(function (w) { return w[0]; }) };
+      DOCS[r[0]].who.forEach(function (p) { (DOCBY[p] = DOCBY[p] || []).push(r[0]); });
+    });
+    IDS.forEach(function (id) { var p = P[id]; p.tok = norm([p.s, p.b, p.n, p.o].join(' ')).split(' ').filter(Boolean); if (p.ph && !DOCS[p.ph]) p.ph = null; });
+    /* расстояние от меня по древу (родители, дети, супруги) и связность */
+    var me = ME.person;
+    if (me && P[me]) {
+      var q = [me]; DI[me] = 0;
+      for (var i = 0; i < q.length; i++) { var x = q[i]; near(x).forEach(function (y) { if (DI[y] == null) { DI[y] = DI[x] + 1; q.push(y); } }); }
+    }
+    COMP = DI;
+    CLAN = ME.clan && P[ME.clan.root] ? ME.clan : null;
+    if (CLAN) {
+      var g = [CLAN.root]; KOL[CLAN.root] = 1; BLOOD[CLAN.root] = 1;
+      for (var j = 0; j < g.length; j++) (KI[g[j]] || []).forEach(function (k) { if (KOL[k] == null) { KOL[k] = KOL[g[j]] + 1; BLOOD[k] = 1; g.push(k); } });
+      IDS.forEach(function (id) {
+        if (KOL[id] != null) return;
+        var o = (SP[id] || []).concat((KI[id] || []).map(function (k) { var a = PA[k]; return a.f === id ? a.m : a.f; })).filter(function (m) { return BLOOD[m]; })[0];
+        if (o) KOL[id] = KOL[o];
+      });
+    }
+  }
+  function pair(a, b) { return a < b ? a + '-' + b : b + '-' + a; }
+  function mate(a, b, e) {
+    if (!a || !b || a === b || !P[a] || !P[b]) return;
+    var k = pair(a, b);
+    if (e && !MAR[k]) MAR[k] = e;
+    (SP[a] = SP[a] || []).indexOf(b) < 0 && SP[a].push(b);
+    (SP[b] = SP[b] || []).indexOf(a) < 0 && SP[b].push(a);
+  }
+  function parentsOf(id) { var a = PA[id]; return a ? [a.f, a.m].filter(function (p) { return p && P[p]; }) : []; }
+  function near(id) { return parentsOf(id).concat(KI[id] || [], SP[id] || []); }
+
+  /* ---------- имена и даты ---------- */
+  var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  var MONN = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
+  /* женская форма фамилии, если в древе записана мужская: Барабанщиков → Барабанщикова (только на экране) */
+  function fem(v) {
+    if (!v || / /.test(v)) return v;
+    var up = v === v.toUpperCase() && v !== v.toLowerCase();
+    if (/(ов|ев|ёв|ин|ын)$/i.test(v)) return v + (up ? 'А' : 'а');
+    if (/(ский|цкий)$/i.test(v)) return v.slice(0, -2) + (up ? 'АЯ' : 'ая');
+    return v;
+  }
+  function ini(s) { return (String(s || '').replace(/^[^A-Za-zА-ЯЁа-яё]+/, '').charAt(0) || '?').toUpperCase(); }
+  function given(p) { return [p.n, p.o].filter(Boolean).join(' ') || 'Имя неизвестно'; }
+  function surname(p) { return p.s || p.b || ''; }
+  function full(p) { return [p.n || (p.o ? '' : 'Имя неизвестно'), p.o, surname(p)].filter(Boolean).join(' '); }
+  function listName(p) { return [surname(p), p.n, p.o].filter(Boolean).join(' ') || 'Имя неизвестно'; }
+  function maiden(p) { return p.b && p.b !== p.s ? p.b : ''; }
+  function surLine(p) { var b = maiden(p); return p.s && b ? p.s + ', урожд. ' + b : b ? 'урожд. ' + b : p.s; }
+  function dpart(dd, m, y) { return [dd || '', m ? (dd ? MON[m - 1] : MONN[m - 1]) : '', y || ''].filter(Boolean).join(' '); }
+  function fdate(e) {
+    if (!e) return '';
+    var a = dpart(e.d, e.m, e.y), b = dpart(e.d2, e.m2, e.y2);
+    switch (e.q) {
+      case 1: return a ? 'около ' + a : '';
+      case 2: return a ? 'до ' + a : '';
+      case 3: return a ? 'после ' + a : '';
+      case 4: return 'между ' + a + ' и ' + b;
+      case 8: return a ? 'с ' + a : '';
+      case 10: return 'с ' + a + (b ? ' по ' + b : '');
+      case 7: return a ? a + ' (?)' : '';
+    }
+    return a || b;
+  }
+  function yr(e) { return e ? e.y || e.y2 || null : null; }
+  function ytxt(e) { var y = yr(e); if (!y) return ''; return { 1: '~', 4: '~', 7: '~', 2: 'до ', 3: 'после ' }[e.q] ? { 1: '~', 4: '~', 7: '~', 2: 'до ', 3: 'после ' }[e.q] + y : String(y); }
+  function by(p) { return yr(p.birth) || yr(p.chr); }
+  function life(p) {
+    var b = yr(p.birth) ? ytxt(p.birth) : yr(p.chr) ? ytxt(p.chr) : '';
+    if (p.death) return b || yr(p.death) ? (b || '?') + ' – ' + (yr(p.death) ? ytxt(p.death) : '?') : '';
+    if (b) return p.live ? 'род. ' + b : b + ' – ?';
+    return p.live ? '' : '';
+  }
+  function place(id, long) {
+    var p = PL[id]; if (!p) return '';
+    var up = long && p.p && PL[p.p] ? ', ' + PL[p.p].n : '';
+    return p.n + up;
+  }
+  function bplace(p) { return place(p.birth && p.birth.pl) || place(p.chr && p.chr.pl); }
+
+  /* ---------- родство ---------- */
+  var DEG = ['', 'двоюродн', 'троюродн', 'четвероюродн', 'пятиюродн', 'шестиюродн', 'семиюродн', 'восьмиюродн', 'девятиюродн', 'десятиюродн'];
+  function deg(k, f) { if (!k) return ''; return (DEG[k] || (k + 1) + '-юродн') + (f ? 'ая ' : 'ый '); }
+  function pra(n) { return new Array(n + 1).join('пра'); }
+  function pk(x, m, f) { return x === 'f' ? f : x === 'm' ? m : m + ' или ' + f; }
+  function old(g, x) { return g - 2 <= 4 ? pk(x, pra(g - 2) + 'дед', pra(g - 2) + 'бабушка') : pk(x, 'дед', 'бабушка') + ' (' + (g - 2) + ' раз «пра»)'; }
+  function term(u, dn, x, half) {
+    var f = x === 'f';
+    if (!u && !dn) return 'это вы';
+    if (!dn) return u === 1 ? pk(x, 'отец', 'мать') : old(u, x);
+    if (!u) return dn === 1 ? pk(x, 'сын', 'дочь') : dn <= 6 ? pk(x, pra(dn - 2) + 'внук', pra(dn - 2) + 'внучка') : pk(x, 'внук', 'внучка') + ' (' + (dn - 2) + ' раз «пра»)';
+    var g = u - dn;
+    if (!g) return u === 1 ? (half ? half + (f ? 'ая ' : 'ый ') : '') + pk(x, 'брат', 'сестра') : deg(u - 1, f) + pk(x, 'брат', 'сестра');
+    if (g === 1) return deg(dn - 1, f) + pk(x, 'дядя', 'тётя');
+    if (g > 1) return deg(dn, f) + old(g, x);
+    var h = -g;
+    if (h === 1) return deg(u - 1, f) + pk(x, 'племянник', 'племянница');
+    return deg(u - 1, f) + (h - 2 <= 3 ? pra(h - 2) : '') + pk(x, 'внучатый племянник', 'внучатая племянница') + (h - 2 > 3 ? ' (' + (h - 2) + ' раз «пра»)' : '');
+  }
+  var GEN = { 'отец': 'отца', 'мать': 'матери', 'сын': 'сына', 'дочь': 'дочери', 'брат': 'брата', 'сестра': 'сестры', 'дядя': 'дяди', 'тётя': 'тёти', 'муж': 'мужа', 'жена': 'жены', 'предок': 'предка', 'потомок': 'потомка', 'или': 'или', 'в': 'в' };
+  function gen(s) {
+    return s.split(' ').map(function (w) {
+      if (GEN[w]) return GEN[w];
+      if (/(дед|внук|племянник)$/.test(w)) return w + 'а';
+      if (/ый$/.test(w)) return w.replace(/ый$/, 'ого');
+      if (/ая$/.test(w)) return w.replace(/ая$/, 'ой');
+      if (/(бабушка|внучка)$/.test(w)) return w.replace(/а$/, 'и');
+      if (/ница$/.test(w)) return w.replace(/а$/, 'ы');
+      return w;
+    }).join(' ');
+  }
+  var UPS = {};
+  function ups(id) {
+    if (UPS[id]) return UPS[id];
+    var o = {}, q = [id]; o[id] = { n: 0, c: 0 };
+    for (var i = 0; i < q.length; i++) parentsOf(q[i]).forEach(function (p) { if (!o[p]) { o[p] = { n: o[q[i]].n + 1, c: q[i] }; q.push(p); } });
+    if (Object.keys(UPS).length > 3000) UPS = {};
+    return (UPS[id] = o);
+  }
+  function chain(o, top) { var a = [top], x = top; while (o[x].c) { x = o[x].c; a.push(x); } return a; }   /* от общего предка вниз */
+  function blood(a, b) {
+    var A = ups(a), B = ups(b), best = 0, bs = 1e9, k, s;
+    for (k in A) if (B[k]) { s = A[k].n + B[k].n; if (s < bs) { bs = s; best = +k; } }
+    if (!best) return null;
+    var u = A[best].n, dn = B[best].n, half = '';
+    if (u === 1 && dn === 1) {
+      var pa = PA[a] || {}, pb = PA[b] || {};
+      if (pa.f && pa.m && pb.f && pb.m) half = pa.f === pb.f && pa.m !== pb.m ? 'единокровн' : pa.m === pb.m && pa.f !== pb.f ? 'единоутробн' : '';
+    }
+    var tops = [best], other = parentsOf(A[best].c).filter(function (p) { return p !== best && B[p] && A[p].n === u; });
+    return { u: u, d: dn, top: best, tops: tops.concat(other), path: chain(A, best).reverse().concat(chain(B, best).slice(1)), half: half };
+  }
+  var KC = {};
+  function rel(a, b) {
+    if (!a || !b || !P[a] || !P[b]) return null;
+    var key = a + '>' + b;
+    if (KC[key] !== undefined) return KC[key];
+    var r = calc(a, b);
+    if (Object.keys(KC).length > 20000) KC = {};
+    return (KC[key] = r);
+  }
+  function calc(a, b) {
+    var x = P[b].x, r, best = null;
+    if (a === b) return { w: 'это вы', wm: 'это вы', path: [a], u: 0, d: 0 };
+    r = blood(a, b);
+    if (r) { var w0 = term(r.u, r.d, x, r.half); return { w: w0, wm: mine(w0, x), path: r.path, top: r.top, tops: r.tops, u: r.u, d: r.d, blood: 1 }; }
+    if ((SP[a] || []).indexOf(b) >= 0) return { w: pk(x, 'муж', 'жена'), wm: pk(x, 'ваш муж', 'ваша жена'), path: [a, b], mate: 1 };
+    (SP[b] || []).forEach(function (s) { var q = blood(a, s); if (q && (!best || q.u + q.d < best.q.u + best.q.d)) best = { s: s, q: q }; });
+    if (best) {
+      var t1 = gen(term(best.q.u, best.q.d, P[best.s].x, best.q.half));
+      return { w: pk(x, 'муж', 'жена') + ' ' + t1, wm: pk(x, 'муж', 'жена') + (P[best.s].x === 'f' ? ' вашей ' : ' вашего ') + t1, path: best.q.path.concat(b), top: best.q.top, tops: best.q.tops, u: best.q.u, d: best.q.d, inlaw: 1 };
+    }
+    (SP[a] || []).forEach(function (s) { var q = blood(s, b); if (q && (!best || q.u + q.d < best.q.u + best.q.d)) best = { s: s, q: q }; });
+    if (best) {
+      var t2 = term(best.q.u, best.q.d, x, best.q.half);
+      return { w: t2 + ' ' + pk(P[best.s].x, 'мужа', 'жены'), wm: t2 + (P[best.s].x === 'f' ? ' вашей жены' : ' вашего мужа'), path: [a].concat(best.q.path), top: best.q.top, tops: best.q.tops, inlaw: 1 };
+    }
+    var path = bfs(a, b);
+    return path ? { w: 'родня через браки', wm: 'родня через браки', path: path, far: 1 } : null;
+  }
+  function bfs(a, b) {
+    var from = {}, q = [a]; from[a] = -1;
+    for (var i = 0; i < q.length && i < 9000; i++) {
+      var x = q[i];
+      if (x === b) { var p = [b]; while (from[p[0]] !== -1) p.unshift(from[p[0]]); return p; }
+      near(x).forEach(function (y) { if (from[y] === undefined) { from[y] = x; q.push(y); } });
+    }
+    return null;
+  }
+  function mine(w, x) {   /* «ваш троюродный дед» */
+    if (!w || w === 'это вы') return w || '';
+    if (/ или /.test(w)) return w;
+    var f = /^(мать|дочь|сестра|тётя|жена|.*бабушка|.*внучка|.*племянница|.*ая |.*ая$)/.test(w) || (x === 'f' && !/ или /.test(w));
+    return (f ? 'ваша ' : 'ваш ') + w;
+  }
+  function kinMe(id) { if (!ME.person || !P[ME.person]) return ''; var r = rel(ME.person, id); return r ? r.wm : ''; }
+
+  /* ---------- поиск ---------- */
+  function find(q, lim) {
+    var t = norm(q).split(' ').filter(Boolean), yrs = t.filter(function (w) { return /^\d{3,4}$/.test(w); }).map(Number), words = t.filter(function (w) { return !/^\d+$/.test(w); });
+    if (!t.length) return [];
+    var out = [];
+    IDS.forEach(function (id) {
+      var p = P[id], s = 0, ok = true;
+      for (var i = 0; i < words.length && ok; i++) {
+        var w = words[i], hit = 0;
+        for (var j = 0; j < p.tok.length; j++) { if (p.tok[j] === w) { hit = 3; break; } if (p.tok[j].indexOf(w) === 0) hit = Math.max(hit, 2); }
+        if (!hit) ok = false; else s += hit;
+      }
+      if (!ok) return;
+      if (yrs.length) {
+        var b1 = by(p), d1 = yr(p.death);
+        for (var k = 0; k < yrs.length; k++) { if (yrs[k] === b1 || yrs[k] === d1) s += 3; else if ((b1 && Math.abs(yrs[k] - b1) <= 2) || (d1 && Math.abs(yrs[k] - d1) <= 2)) s += 1; else { ok = false; break; } }
+        if (!ok) return;
+      }
+      if (DI[id] != null) s += 2 - Math.min(2, DI[id] / 10);
+      out.push([s, id]);
+    });
+    out.sort(function (a, b) { return b[0] - a[0] || (by(P[a[1]]) || 9999) - (by(P[b[1]]) || 9999); });
+    return out.slice(0, lim || 12).map(function (o) { return o[1]; });
+  }
+  function hitsBox(input, list, onPick) {
+    var cur = -1, ids = [];
+    function close() { list.hidden = true; input.setAttribute('aria-expanded', 'false'); cur = -1; }
+    function show() {
+      ids = find(input.value, 12);
+      list.innerHTML = ids.length ? ids.map(function (id, i) {
+        var p = P[id], k = kinMe(id);
+        return '<li role="option" id="' + list.id + '-' + i + '" data-id="' + id + '" aria-selected="false"><b>' + esc(full(p)) + '</b><span>' + esc([life(p), bplace(p)].filter(Boolean).join(' · ') || ' ') + '</span>' + (k ? '<em>' + esc(k) + '</em>' : '') + '</li>';
+      }).join('') : (input.value.trim() ? '<li class="rk-none">Никого не нашёл. Попробуйте часть имени или год рождения.</li>' : '');
+      list.hidden = !input.value.trim(); input.setAttribute('aria-expanded', String(!list.hidden)); cur = -1;
+    }
+    function mark(i) {
+      var li = $$('li[data-id]', list); if (!li.length) return;
+      cur = (i + li.length) % li.length;
+      li.forEach(function (x, n) { x.setAttribute('aria-selected', String(n === cur)); });
+      input.setAttribute('aria-activedescendant', li[cur].id); li[cur].scrollIntoView({ block: 'nearest' });
+    }
+    input.addEventListener('input', show);
+    input.addEventListener('focus', function () { if (input.value.trim()) show(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (list.hidden) show(); mark(cur + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark(cur - 1); }
+      else if (e.key === 'Enter') { var li = $$('li[data-id]', list)[cur < 0 ? 0 : cur]; if (li) { e.preventDefault(); close(); onPick(+li.getAttribute('data-id')); } }
+      else if (e.key === 'Escape') { close(); }
+    });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    list.addEventListener('click', function (e) { var li = e.target.closest('li[data-id]'); if (li) { close(); onPick(+li.getAttribute('data-id')); } });
+    input.addEventListener('blur', function () { setTimeout(close, 120); });
+    return { close: close };
+  }
+
+  /* ---------- фото ---------- */
+  var IMG = {};
+  function img(url) {
+    if (!url) return null;
+    var i = IMG[url];
+    if (!i) { i = IMG[url] = new Image(); i.decoding = 'async'; i.onload = function () { kick(); }; i.src = url; }
+    return i.complete && i.naturalWidth ? i : null;
+  }
+  function thumb(p) { var u = p.ph && URLS[p.ph]; return u && u.t ? img(u.t) : null; }
+
+  /* ---------- холст: камера, рисование, пальцы ---------- */
+  var cv = $('#v-cv canvas'), c = cv.getContext('2d'), glow = $('.rk-glow'), tip = $('#tip');
+  var VW = 0, VH = 0, dpr = 1, cam = { x: 0, y: 0, s: 1, o: 0 }, anim = null, raf = 0, light = null, hot = null;
+  var SERIF = '"Brygada 1918", Georgia, serif', SANS = '"Golos Text", "Segoe UI", sans-serif';
+  var TONE = {
+    dark: { card: '#f4ead3', rim: '', shade: 'rgba(0,0,0,.32)', name: '#261b12', sub: '#4c3a29', yr: '#574431', kin: '#9a2c17', wire: '#cbb48a', wa: .5, hl: '#f2b45e', sel: '#ffd796',
+      live: ['#2b2017', '#d48f3d', '#f6edd9', '#d8c7a6', '#f2b45e'], me: ['#f2b45e', '#120e0a', '#3a2a1c'], bg: '#120e0a', btn: ['#33271c', '#efe3c8'], sep: '#120e0a', lab: '#1a120c', hub: '#1a140f', hubt: '#efe3c8', hubs: '#bba98b' },
+    light: { card: '#fffaec', rim: 'rgba(87,68,49,.32)', shade: 'rgba(87,60,30,.16)', name: '#261b12', sub: '#4c3a29', yr: '#574431', kin: '#9a2c17', wire: '#7d6547', wa: .7, hl: '#bf7418', sel: '#9a2c17',
+      live: ['#f1e2bf', '#bf7418', '#261b12', '#574431', '#9a2c17'], me: ['#8a4f0e', '#fffaec', '#fff1d6'], bg: '#efe3c8', btn: ['#e6d6b4', '#261b12'], sep: '#efe3c8', lab: '#1a120c', hub: '#f6edd9', hubt: '#261b12', hubs: '#574431' }
+  };
+  var T = TONE.light;
+  var CW = 214, CH = 96, GX = 24, GY = 78, RH = CH + GY;
+
+  function resize() {
+    var r = cv.getBoundingClientRect(); VW = r.width; VH = r.height; dpr = Math.min(2, W.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(VW * dpr)); cv.height = Math.max(1, Math.round(VH * dpr)); kick();
+  }
+  function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+  function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  var last = 0;
+  function tick(now) {
+    raf = 0; var dt = last ? Math.min(50, now - last) : 16, live = false, k; last = now;
+    var vv = app.getAttribute('data-view');
+    if (!VW || (vv !== 'drevo' && vv !== 'krug')) { last = 0; return; }
+    if (anim) {
+      anim.t = anim.t || now; k = Math.min(1, (now - anim.t) / anim.ms); anim.step(ease(k)); live = true;
+      if (k >= 1) { var e = anim.end; anim = null; if (e) e(); }
+    }
+    if (mode !== 'krug') NODES.forEach(function (n) {
+      if (n.a < 1) { n.a = Math.min(1, n.a + dt / 380); live = true; }
+      var f = calm.matches ? 1 : 1 - Math.pow(.003, dt / 450), dx = n.tx - n.x, dy = n.ty - n.y;
+      if (Math.abs(dx) + Math.abs(dy) > .4) { n.x += dx * f; n.y += dy * f; live = true; } else { n.x = n.tx; n.y = n.ty; }
+    });
+    draw();
+    if (live) { kick(); } else last = 0;
+  }
+  function draw() {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, VW, VH);
+    glow.style.transform = 'translate(' + Math.round(light ? light[0] : VW / 2 + cam.o) + 'px,' + Math.round(light ? light[1] : VH * .45) + 'px)';
+    c.save();
+    c.translate(VW / 2 + cam.o, VH / 2); c.scale(cam.s, cam.s); c.translate(-cam.x, -cam.y);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    if (mode === 'krug') drawKrug(); else drawTree();
+    c.restore();
+    drawMap();
+  }
+  /* карта древа: когда древо шире экрана, внизу полоска со всем древом и рамкой «где вы сейчас»; тянуть или нажать — перейти */
+  var TB = null, MM = null, mmDrag = false;
+  function mapRect() {
+    if (mode !== 'tree' || !TB || !ALL || app.getAttribute('data-view') !== 'drevo') return null;
+    var bw = TB.x1 - TB.x0, bh = TB.y1 - TB.y0;
+    if (bw * cam.s < VW * 1.25 && bh * cam.s < VH * 1.25) return null;
+    var mob = VW <= 760, w = Math.min(VW - (mob ? 84 : 230), 620), h = Math.max(30, Math.min(mob ? 48 : 90, w * bh / bw + 10));
+    var k = Math.min((w - 10) / bw, (h - 10) / bh), x = mob ? 12 : (VW - (card.hidden ? 0 : card.offsetWidth) - w) / 2, y = VH - h - (mob ? 14 : 20);
+    return { x: x, y: y, w: w, h: h, k: k, ox: x + (w - bw * k) / 2 - TB.x0 * k, oy: y + (h - bh * k) / 2 - TB.y0 * k };
+  }
+  function drawMap() {
+    MM = mapRect(); if (!MM) return;
+    var m = MM, dark = T === TONE.dark;
+    c.save();
+    rr(m.x, m.y, m.w, m.h, 8); c.fillStyle = dark ? 'rgba(26,20,15,.92)' : 'rgba(246,237,217,.94)'; c.fill(); c.lineWidth = 1; c.strokeStyle = dark ? 'rgba(239,227,200,.22)' : 'rgba(87,68,49,.3)'; c.stroke();
+    c.save(); rr(m.x, m.y, m.w, m.h, 8); c.clip();
+    var nw = Math.max(1, CW * m.k), nh = Math.max(1.5, CH * m.k);
+    NODES.forEach(function (n) {
+      var me = n.id === ME.person, live = P[n.id].live;
+      c.fillStyle = me ? T.me[0] : sel === n.id ? T.sel : live ? T.live[1] : dark ? '#cbb48a' : '#8a7356';
+      c.fillRect(m.ox + (n.tx - CW / 2) * m.k, m.oy + n.ty * m.k, nw, nh);
+    });
+    var vx0 = cam.x - (VW / 2 + cam.o) / cam.s, vy0 = cam.y - VH / 2 / cam.s;
+    var rx = m.ox + vx0 * m.k, ry = m.oy + vy0 * m.k, rw = VW / cam.s * m.k, rh = VH / cam.s * m.k;
+    c.fillStyle = dark ? 'rgba(242,180,94,.16)' : 'rgba(191,116,24,.14)'; c.fillRect(rx, ry, rw, rh);
+    c.lineWidth = 1.6; c.strokeStyle = T.hl; c.strokeRect(rx, ry, rw, rh);
+    c.restore(); c.restore();
+  }
+  function inMap(p) { return MM && p[0] >= MM.x && p[0] <= MM.x + MM.w && p[1] >= MM.y && p[1] <= MM.y + MM.h; }
+  function mapGo(p) { cam.x = (p[0] - MM.ox) / MM.k; cam.y = (p[1] - MM.oy) / MM.k; anim = null; kick(); }
+  function fly(to, ms, end) {
+    var a = { x: cam.x, y: cam.y, s: cam.s, o: cam.o }; to = Object.assign({ x: a.x, y: a.y, s: a.s, o: side() }, to);
+    if (calm.matches || ms === 0) { Object.assign(cam, to); anim = null; kick(); if (end) end(); return; }
+    anim = { ms: ms || 700, step: function (k) { ['x', 'y', 's', 'o'].forEach(function (i) { cam[i] = a[i] + (to[i] - a[i]) * k; }); }, end: end }; kick();
+  }
+  function side() { return !card.hidden && VW > 760 ? -card.offsetWidth / 2 : 0; }
+  function zoom(k, px, py) {
+    var s = Math.max(.012, Math.min(3, cam.s * k)), x = px == null ? VW / 2 + cam.o : px, y = py == null ? VH / 2 : py;
+    cam.x += (x - VW / 2 - cam.o) * (1 / cam.s - 1 / s); cam.y += (y - VH / 2) * (1 / cam.s - 1 / s); cam.s = s; anim = null; kick();
+  }
+  function world(p) { return [cam.x + (p[0] - VW / 2 - cam.o) / cam.s, cam.y + (p[1] - VH / 2) / cam.s]; }
+  function rr(x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function fit(s, w) {
+    if (c.measureText(s).width <= w) return s;
+    var a = 0, b = s.length;
+    while (a < b) { var m = (a + b + 1) >> 1; if (c.measureText(s.slice(0, m) + '…').width <= w) a = m; else b = m - 1; }
+    return s.slice(0, a).replace(/[\s,]+$/, '') + '…';
+  }
+  function txt(s, x, y, size, w, font, col, align) { c.font = font.replace('#', size + 'px'); c.fillStyle = col; c.textAlign = align || 'left'; c.fillText(fit(s, w), x, y); }
+
+  var pts = {}, drag = null;
+  function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.button) return; anim = null;
+    if (inMap(pos(e))) { mmDrag = true; cv.setPointerCapture(e.pointerId); mapGo(pos(e)); return; }
+    pts[e.pointerId] = pos(e); drag = { m: 0, at: e.timeStamp, v: [0, 0] }; cv.setPointerCapture(e.pointerId); tip.hidden = true;
+  });
+  cv.addEventListener('pointermove', function (e) {
+    var p = pos(e), o = pts[e.pointerId], ks = Object.keys(pts);
+    if (mmDrag) { mapGo(p); return; }
+    if (!o && inMap(p)) { cv.style.cursor = 'pointer'; hot = null; tip.hidden = true; return; }
+    if (!o) {
+      if (e.pointerType === 'mouse') { light = p; var h = hit(p); hot = h; cv.style.cursor = h ? 'pointer' : 'grab'; hover(h, p); kick(); }
+      return;
+    }
+    if (ks.length === 2) {
+      var q = pts[ks[0] == e.pointerId ? ks[1] : ks[0]], a = Math.hypot(o[0] - q[0], o[1] - q[1]), b = Math.hypot(p[0] - q[0], p[1] - q[1]);
+      zoom(b / Math.max(1, a), (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+    }
+    var dx = (p[0] - o[0]) / ks.length, dy = (p[1] - o[1]) / ks.length;
+    drag.m += Math.abs(dx) + Math.abs(dy); drag.v = [dx, dy]; drag.at = e.timeStamp;
+    if (drag.m > 4) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; cv.style.cursor = 'grabbing'; light = e.pointerType === 'mouse' ? p : null; kick(); }
+    pts[e.pointerId] = p;
+  });
+  function up(e) {
+    if (mmDrag) { mmDrag = false; return; }
+    if (!pts[e.pointerId]) return;
+    delete pts[e.pointerId];
+    if (Object.keys(pts).length || !drag) return;
+    if (e.type === 'pointerup' && drag.m < 7) tap(hit(pos(e)), e);
+    else if (e.type === 'pointerup' && e.timeStamp - drag.at < 60 && !calm.matches) {
+      var v = drag.v, x = cam.x, y = cam.y;
+      anim = { ms: 600, step: function (k) { var t = (1 - Math.pow(1 - k, 3)) * 10; cam.x = x - v[0] * t / cam.s; cam.y = y - v[1] * t / cam.s; } }; kick();
+    }
+    drag = null; cv.style.cursor = 'grab';
+  }
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', function () { light = null; hot = null; tip.hidden = true; kick(); });
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e); anim = null; zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0017)), p[0], p[1]); }, { passive: false });
+  var lastTap = { t: 0, id: null };
+  function tap(h, e) {
+    if (!h) { if (!card.hidden) closeCard(); return; }
+    if (h.btn) { h.btn(); return; }
+    var dbl = e.timeStamp - lastTap.t < 380 && lastTap.id === h.id;
+    lastTap = { t: e.timeStamp, id: h.id };
+    if (dbl) { if (mode === 'krug') reroot(h.id); else focusOn(h.id); return; }
+    openCard(h.id);
+  }
+  cv.addEventListener('keydown', function (e) {
+    var k = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (k) { e.preventDefault(); fly({ x: cam.x + k[0] * 200 / cam.s, y: cam.y + k[1] * 200 / cam.s }, 220); }
+    if (e.key === '+' || e.key === '=') zoom(1.25);
+    if (e.key === '-') zoom(.8);
+  });
+  function hit(p) { var w = world(p); return mode === 'krug' ? krHit(w) : treeHit(w); }
+  function hover(h, p) {
+    if (!h || h.btn || mode !== 'krug') { tip.hidden = true; return; }
+    var q = P[h.id], k = kinMe(h.id);
+    tip.innerHTML = '<b>' + esc(full(q)) + '</b>' + esc(life(q) || 'годы неизвестны') + (k ? '<em>' + esc(k) + '</em>' : '');
+    tip.hidden = false;
+    var x = Math.min(p[0] + 16, VW - tip.offsetWidth - 8), y = Math.min(p[1] + 16, VH - tip.offsetHeight - 8);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+
+  /* ---------- древо «песочные часы» ---------- */
+  var mode = 'tree', focus = 0, sel = 0, HL = null, PATH = null;
+  var NODES = [], NK = {}, EDGES = [], BTNS = [], ROW0 = {}, exU = {}, exD = {}, UP = 4, DOWN = 3, ALL = false;
+  function famsOf(id) {
+    var byM = {}, out = [];
+    (SP[id] || []).forEach(function (m) { byM[m] = { m: m, k: [] }; out.push(byM[m]); });
+    (KI[id] || []).forEach(function (k) {
+      var a = PA[k], o = a.f === id ? a.m : a.f; o = o && P[o] ? o : 0;
+      if (!byM[o]) { byM[o] = { m: o, k: [] }; out.push(byM[o]); }
+      byM[o].k.push(k);
+    });
+    return out;
+  }
+  function upTree(id, left, seen) {
+    var n = { id: id, ps: [], more: 0, dup: !!seen[id] };
+    if (n.dup) return n;
+    seen[id] = 1;
+    var pa = parentsOf(id);
+    if (!pa.length) return n;
+    if (left <= 0 && !exU[id] && !ALL) { n.more = pa.length; return n; }
+    var L = left > 0 ? left : 3;
+    n.ps = pa.map(function (p) { return upTree(p, L - 1, seen); });
+    return n;
+  }
+  function upW(n) { if (!n.ps.length) return (n.w = CW); var w = 0; n.ps.forEach(function (q, i) { w += upW(q) + (i ? GX : 0); }); return (n.w = Math.max(CW, w)); }
+  function downTree(id, left, seen) {
+    var n = { id: id, mates: [], fams: [], more: 0 };
+    seen[id] = 1;
+    var fs = famsOf(id);
+    n.mates = fs.filter(function (f) { return f.m && !seen[f.m]; }).map(function (f) { return f.m; });
+    n.mates.forEach(function (m) { seen[m] = 1; });
+    var kids = 0; fs.forEach(function (f) { kids += f.k.length; });
+    if (!kids) return n;
+    if (left <= 0 && !exD[id] && !ALL) { n.more = kids; return n; }
+    var L = left > 0 ? left : 2;
+    n.fams = fs.map(function (f) { return { m: n.mates.indexOf(f.m) >= 0 ? f.m : 0, k: f.k.filter(function (k) { return !seen[k]; }).map(function (k) { return downTree(k, L - 1, seen); }) }; }).filter(function (f) { return f.k.length; });
+    return n;
+  }
+  function unitW(n) { return CW * (1 + n.mates.length) + GX * n.mates.length; }
+  function downW(n) { var kw = 0, i = 0; n.fams.forEach(function (f) { f.k.forEach(function (q) { kw += downW(q) + (i++ ? GX : 0); }); }); return (n.w = Math.max(unitW(n), kw)); }
+  function add(id, x, row, o) {
+    var k = String(id), i = 1; while (NK[k]) k = id + '#' + (++i);
+    var old = OLD[k] || (i === 1 && OLD[String(id)]), n = Object.assign({ k: k, id: id, tx: x, ty: row * RH, x: old ? old.x : x, y: old ? old.y : row * RH, a: old ? old.a : 0 }, o || {});
+    NODES.push(n); NK[k] = n; return k;
+  }
+  function placeUp(n, cx, row, kidKeys) {
+    if (!n.ps.length) return;
+    var tot = n.ps.reduce(function (s, q) { return s + q.w; }, 0) + GX * (n.ps.length - 1), x = cx - tot / 2, keys = [];
+    n.ps.forEach(function (q) {
+      var k = add(q.id, x + q.w / 2, row, q.dup ? { dup: 1 } : { mu: q.more });
+      keys.push(k); placeUp(q, x + q.w / 2, row - 1, [k]); x += q.w + GX;
+    });
+    if (keys.length === 2) EDGES.push({ t: 'pair', a: keys[0], b: keys[1] });
+    EDGES.push({ t: 'kids', p: keys, c: kidKeys });
+  }
+  function placeDown(n, cx, row, selfKey) {
+    var order = n.mates.length > 1 ? [n.mates[1], n.id, n.mates[0]].concat(n.mates.slice(2)) : [n.id].concat(n.mates);
+    var uw = unitW(n), x = cx - uw / 2, keys = {};
+    order.forEach(function (id) {
+      keys[id] = id === n.id && selfKey ? selfKey : add(id, x + CW / 2, row, id === n.id ? { md: n.more } : { mate: 1 });
+      if (id === n.id && selfKey) { NK[selfKey].tx = x + CW / 2; if (n.more) NK[selfKey].md = n.more; }
+      x += CW + GX;
+    });
+    n.mates.forEach(function (m) { EDGES.push({ t: 'pair', a: keys[n.id], b: keys[m] }); });
+    var kw = 0, i = 0; n.fams.forEach(function (f) { f.k.forEach(function (q) { kw += q.w + (i++ ? GX : 0); }); });
+    x = cx - kw / 2;
+    n.fams.forEach(function (f) {
+      var ck = [];
+      f.k.forEach(function (q) { var k = add(q.id, x + q.w / 2, row + 1, {}); ck.push(k); placeDown(q, x + q.w / 2, row + 1, k); x += q.w + GX; });
+      EDGES.push({ t: 'kids', p: f.m ? [keys[n.id], keys[f.m]] : [keys[n.id]], c: ck });
+    });
+    return keys;
+  }
+  var OLD = {};
+  function layoutTree() {
+    OLD = NK; NODES = []; NK = {}; EDGES = []; HL = null; mode = 'tree';
+    var f = focus, seen = {};
+    var dn = downTree(f, DOWN, seen); downW(dn);
+    var fk = add(f, 0, 0, { focus: 1 });
+    var keys = placeDown(dn, 0, 0, fk);
+    /* братья и сёстры: старшие слева, младшие справа */
+    var pa = PA[f], sib = [];
+    if (pa) sib = ((pa.f && KI[pa.f]) || (pa.m && KI[pa.m]) || []).filter(function (k) { var q = PA[k]; return k !== f && q && q.f === pa.f && q.m === pa.m && !NK[String(k)]; });
+    var xs = Object.keys(keys).map(function (id) { return NK[keys[id]].tx; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+    var fy = by(P[f]) || P[f].ey || 0, older = sib.filter(function (k) { return (by(P[k]) || P[k].ey || 0) <= fy; }), younger = sib.filter(function (k) { return older.indexOf(k) < 0; });
+    var sk = [], x = lo;
+    older.slice().reverse().forEach(function (k) { x -= CW + GX; sk.unshift(add(k, x, 0, { sib: 1, md: (KI[k] || []).length ? -(KI[k] || []).length : 0 })); });
+    sk.push(fk); x = hi;
+    younger.forEach(function (k) { x += CW + GX; sk.push(add(k, x, 0, { sib: 1, md: (KI[k] || []).length ? -(KI[k] || []).length : 0 })); });
+    var up = upTree(f, UP, {}); upW(up);
+    var fx = NK[fk].tx, kidsKeys = sk;
+    if (up.ps.length) placeUp(up, fx, -1, kidsKeys);
+    else if (up.more) NK[fk].mu = up.more;
+    ROW0 = { lo: NK[sk[0]].tx, hi: NK[sk[sk.length - 1]].tx };
+    BTNS = [];
+    NODES.forEach(function (n) {
+      if (n.mu) BTNS.push({ x: n.tx, y: n.ty - 24, n: n, up: 1, run: function () { exU[n.id] = 1; layoutTree(); } });
+      if (n.md) BTNS.push({ x: n.tx, y: n.ty + CH + 24, n: n, cnt: Math.abs(n.md), run: n.md < 0 ? function () { focusOn(n.id); } : function () { exD[n.id] = 1; layoutTree(); } });
+    });
+    if (PATH) markPath(PATH);
+    TB = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+    NODES.forEach(function (n) { TB.x0 = Math.min(TB.x0, n.tx - CW / 2); TB.x1 = Math.max(TB.x1, n.tx + CW / 2); TB.y0 = Math.min(TB.y0, n.ty - 40); TB.y1 = Math.max(TB.y1, n.ty + CH + 40); });
+    setWhere(); legend(); kick();
+  }
+  function layoutPath(path) {
+    OLD = NK; NODES = []; NK = {}; EDGES = []; BTNS = []; mode = 'path';
+    var x = 0, row = 0, prev = null, keys = [], wentDown = false;
+    path.forEach(function (id, i) {
+      if (i) {
+        var a = path[i - 1];
+        if (parentsOf(a).indexOf(id) >= 0) { row -= 1; if (wentDown) x += CW + GX * 2; }
+        else if ((KI[a] || []).indexOf(id) >= 0) { row += 1; if (!wentDown && i > 1 && parentsOf(path[i - 2]).indexOf(a) >= 0) x += CW + GX * 2; wentDown = true; }
+        else { x += CW + GX; }
+      }
+      var k = add(id, x, row, {}); keys.push(k);
+      if (prev) {
+        var A = NK[prev], B = NK[k];
+        if (A.ty === B.ty) EDGES.push({ t: 'pair', a: prev, b: k });
+        else if (A.ty < B.ty) EDGES.push({ t: 'kids', p: [prev], c: [k] });
+        else EDGES.push({ t: 'kids', p: [k], c: [prev] });
+      }
+      prev = k;
+    });
+    HL = {}; keys.forEach(function (k) { HL[k] = 1; });
+    setWhere(); legend(); kick();
+  }
+  function markPath(path) { HL = {}; path.forEach(function (id) { if (NK[String(id)]) HL[String(id)] = 1; }); }
+  function treeHit(w) {
+    var i, b, n;
+    for (i = 0; i < BTNS.length; i++) { b = BTNS[i]; if (b.w && Math.abs(w[0] - b.x) < Math.max(b.w / 2 + 4, 22 / cam.s) && Math.abs(w[1] - b.y) < Math.max(b.h / 2 + 4, 20 / cam.s)) return { btn: b.run }; }
+    for (i = NODES.length - 1; i >= 0; i--) { n = NODES[i]; if (Math.abs(w[0] - n.x) < CW / 2 + 3 && w[1] > n.y - 3 && w[1] < n.y + CH + 3) return { id: n.id, k: n.k }; }
+    return null;
+  }
+  function line(a, col, w, al) {
+    c.beginPath();
+    a.forEach(function (p, i) {
+      if (!i) c.moveTo(p[0], p[1]);
+      else if (i < a.length - 1) c.arcTo(p[0], p[1], a[i + 1][0], a[i + 1][1], Math.max(0.1, Math.min(12, Math.abs(a[i + 1][0] - p[0]) / 2 || 12, Math.abs(p[0] - a[i - 1][0]) / 2 || 12)));
+      else c.lineTo(p[0], p[1]);
+    });
+    c.globalAlpha = al; c.lineWidth = w; c.strokeStyle = col; c.stroke(); c.globalAlpha = 1;
+  }
+  function drawTree() {
+    var x0 = cam.x - (VW / 2 + cam.o) / cam.s, x1 = x0 + VW / cam.s, y0 = cam.y - VH / 2 / cam.s, y1 = y0 + VH / cam.s, bright = [];
+    EDGES.forEach(function (e) {
+      if (e.t === 'pair') {
+        var a = NK[e.a], b = NK[e.b]; if (!a || !b) return;
+        if (a.x > b.x) { var t = a; a = b; b = t; }
+        var on = HL && HL[a.k] && HL[b.k], pts2 = [[a.x + CW / 2, a.y + CH / 2], [b.x - CW / 2, b.y + CH / 2]];
+        if (on) bright.push([pts2, Math.min(a.a, b.a)]); else line(pts2, T.wire, 2, Math.min(a.a, b.a) * (T.wa + .15));
+        return;
+      }
+      var ps = e.p.map(function (k) { return NK[k]; }).filter(Boolean), ks = e.c.map(function (k) { return NK[k]; }).filter(Boolean);
+      if (!ps.length || !ks.length) return;
+      var sx, sy, top = Math.min.apply(null, ks.map(function (n) { return n.y; }));
+      if (ps.length === 2) { var l = ps[0].x < ps[1].x ? ps[0] : ps[1], r = l === ps[0] ? ps[1] : ps[0]; sx = (l.x + CW / 2 + r.x - CW / 2) / 2; sy = l.y + CH / 2; }
+      else { sx = ps[0].x; sy = ps[0].y + CH; }
+      var bus = top - GY / 2;
+      ks.forEach(function (n) {
+        var al = Math.min(n.a, ps[0].a), on = HL && HL[n.k] && ps.some(function (p) { return HL[p.k]; });
+        var pts2 = Math.abs(n.x - sx) < 1.5 ? [[sx, sy], [n.x, n.y]] : [[sx, sy], [sx, bus], [n.x, bus], [n.x, n.y]];
+        if (on) bright.push([pts2, al]); else line(pts2, T.wire, 2, al * T.wa);
+      });
+    });
+    bright.forEach(function (b) { if (T === TONE.dark) line(b[0], T.hl, 12, b[1] * .14); line(b[0], T.hl, 4, b[1]); });
+    NODES.forEach(function (n) { if (n.x + CW > x0 && n.x - CW < x1 && n.y + CH + 30 > y0 && n.y - 30 < y1) drawCard(n); });
+    var bk = Math.max(1, Math.min(2, 1 / cam.s));   /* при отдалении кнопки не мельчают: на экране около 26 точек */
+    BTNS.forEach(function (b) {
+      var n = b.n; if (n.a < .3) return;
+      c.globalAlpha = n.a;
+      var lab = b.up ? '▲' : '▼ ' + b.cnt, w = (b.up ? 32 : Math.max(46, 24 + 8 * String(b.cnt).length)) * bk, h = 26 * bk, top = b.up ? n.y - 10 - h : n.y + CH + 10;
+      b.x = n.x; b.y = top + h / 2; b.w = w; b.h = h;
+      rr(b.x - w / 2, top, w, h, h / 2); c.fillStyle = T.btn[0]; c.fill(); c.lineWidth = 1.2 * bk; c.strokeStyle = T.wire; c.stroke();
+      txt(lab, b.x, top + h * .68, 12.5 * bk, w, '600 # ' + SANS, T.btn[1], 'center');
+      c.globalAlpha = 1;
+    });
+  }
+  function drawCard(n) {
+    var p = P[n.id], x = n.x - CW / 2, y = n.y, me = n.id === ME.person, live = p.live && !me, s = cam.s, lod = s >= .6 ? 3 : s >= .4 ? 2 : s >= .15 ? 1 : s >= .06 ? 0 : -1, far = lod < 3, k;
+    c.globalAlpha = n.a;
+    var bg = me ? T.me[0] : live ? T.live[0] : T.card, fg = me ? T.me[1] : live ? T.live[2] : T.name, sub = me ? T.me[1] : live ? T.live[3] : T.sub;
+    if (!far && !live) { c.fillStyle = T.shade; rr(x + 3, y + 7, CW - 6, CH, 9); c.fill(); }
+    rr(x, y, CW, CH, 7); c.fillStyle = bg; c.fill();
+    if (live) { c.lineWidth = 1.5; c.strokeStyle = T.live[1]; c.stroke(); }
+    else if (T.rim && !me) { c.lineWidth = 1.1; c.strokeStyle = T.rim; c.stroke(); }
+    if (n.dup) { c.setLineDash([5, 4]); c.lineWidth = 1.6; c.strokeStyle = T.wire; c.stroke(); c.setLineDash([]); }
+    if (far) {
+      /* издали подписи крупнее: чем дальше, тем меньше строк, но имя видно почти до самого общего вида */
+      if (lod >= 0) {
+        var nm = p.n || (p.o ? '' : '?'), yrs = life(p) || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : '');
+        var L2 = lod === 2 ? [[nm, 1, '600 # ' + SERIF, fg], [surname(p), .8, '400 # ' + SERIF, sub], [yrs, .72, '400 # ' + SANS, sub]]
+          : lod === 1 ? [[nm, 1, '600 # ' + SERIF, fg], [yrs, .74, '400 # ' + SANS, sub]] : [[nm, 1, '600 # ' + SERIF, fg]];
+        L2 = L2.filter(function (l) { return l[0]; });
+        var wsum = L2.reduce(function (a, l) { return a + l[1] * 1.16; }, 0), base = Math.min(13 / s, (CH - 18) / wsum, lod === 0 ? 46 : 99);
+        var yy = y + (CH - base * wsum) / 2;
+        L2.forEach(function (l) { var fs = base * l[1]; yy += fs * 1.16; txt(l[0], n.x, yy - fs * .26, fs, CW - 14, l[2], l[3], 'center'); });
+      }
+    } else {
+      var im = thumb(p), tx = x + 14, tw = CW - 26;
+      if (p.ph) {
+        c.save(); rr(x + 8, y + 8, CH - 16, CH - 16, 5); c.clip();
+        if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = Math.min(iw, ih); c.drawImage(im, (iw - z) / 2, (ih - z) / 2, z, z, x + 8, y + 8, CH - 16, CH - 16); }
+        else { c.fillStyle = live ? '#3a2c20' : '#e2d1ae'; c.fillRect(x + 8, y + 8, CH - 16, CH - 16); }
+        c.restore();
+        tx = x + CH + 2; tw = CW - CH - 10;
+      }
+      txt(given(p), tx, y + 27, 17, tw, '600 # ' + SERIF, fg);
+      txt(surLine(p) || ' ', tx, y + 46, 14, tw, '400 # ' + SERIF, sub);
+      txt([life(p), place(p.birth && p.birth.pl)].filter(Boolean).join(' · ') || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : 'годы неизвестны'), tx, y + 65, 12.5, tw, '400 # ' + SANS, sub);
+      k = me ? 'это вы' : kinMe(n.id);
+      if (k) txt(k, tx, y + 84, 13, tw, 'italic 400 # ' + SERIF, me ? T.me[1] : live ? T.live[4] : T.kin);
+    }
+    if (sel === n.id || (hot && hot.k === n.k)) {
+      rr(x - 5, y - 5, CW + 10, CH + 10, 11); c.lineWidth = sel === n.id ? 3.5 : 2; c.globalAlpha = n.a * (sel === n.id ? 1 : .55); c.strokeStyle = T.sel; c.stroke();
+    } else if (HL && HL[n.k]) { rr(x - 4, y - 4, CW + 8, CH + 8, 10); c.lineWidth = 2.5; c.strokeStyle = T.hl; c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  function focusOn(id, keep) {
+    if (!P[id]) return;
+    focus = id; PATH = keep ? PATH : null;
+    if (app.getAttribute('data-view') !== 'drevo') setView('drevo', true);
+    layoutTree();
+    var n = NK[String(id)];
+    fly({ x: n.tx, y: n.ty + CH / 2 - (VW <= 760 && !card.hidden ? -VH * .2 / cam.s : 0), s: Math.max(cam.s, .75) }, 750);
+    hash();
+  }
+  function fitAll(ms, min) {
+    var xs = [], ys = [];
+    if (mode === 'krug') { if (!KR) return; var R = KR.R + 20; xs = [-R, R]; ys = [-R, R]; }
+    else NODES.forEach(function (n) { xs.push(n.tx - CW / 2, n.tx + CW / 2); ys.push(n.ty - 40, n.ty + CH + 40); });
+    if (!xs.length) return;
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var w = VW - (!card.hidden && VW > 760 ? card.offsetWidth : 0) - 40, h = VH - (VW <= 760 ? 110 : 120);
+    var s = Math.max(min || .06, Math.min(1, w / (x1 - x0), h / (y1 - y0)));
+    fly({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 - (VW <= 760 ? 10 : 30) / s, s: s }, ms == null ? 800 : ms);
+  }
+
+  /* ---------- круг рода ---------- */
+  var KR = null, krMode = 'down', krRoot = 0, KD = 12, KUP = 8;
+  var TRUNK = '#bfae8e', PAL = ['#d39a55', '#9aa66a', '#c47a62', '#8ea0b4', '#cdb06a', '#a98ab0', '#6fa195', '#bb8b5c', '#c9a487', '#8f9f7e'];
+  function mix(a, b, t) {
+    var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
+    var r = Math.round((A >> 16) * (1 - t) + (B >> 16) * t), g = Math.round((A >> 8 & 255) * (1 - t) + (B >> 8 & 255) * t), bl = Math.round((A & 255) * (1 - t) + (B & 255) * t);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+  }
+  function krBuild() {
+    var nodes = [], R0 = 118, RW = krMode === 'down' ? 132 : 120, maxD = 0, mineSet = {};
+    if (ME.person && P[ME.person]) { var A = ups(ME.person); Object.keys(A).forEach(function (k) { mineSet[k] = 1; }); }
+    if (krMode === 'down') {
+      var seen = {};
+      var rec = function (id, dep) {
+        seen[id] = 1; var n = { id: id, d: dep, k: [] };
+        if (dep < KD) (KI[id] || []).forEach(function (k) { if (!seen[k]) n.k.push(rec(k, dep + 1)); });
+        n.w = n.k.length ? n.k.reduce(function (s, q) { return s + q.w; }, 0) : 1;
+        return n;
+      };
+      var root = rec(krRoot, 0);
+      var put = function (n, a0, a1, col) {
+        if (n.d) { nodes.push({ id: n.id, d: n.d, a0: a0, a1: a1, col: col }); maxD = Math.max(maxD, n.d); }
+        /* цвет даём там, где род по-настоящему ветвится: пока один ребёнок несёт почти всех, ствол остаётся нейтральным */
+        var a = a0, big = 0, ci = 0;
+        n.k.forEach(function (q) { big = Math.max(big, q.w); });
+        var fork = !col && n.k.length > 1 && big / n.w < .8;
+        n.k.forEach(function (q) {
+          var span = (a1 - a0) * q.w / n.w, cq = col;
+          if (!col && n.k.length > 1) cq = fork || q.w !== big ? PAL[ci++ % PAL.length] : null;
+          put(q, a, a + span, cq); a += span;
+        });
+      };
+      put(root, -Math.PI / 2, Math.PI * 1.5, null);
+    } else {
+      var rec2 = function (id, dep, a0, a1, col) {
+        if (dep) { nodes.push({ id: id, d: dep, a0: a0, a1: a1, col: col }); maxD = Math.max(maxD, dep); }
+        if (dep >= KUP) return;
+        var a = PA[id]; if (!a) return;
+        var mid = (a0 + a1) / 2;
+        if (a.f && P[a.f]) rec2(a.f, dep + 1, a0, mid, dep === 1 ? PAL[col === PAL[0] ? 0 : 2] : dep === 0 ? PAL[0] : col);
+        if (a.m && P[a.m]) rec2(a.m, dep + 1, mid, a1, dep === 1 ? PAL[col === PAL[0] ? 1 : 3] : dep === 0 ? PAL[2] : col);
+      };
+      rec2(krRoot, 0, -Math.PI, Math.PI, PAL[0]);
+    }
+    nodes.forEach(function (n) { n.r0 = R0 + (n.d - 1) * RW; n.r1 = n.r0 + RW - 3; n.mine = !!mineSet[n.id] || n.id === ME.person; });
+    return { nodes: nodes, R0: R0, RW: RW, R: R0 + maxD * RW, maxD: maxD, count: nodes.length };
+  }
+  function layoutKrug() {
+    mode = 'krug'; KR = krBuild(); NODES = []; NK = {}; EDGES = []; BTNS = [];
+    setWhere(); legend(); krBar(); kick();
+  }
+  function reroot(id) { if (!P[id]) return; krRoot = id; if (app.getAttribute('data-view') !== 'krug') setView('krug', true); layoutKrug(); fitAll(); hash(); }
+  function lum(h) { var v = parseInt(h.slice(1), 16); return (.299 * (v >> 16) + .587 * (v >> 8 & 255) + .114 * (v & 255)) / 255; }
+  function drawKrug() {
+    if (!KR) return;
+    var s = cam.s, ns = KR.nodes, i, n, dark = T === TONE.dark;
+    for (i = 0; i < ns.length; i++) {
+      n = ns[i];
+      var span = n.a1 - n.a0, gap = Math.min(.0035, span * .08);
+      c.beginPath(); c.arc(0, 0, n.r1, n.a0 + gap, n.a1 - gap); c.arc(0, 0, n.r0, n.a1 - gap, n.a0 + gap, true); c.closePath();
+      var col = mix(n.col || TRUNK, dark ? '#120e0a' : '#fffaec', Math.min(.5, (n.d - 1) * .045));
+      n.fill = col;
+      c.fillStyle = col; c.fill();
+      if (sel === n.id || (hot && hot.id === n.id)) { c.lineWidth = (sel === n.id ? 4 : 2.5) / Math.max(.6, s); c.strokeStyle = T.sel; c.stroke(); }
+      else if (n.mine && !(krMode === 'up' && krRoot === ME.person)) { c.lineWidth = 3 / Math.max(.6, s); c.strokeStyle = dark ? '#ffd796' : '#9a2c17'; c.stroke(); }
+      if (P[n.id].live) { c.beginPath(); c.arc(0, 0, n.r1 - 5, n.a0 + gap * 2, n.a1 - gap * 2); c.lineWidth = 3; c.strokeStyle = dark ? '#2b2017' : '#574431'; c.stroke(); }
+    }
+    for (i = 0; i < ns.length; i++) {
+      n = ns[i];
+      var mid = (n.a0 + n.a1) / 2, rm = (n.r0 + n.r1) / 2, arc = (n.a1 - n.a0) * rm, ring = n.r1 - n.r0, q = P[n.id];
+      var ink = lum(n.fill) < .5 ? '#f6edd9' : '#1a120c', ink2 = lum(n.fill) < .5 ? '#e2d1ae' : '#3b2b1d';
+      var big = Math.min(26, ring * .2), nm = given(q);
+      c.font = '600 ' + big + 'px ' + SERIF;
+      var tw = Math.min(c.measureText(nm).width, ring * 2.6);
+      if (arc > tw + 30 && big * s >= 5) {   /* широкий сектор: подпись поперёк радиуса, крупно */
+        c.save(); c.rotate(mid); c.translate(rm, 0); c.rotate(Math.sin(mid) > 0 ? -Math.PI / 2 : Math.PI / 2);
+        txt(nm, 0, -big * .1, big, Math.min(arc - 20, ring * 2.6), '600 # ' + SERIF, ink, 'center');
+        txt([surname(q), life(q)].filter(Boolean).join(', '), 0, big * 1.05, big * .62, Math.min(arc - 20, ring * 2.6), '400 # ' + SANS, ink2, 'center');
+        c.restore();
+        continue;
+      }
+      var fs = Math.min(15, arc * .62), len = ring - 16;
+      if (fs * s < 5.5) continue;
+      var flip = Math.cos(mid) < 0;
+      c.save(); c.rotate(mid); if (flip) c.rotate(Math.PI);
+      var x = flip ? -(n.r0 + 8) : n.r0 + 8, al = flip ? 'right' : 'left';
+      var two = arc > fs * 2.3 && fs >= 9;
+      txt((q.n || '?') + (q.o && len > 120 ? ' ' + q.o : ''), x, two ? -fs * .15 : fs * .36, fs, len, '600 # ' + SERIF, ink, al);
+      if (two) txt(life(q) || surname(q), x, fs * 1.05, fs * .78, len, '400 # ' + SANS, ink2, al);
+      c.restore();
+    }
+    /* середина: от кого круг */
+    var r = KR.R0 - 8, p = P[krRoot];
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = T.hub; c.fill(); c.lineWidth = 2; c.strokeStyle = dark ? 'rgba(242,180,94,.55)' : 'rgba(191,116,24,.6)'; c.stroke();
+    var im = thumb(p), ty = 6;
+    if (im) {
+      c.save(); c.beginPath(); c.arc(0, -r * .38, r * .36, 0, Math.PI * 2); c.clip();
+      var iw = im.naturalWidth, ih = im.naturalHeight, z = Math.min(iw, ih); c.drawImage(im, (iw - z) / 2, (ih - z) / 2, z, z, -r * .36, -r * .74, r * .72, r * .72); c.restore();
+      ty = r * .2;
+    }
+    txt(given(p), 0, ty, 17, r * 1.7, '600 # ' + SERIF, T.hubt, 'center');
+    txt(surname(p), 0, ty + 20, 14, r * 1.6, '400 # ' + SERIF, T.hubs, 'center');
+    txt(life(p), 0, ty + 39, 12.5, r * 1.6, '400 # ' + SANS, T.hubs, 'center');
+  }
+  function krHit(w) {
+    if (!KR) return null;
+    var r = Math.hypot(w[0], w[1]), a = Math.atan2(w[1], w[0]);
+    if (r < KR.R0 - 8) return { id: krRoot };
+    var dep = Math.floor((r - KR.R0) / KR.RW) + 1;
+    for (var i = 0; i < KR.nodes.length; i++) {
+      var n = KR.nodes[i]; if (n.d !== dep) continue;
+      var x = a; while (x < n.a0) x += Math.PI * 2; while (x > n.a0 + Math.PI * 2) x -= Math.PI * 2;
+      if (x >= n.a0 && x <= n.a1 && r >= n.r0 && r <= n.r1 + 3) return { id: n.id };
+    }
+    return null;
+  }
+  var CHIPS = null;
+  function chips() {
+    if (CHIPS) return CHIPS;
+    if (CLAN) { var rs = surname(P[CLAN.root]).replace(/(ов|ев|ин|ын)а$/, '$1'); return (CHIPS = [{ label: /(ов|ев|ин|ын)$/.test(rs) ? rs + 'ы' : rs || 'Род', id: CLAN.root }]); }
+    CHIPS = [];
+    var me = ME.person; if (!me || !P[me]) return CHIPS;
+    var A = ups(me), groups = {};
+    Object.keys(A).forEach(function (k) {
+      var p = P[k]; if (p.x !== 'm' || +k === me) return;
+      var s = (p.b || p.s || '').replace(/(ов|ев|ин|ын)а$/, '$1'); if (!s) return;
+      var g = groups[s] || (groups[s] = { s: s, n: 0, top: +k });
+      g.n++; if (A[k].n > A[g.top].n) g.top = +k;
+    });
+    var MAIN = ['Барабанщиков', 'Тупиков', 'Колмогоров'];
+    CHIPS = Object.keys(groups).map(function (s) { return groups[s]; }).sort(function (a, b) {
+      var ia = MAIN.indexOf(a.s), ib = MAIN.indexOf(b.s); if (ia >= 0 || ib >= 0) return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); return b.n - a.n;
+    }).slice(0, 8).map(function (g) { return { label: /(ов|ев|ин|ын)$/.test(g.s) ? g.s + 'ы' : g.s, id: g.top }; });
+    return CHIPS;
+  }
+  function krBar() {
+    var bar = $('#kr-bar'), ch = chips();
+    bar.hidden = false;
+    bar.innerHTML = '<div class="rk-seg" role="group" aria-label="Что показать"><button type="button" data-km="down" aria-pressed="' + (krMode === 'down') + '">Потомки</button><button type="button" data-km="up" aria-pressed="' + (krMode === 'up') + '">Предки</button></div>' +
+      (krMode === 'down' ? '<span>от</span>' + ch.map(function (g) { return '<button type="button" class="rk-chip" data-kr="' + g.id + '" aria-pressed="' + (g.id === krRoot) + '" title="' + esc(full(P[g.id])) + '">' + esc(g.label) + '</button>'; }).join('') : '');
+  }
+  $('#kr-bar').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-km')) {
+      krMode = b.getAttribute('data-km');
+      if (krMode === 'up') krRoot = sel || ME.person || krRoot; else if (!chips().some(function (g) { return g.id === krRoot; }) && !KI[krRoot]) krRoot = (chips()[0] || {}).id || krRoot;
+      layoutKrug(); fitAll(); hash();
+    } else if (b.hasAttribute('data-kr')) { krRoot = +b.getAttribute('data-kr'); layoutKrug(); fitAll(); hash(); }
+  });
+
+  function setWhere() {
+    var w = $('#where'), p;
+    if (mode === 'krug' && KR) {
+      p = P[krRoot];
+      w.innerHTML = '<b>' + (krMode === 'down' ? 'Потомки: ' : 'Предки: ') + esc(full(p)) + '</b><span>' + num(KR.count) + ' ' + plural(KR.count, 'человек', 'человека', 'человек') + ', ' + KR.maxD + ' ' + plural(KR.maxD, 'поколение', 'поколения', 'поколений') + '.<i class="rk-hint"> Нажмите — карточка, дважды — круг от этого человека.</i></span>';
+    } else if (mode === 'path' && PATH) {
+      w.innerHTML = '<b>Путь родства: ' + esc(given(P[PATH[0]])) + ' → ' + esc(given(P[PATH[PATH.length - 1]])) + '</b><span>' + (PATH.length - 1) + ' ' + plural(PATH.length - 1, 'шаг', 'шага', 'шагов') + ' по древу.</span>' +
+        '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="path-off">Вернуться к древу</button></span>';
+      var b = $('#path-off', w); if (b) b.addEventListener('click', function () { PATH = null; focusOn(focus || PATH0); });
+    } else if (P[focus]) {
+      p = P[focus];
+      var cnt = NODES.length, atRoot = CLAN && focus === CLAN.root;
+      w.innerHTML = '<b>' + (atRoot ? esc(CLAN.name) + ': ' : '') + esc(full(p)) + '</b><span>' +
+        (ALL ? 'Раскрыты все ветви: ' + num(cnt) + ' ' + plural(cnt, 'человек', 'человека', 'человек') + '.' : '<i class="rk-hint">Нажмите на человека, чтобы открыть карточку. Двойное нажатие ставит его в центр, ▲ и ▼ раскрывают ветви.</i>') + '</span>' +
+        '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="all-tg">' + (ALL ? 'Свернуть' : 'Раскрыть всех') + '</button>' +
+        (CLAN && !atRoot ? '<button type="button" class="rk-btn is-line" id="to-root">К родоначальнику</button>' : '') + '</span>';
+      var tr = $('#to-root', w); if (tr) tr.addEventListener('click', function () { focusOn(CLAN.root); });
+      $('#all-tg', w).addEventListener('click', function () {
+        ALL = !ALL; if (!ALL) { exU = {}; exD = {}; }
+        layoutTree();
+        if (!ALL) { fitAll(900, VW <= 760 ? .42 : .5); return; }
+        var f = NK[String(focus)], s2 = Math.max(.24, Math.min(.62, (VH - (VW <= 760 ? 150 : 190)) / (TB.y1 - TB.y0)));
+        fly({ x: f ? f.tx : (TB.x0 + TB.x1) / 2, y: (TB.y0 + TB.y1) / 2 - (VW <= 760 ? 20 : 30) / s2, s: s2 }, 900);
+      });
+    }
+  }
+  var PATH0 = 0;
+  function legend() {
+    var L = $('#legend');
+    if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + (T === TONE.dark ? '#ffd796' : '#9a2c17') + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
+    else L.innerHTML = '<span><i style="background:' + T.card + '"></i>умершие</span><span><i style="background:' + T.live[0] + ';box-shadow:inset 0 0 0 1.5px ' + T.live[1] + '"></i>живые</span><span><i style="background:' + T.me[0] + '"></i>вы</span>';
+  }
+
+  /* ---------- список ---------- */
+  /* Таблица людей: панель фильтров (пол, жизнь, фамилия, годы рождения и смерти, возраст, колено, место, фото),
+     сортировка по любому столбцу, разделители групп (колено, буква, десятилетие), виртуальная прокрутка. */
+  var LS0 = { q: '', sex: '', st: '', kind: '', sur: '', b0: '', b1: '', bnone: false, d0: '', d1: '', a0: '', a1: '', pl: '', g0: '', g1: '', pic: false, note: false, mine: false };
+  var LS = Object.assign({ sort: 'name', dir: 1 }, LS0), ROWS = [], ITEMS = [], TOPS = [], RH2 = 58, RHG = 40;
+  var coll = new Intl.Collator('ru');
+  var ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+  function surKey(v) { return String(v || '').replace(/(ов|ев|ёв|ин|ын)а$/i, '$1').replace(/(ск|цк)ая$/i, '$1ий'); }
+  function surPl(v) { return /(ов|ев|ёв|ин|ын)$/i.test(v) ? v + 'ы' : /(ский|цкий)$/i.test(v) ? v.slice(0, -2) + 'ие' : v; }
+  function ageOf(p) {
+    var b = p.birth && yr(p.birth) ? p.birth : p.chr && yr(p.chr) ? p.chr : null, e = p.death;
+    if (!b || (e && !yr(e)) || (!e && !p.live)) return null;
+    var now = new Date(), y2 = e ? yr(e) : now.getFullYear(), m2 = e ? e.m : now.getMonth() + 1, d2 = e ? e.d : now.getDate();
+    var a = y2 - yr(b);
+    if (b.m && m2 && (m2 < b.m || (m2 === b.m && b.d && d2 && d2 < b.d))) a--;
+    if (a < 0 || a > 115) return null;
+    return { a: a, ap: !b.m || !!(e && !e.m) || !!b.q || !!(e && e.q), live: !e };
+  }
+  function ageTxt(g) { return g ? (g.ap ? '~' : '') + g.a + ' ' + plural(g.a, 'год', 'года', 'лет') : ''; }
+  function dshort(e) { return e ? fdate(e) || (yr(e) ? ytxt(e) : '') : ''; }
+  function places(p) { return [p.birth && p.birth.pl, p.chr && p.chr.pl, p.death && p.death.pl, p.buri && p.buri.pl, p.res].filter(Boolean); }
+  function kol(id) { return KOL[id] == null ? null : KOL[id]; }
+  function genTxt(g) { return g == null ? '' : ROMAN[g] || String(g); }
+
+  function listInit() {
+    var cnt = {}, pc = {}, gmax = 0;
+    IDS.forEach(function (id) {
+      var p = P[id];
+      [p.s, p.b].filter(Boolean).map(surKey).filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (v) { cnt[v] = (cnt[v] || 0) + 1; });
+      places(p).forEach(function (pl) { var n = PL[pl] && PL[pl].n; if (n) pc[n] = (pc[n] || 0) + 1; });
+      if (KOL[id] > gmax) gmax = KOL[id];
+    });
+    var surs = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a] || coll.compare(a, b); });
+    var pls = Object.keys(pc).sort(function (a, b) { return pc[b] - pc[a]; }).slice(0, 400);
+    var seg = function (g, opts) { return '<div class="rk-seg rk-seg-f" role="group" data-g="' + g + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (LS[g] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; };
+    var rng = function (a, b, ph1, ph2) { return '<div class="rk-rng"><input type="number" inputmode="numeric" data-f="' + a + '" placeholder="' + (ph1 || 'от') + '" aria-label="от"><i>–</i><input type="number" inputmode="numeric" data-f="' + b + '" placeholder="' + (ph2 || 'до') + '" aria-label="до"></div>'; };
+    var gopt = function () { var o = '<option value="">—</option>'; for (var i = 1; i <= gmax; i++) o += '<option value="' + i + '">' + ROMAN[i] + '</option>'; return o; };
+    $('#fp').innerHTML =
+      '<div class="rk-fp-top"><b>Фильтры</b><button type="button" class="rk-lnk" data-reset>Сбросить всё</button><button type="button" class="rk-icon rk-fp-x" data-fp-close aria-label="Закрыть фильтры">' + ic('i-x') + '</button></div>' +
+      '<div class="rk-fp-in">' +
+      '<label class="rk-fl"><span>Имя, фамилия или год</span><input type="search" id="lq" data-f="q" placeholder="Например, Яков 1860" autocomplete="off"></label>' +
+      '<div class="rk-fl"><span>Пол</span>' + seg('sex', [['', 'Все'], ['m', 'Мужчины'], ['f', 'Женщины']]) + '</div>' +
+      '<div class="rk-fl"><span>Жизнь</span>' + seg('st', [['', 'Все'], ['live', 'В живых'], ['dead', 'Умершие']]) + '</div>' +
+      (CLAN ? '<div class="rk-fl"><span>В роду</span>' + seg('kind', [['', 'Все'], ['blood', 'По крови'], ['spouse', 'Супруги']]) + '</div>' : '') +
+      '<label class="rk-fl"><span>Фамилия, в том числе девичья</span><select data-f="sur"><option value="">Любая</option>' + surs.map(function (v) { return '<option value="' + esc(v) + '">' + esc(surPl(v)) + ' · ' + cnt[v] + '</option>'; }).join('') + '</select></label>' +
+      '<div class="rk-fl"><span>Год рождения</span>' + rng('b0', 'b1') + '<label class="rk-check"><input type="checkbox" data-f="bnone">только без года рождения</label></div>' +
+      '<div class="rk-fl"><span>Год смерти</span>' + rng('d0', 'd1') + '</div>' +
+      '<div class="rk-fl"><span>Возраст, лет</span>' + rng('a0', 'a1') + '<small>сколько прожил, а у живых — сколько исполнилось</small></div>' +
+      (CLAN ? '<div class="rk-fl"><span>Колено от родоначальника</span><div class="rk-rng"><select data-f="g0" aria-label="с колена">' + gopt() + '</select><i>–</i><select data-f="g1" aria-label="по колено">' + gopt() + '</select></div></div>' : '') +
+      '<label class="rk-fl"><span>Место</span><input type="search" data-f="pl" list="pl-list" placeholder="село, город" autocomplete="off"><datalist id="pl-list">' + pls.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('') + '</datalist><small>где родился, крестился, жил, умер или похоронен</small></label>' +
+      '<div class="rk-fl"><span>Ещё</span><label class="rk-check"><input type="checkbox" data-f="pic">есть фото</label><label class="rk-check"><input type="checkbox" data-f="note">есть комментарий</label>' +
+      (CLAN ? '' : '<label class="rk-check"><input type="checkbox" data-f="mine">связаны со мной</label>') + '</div>' +
+      '</div>' +
+      '<div class="rk-fp-foot"><button type="button" class="rk-btn" data-fp-close id="fp-show">Показать</button></div>';
+    var COLS = [['name', 'Человек'], ['birth', 'Рождение'], ['death', 'Смерть'], ['age', 'Возраст']].concat(CLAN ? [['gen', 'Колено']] : []).concat([['kin', CLAN ? 'Кем приходится вам' : 'Кем приходится вам']]);
+    $('#thead').innerHTML = COLS.map(function (c2) { return '<button type="button" data-sort="' + c2[0] + '">' + c2[1] + '</button>'; }).join('');
+    $('#lsort').innerHTML = COLS.map(function (c2) { return '<option value="' + c2[0] + '">' + c2[1].replace('Человек', 'Фамилия, имя') + '</option>'; }).join('');
+    $('#v-spisok').classList.toggle('has-gen', !!CLAN);
+    if (CLAN) LS.sort = 'gen';
+
+    var t, fp = $('#fp');
+    fp.addEventListener('input', function (e) {
+      var f = e.target.getAttribute('data-f'); if (!f) return;
+      clearTimeout(t); t = setTimeout(function () { LS[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; listRun(); }, e.target.type === 'checkbox' || e.target.tagName === 'SELECT' ? 0 : 160);
+    });
+    fp.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'), g = b && b.parentNode.getAttribute('data-g');
+      if (g) { LS[g] = b.getAttribute('data-v'); $$('button', b.parentNode).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); listRun(); return; }
+      if (e.target.closest('[data-reset]')) { listReset(); return; }
+      if (e.target.closest('[data-fp-close]')) fpOpen(false);
+    });
+    $('#fp-open').addEventListener('click', function () { fpOpen(!$('#v-spisok').classList.contains('fp-on')); });
+    $('#lact').addEventListener('click', function (e) { var b = e.target.closest('[data-clear]'); if (!b) return; b.getAttribute('data-clear').split(',').forEach(function (k) { LS[k] = LS0[k]; }); listSync(); listRun(); });
+    $('#thead').addEventListener('click', function (e) { var b = e.target.closest('[data-sort]'); if (!b) return; var s2 = b.getAttribute('data-sort'); LS.dir = LS.sort === s2 ? -LS.dir : 1; LS.sort = s2; listRun(); });
+    $('#lsort').addEventListener('change', function (e) { LS.sort = e.target.value; LS.dir = 1; listRun(); });
+    $('#tbody').addEventListener('scroll', listPaint);
+    $('#rows').addEventListener('click', function (e) { var r = e.target.closest('[data-id]'); if (r) openCard(+r.getAttribute('data-id')); });
+    $('#rows').addEventListener('dblclick', function (e) { var r = e.target.closest('[data-id]'); if (r) focusOn(+r.getAttribute('data-id')); });
+    $('#rows').addEventListener('keydown', function (e) {
+      var r = e.target.closest('.rk-row[data-id]'); if (!r) return;
+      var id = +r.getAttribute('data-id');
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard(id, false, true); return; }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      var j = ITEMS.indexOf(id), st = e.key === 'ArrowDown' ? 1 : -1;
+      do { j += st; } while (j >= 0 && j < ITEMS.length && typeof ITEMS[j] === 'object');
+      if (j < 0 || j >= ITEMS.length) return;
+      var box = $('#tbody');
+      if (TOPS[j] < box.scrollTop + RHG) box.scrollTop = TOPS[j] - RHG; else if (TOPS[j] + RH2 > box.scrollTop + box.clientHeight) box.scrollTop = TOPS[j] + RH2 - box.clientHeight;
+      listPaint(); var el = $('#rows .rk-row[data-id="' + ITEMS[j] + '"]'); if (el) el.focus({ preventScroll: true });
+    });
+  }
+  function fpOpen(on, fromPop) {
+    if ($('#v-spisok').classList.contains('fp-on') === on) return;
+    $('#v-spisok').classList.toggle('fp-on', on); $('#fp-open').setAttribute('aria-expanded', String(on));
+    if (on) { var i = $('#lq'); if (i && W.innerWidth > 760) i.focus(); }
+    if (!fromPop && W.innerWidth <= 760) { if (on) layerOn('fp'); else layerOff(); }
+  }
+  function listReset() { var s0 = LS.sort, d0 = LS.dir; LS = Object.assign({ sort: s0, dir: d0 }, LS0); listSync(); listRun(); }
+  function listSync() {   /* поля панели по состоянию LS */
+    $$('#fp [data-f]').forEach(function (el) { var f = el.getAttribute('data-f'); if (el.type === 'checkbox') el.checked = !!LS[f]; else el.value = LS[f] || ''; });
+    $$('#fp [data-g]').forEach(function (g) { $$('button', g).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === LS[g.getAttribute('data-g')])); }); });
+  }
+  function nv(v) { return v === '' || v == null || isNaN(+v) ? null : +v; }
+  function junk(id) { return /^[А-ЯЁA-Z]/i.test(listName(P[id])) && !/^\d/.test(P[id].n) ? 0 : 1; }
+  function listRun() {
+    var hit = null;
+    if (LS.q.trim()) { hit = {}; find(LS.q, 100000).forEach(function (id, i) { hit[id] = i + 1; }); }
+    var b0 = nv(LS.b0), b1 = nv(LS.b1), d0 = nv(LS.d0), d1 = nv(LS.d1), a0 = nv(LS.a0), a1 = nv(LS.a1), g0 = nv(LS.g0), g1 = nv(LS.g1), pl = norm(LS.pl);
+    var ids = IDS.filter(function (id) {
+      var p = P[id];
+      if (hit && !hit[id]) return false;
+      if (LS.sex && p.x !== LS.sex) return false;
+      if (LS.st === 'live' && !p.live) return false;
+      if (LS.st === 'dead' && p.live) return false;
+      if (LS.kind === 'blood' && !BLOOD[id]) return false;
+      if (LS.kind === 'spouse' && BLOOD[id]) return false;
+      if (LS.sur && surKey(p.s) !== LS.sur && surKey(p.b) !== LS.sur) return false;
+      var y = by(p);
+      if (LS.bnone) { if (y) return false; }
+      else if ((b0 != null || b1 != null) && (!y || (b0 != null && y < b0) || (b1 != null && y > b1))) return false;
+      if (d0 != null || d1 != null) { var dy = yr(p.death); if (!dy || (d0 != null && dy < d0) || (d1 != null && dy > d1)) return false; }
+      if (a0 != null || a1 != null) { var ag = ageOf(p); if (!ag || (a0 != null && ag.a < a0) || (a1 != null && ag.a > a1)) return false; }
+      if (g0 != null || g1 != null) { var gg = kol(id); if (gg == null || (g0 != null && gg < g0) || (g1 != null && gg > g1)) return false; }
+      if (pl && !places(p).some(function (x) { return PL[x] && norm(PL[x].n).indexOf(pl) >= 0; })) return false;
+      if (LS.pic && !p.ph) return false;
+      if (LS.note && !p.note) return false;
+      if (LS.mine && DI[id] == null) return false;
+      return true;
+    });
+    /* сортировка: неизвестное всегда в конце, в какую сторону ни сортируй */
+    var dir = LS.dir, byName = function (a, b) { return junk(a) - junk(b) || coll.compare(listName(P[a]), listName(P[b])); };
+    var val = {
+      name: null,
+      birth: function (id) { var e = P[id].birth && yr(P[id].birth) ? P[id].birth : P[id].chr; return e && yr(e) ? yr(e) * 400 + (e.m || 0) * 32 + (e.d || 0) : null; },
+      death: function (id) { var e = P[id].death; return e && yr(e) ? yr(e) * 400 + (e.m || 0) * 32 + (e.d || 0) : null; },
+      age: function (id) { var g = ageOf(P[id]); return g ? g.a : null; },
+      gen: function (id) { var g = kol(id); return g == null ? null : g * 1e6 + (BLOOD[id] ? 0 : 1) * 1e5 + (by(P[id]) || 9999); },
+      kin: function (id) { return id === ME.person ? -1 : DI[id] == null ? null : DI[id]; }
+    }[LS.sort];
+    if (val) {
+      var V = {}; ids.forEach(function (id) { V[id] = val(id); });
+      ids.sort(function (a, b) { var x = V[a], y = V[b]; if (x == null || y == null) return (x == null) - (y == null) || byName(a, b); return dir * (x - y) || byName(a, b); });
+    } else if (hit && LS.dir === 1) ids.sort(function (a, b) { return hit[a] - hit[b]; });   /* с поиском — сначала самые точные совпадения */
+    else ids.sort(function (a, b) { return junk(a) - junk(b) || dir * coll.compare(listName(P[a]), listName(P[b])); });
+    ROWS = ids;
+    var SC = {};   /* большие фамилии получают свой разделитель, остальные идут по букве */
+    if (LS.sort === 'name') ids.forEach(function (id) { var k = surKey(surname(P[id])); SC[k] = (SC[k] || 0) + 1; });
+    /* группы */
+    var grp = {
+      name: hit && LS.dir === 1 ? null : function (id) { if (junk(id)) return 'Без фамилии и имени'; var k = surKey(surname(P[id])); return k && SC[k] >= 12 ? surPl(k) : listName(P[id]).charAt(0).toUpperCase(); },
+      birth: function (id) { var y = by(P[id]); return y ? Math.floor(y / 10) * 10 + '-е' : 'Год рождения неизвестен'; },
+      death: function (id) { var p = P[id], y = yr(p.death); return y ? Math.floor(y / 10) * 10 + '-е' : p.live ? 'В живых' : 'Год смерти неизвестен'; },
+      age: function (id) { var g = ageOf(P[id]); return g ? (g.a < 10 ? 'До 10 лет' : Math.floor(g.a / 10) * 10 + '–' + (Math.floor(g.a / 10) * 10 + 9) + ' лет') : 'Возраст неизвестен'; },
+      gen: function (id) { var g = kol(id); return g == null ? 'Вне рода' : 'Колено ' + genTxt(g); },
+      kin: null
+    }[LS.sort];
+    RH2 = W.innerWidth <= 760 ? 78 : 58;
+    ITEMS = []; TOPS = []; var top = 0, cur = null, gi = null;
+    ids.forEach(function (id) {
+      if (grp) {
+        var gname = grp(id);
+        if (gname !== cur) { cur = gname; gi = { h: gname, n: 0, y0: 9999, y1: 0 }; ITEMS.push(gi); TOPS.push(top); top += RHG; }
+        gi.n++; var y = by(P[id]); if (y) { gi.y0 = Math.min(gi.y0, y); gi.y1 = Math.max(gi.y1, y); }
+      }
+      ITEMS.push(id); TOPS.push(top); top += RH2;
+    });
+    TOPS.push(top);
+    $$('#thead [data-sort]').forEach(function (b) { b.setAttribute('aria-sort', b.getAttribute('data-sort') === LS.sort ? (LS.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+    $('#lsort').value = LS.sort;
+    var nf = listActive();
+    $('#lcount').innerHTML = (nf ? 'Найдено <b>' + num(ids.length) + '</b> из ' : 'Всего <b>') + num(IDS.length) + (nf ? '' : '</b>') + ' ' + (nf ? 'человек' : plural(IDS.length, 'человек', 'человека', 'человек'));
+    $('#rows').style.height = top + 'px';
+    $('#tbody').scrollTop = 0;
+    listPaint();
+  }
+  function listActive() {   /* плашки включённых фильтров над таблицей */
+    var A = [], r = function (a, b, s1) { var x = nv(LS[a]), y = nv(LS[b]); return x != null && y != null ? x + '–' + y + s1 : x != null ? 'от ' + x + s1 : y != null ? 'до ' + y + s1 : ''; };
+    if (LS.q.trim()) A.push(['«' + LS.q.trim() + '»', 'q']);
+    if (LS.sex) A.push([LS.sex === 'm' ? 'мужчины' : 'женщины', 'sex']);
+    if (LS.st) A.push([LS.st === 'live' ? 'в живых' : 'умершие', 'st']);
+    if (LS.kind) A.push([LS.kind === 'blood' ? 'по крови' : 'вошли в род', 'kind']);
+    if (LS.sur) A.push([surPl(LS.sur), 'sur']);
+    if (LS.bnone) A.push(['без года рождения', 'bnone']); else if (r('b0', 'b1', '')) A.push(['рожд. ' + r('b0', 'b1', ''), 'b0,b1']);
+    if (r('d0', 'd1', '')) A.push(['смерть ' + r('d0', 'd1', ''), 'd0,d1']);
+    if (r('a0', 'a1', '')) A.push(['возраст ' + r('a0', 'a1', ' лет'), 'a0,a1']);
+    if (nv(LS.g0) != null || nv(LS.g1) != null) A.push(['колено ' + (nv(LS.g0) != null ? genTxt(+LS.g0) : '…') + '–' + (nv(LS.g1) != null ? genTxt(+LS.g1) : '…'), 'g0,g1']);
+    if (LS.pl.trim()) A.push(['место: ' + LS.pl.trim(), 'pl']);
+    if (LS.pic) A.push(['есть фото', 'pic']);
+    if (LS.note) A.push(['есть комментарий', 'note']);
+    if (LS.mine) A.push(['связаны со мной', 'mine']);
+    $('#lact').innerHTML = A.map(function (a) { return '<button type="button" class="rk-chip rk-chip-x" data-clear="' + a[1] + '" title="Убрать">' + esc(a[0]) + '<span aria-hidden="true">×</span></button>'; }).join('') + (A.length > 1 ? '<button type="button" class="rk-lnk" data-clear="' + Object.keys(LS0).join(',') + '">сбросить</button>' : '');
+    $('#fcount').textContent = A.length ? ' · ' + A.length : '';
+    var sh = $('#fp-show'); if (sh) sh.textContent = ROWS.length ? 'Показать список · ' + num(ROWS.length) : 'Никого не нашлось';
+    return A.length;
+  }
+  function listAt(y) { var lo = 0, hi = ITEMS.length - 1; while (lo < hi) { var m = (lo + hi + 1) >> 1; if (TOPS[m] <= y) lo = m; else hi = m - 1; } return lo; }
+  function avatar(p) {
+    var u = p.ph && URLS[p.ph] && URLS[p.ph].t, cls = 'rk-av' + (p.live ? ' is-live' : '') + (p.x === 'f' ? ' is-f' : '');
+    return u ? '<span class="' + cls + '" style="background-image:url(&quot;' + esc(u) + '&quot;)"></span>' : '<span class="' + cls + '">' + esc(ini(p.n || p.s)) + '</span>';
+  }
+  function listPaint() {
+    var box = $('#tbody'), top = box.scrollTop, h = box.clientHeight, out = [];
+    if (!ITEMS.length) { $('#rows').innerHTML = '<p class="rk-empty">Никого не нашёл. Уберите часть фильтров или поищите по году рождения.</p>'; return; }
+    var fe = d.activeElement, fid = fe && fe.classList && fe.classList.contains('rk-row') ? fe.getAttribute('data-id') : null;
+    var a = Math.max(0, listAt(top) - 6), b = Math.min(ITEMS.length, listAt(top + h) + 8), mob = W.innerWidth <= 760;
+    for (var i = a; i < b; i++) {
+      var it = ITEMS[i];
+      if (typeof it === 'object') {
+        out.push('<div class="rk-grp" style="transform:translateY(' + TOPS[i] + 'px)"><b>' + esc(it.h) + '</b><span>' + num(it.n) + ' ' + plural(it.n, 'человек', 'человека', 'человек') + (it.y1 && LS.sort === 'gen' ? ' · родились ' + (it.y0 === it.y1 ? 'в ' + it.y0 : it.y0 + '–' + it.y1) : '') + '</span></div>');
+        continue;
+      }
+      var id = it, p = P[id], ag = ageOf(p), mdn = maiden(p) && p.s ? 'урожд. ' + maiden(p) : '';
+      var sub = [mdn, CLAN && !BLOOD[id] && KOL[id] != null ? (p.x === 'f' ? 'вошла в род' : 'вошёл в род') : '', p.occ].filter(Boolean).join(' · ');
+      var bd = dshort(p.birth) || dshort(p.chr), bp = bplace(p);
+      var dd = p.death ? dshort(p.death) : p.live ? (p.x === 'f' ? 'жива' : 'жив') : '', dp = p.death ? place(p.death.pl) || place(p.buri && p.buri.pl) || p.death.cause : '';
+      var kin = id === ME.person ? 'это вы' : kinMe(id);
+      if (mob) {
+        out.push('<div class="rk-row" data-id="' + id + '" style="transform:translateY(' + TOPS[i] + 'px)" role="button" tabindex="0">' + avatar(p) +
+          '<div class="rk-c-who"><b>' + esc(listName(p)) + '</b><small>' + esc([life(p) || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : ''), ageTxt(ag), CLAN && KOL[id] != null ? genTxt(KOL[id]) + ' кол.' : ''].filter(Boolean).join(' · ')) + '</small>' +
+          (kin ? '<em>' + esc(kin) + '</em>' : '') + '</div></div>');
+        continue;
+      }
+      out.push('<div class="rk-row' + (id === sel ? ' is-sel' : '') + '" data-id="' + id + '" style="transform:translateY(' + TOPS[i] + 'px)" role="button" tabindex="0">' +
+        '<div class="rk-c-who">' + avatar(p) + '<div><b>' + esc(listName(p)) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div></div>' +
+        '<div class="rk-c-d">' + (bd ? '<span>' + esc(bd) + '</span>' : '<span class="rk-none">—</span>') + (bp ? '<small>' + esc(bp) + '</small>' : '') + '</div>' +
+        '<div class="rk-c-d">' + (dd ? '<span' + (p.live ? ' class="rk-alive"' : '') + '>' + esc(dd) + '</span>' : '<span class="rk-none">' + (p.death ? (p.x === 'f' ? 'умерла, год неизвестен' : 'умер, год неизвестен') : '—') + '</span>') + (dp ? '<small>' + esc(dp) + '</small>' : '') + '</div>' +
+        '<div class="rk-c-n' + (ag && ag.live ? ' rk-alive' : '') + '">' + (ag ? esc(ageTxt(ag)) : '<span class="rk-none">—</span>') + '</div>' +
+        (CLAN ? '<div class="rk-c-g">' + (KOL[id] != null ? '<span>' + genTxt(KOL[id]) + '</span>' : '') + '</div>' : '') +
+        '<div class="rk-c-k">' + (kin ? '<em>' + esc(kin) + '</em>' : '') + '</div></div>');
+    }
+    $('#rows').innerHTML = out.join('');
+    if (fid) { var re = $('#rows .rk-row[data-id="' + fid + '"]'); if (re) re.focus({ preventScroll: true }); }
+  }
+  function listScrollTo(id) { var i = ITEMS.indexOf(id); if (i >= 0) $('#tbody').scrollTop = Math.max(0, TOPS[i] - 120); }
+
+  /* ---------- родство ---------- */
+  var KA = 0, KB = 0;
+  function kinInit() {
+    hitsBox($('#ka'), $('#ka-hits'), function (id) { KA = id; kinRun(); });
+    hitsBox($('#kb'), $('#kb-hits'), function (id) { KB = id; kinRun(); });
+    $('#kin-swap').addEventListener('click', function () { var t = KA; KA = KB; KB = t; kinRun(); });
+  }
+  function kinRun() {
+    $('#ka').value = KA ? full(P[KA]) + (KA === ME.person ? ' (вы)' : '') : '';
+    $('#kb').value = KB ? full(P[KB]) + (KB === ME.person ? ' (вы)' : '') : '';
+    var out = $('#kin-out');
+    if (!KA || !KB) { out.innerHTML = ''; return; }
+    var r = rel(KA, KB), b = P[KB], a = P[KA];
+    if (!r) { out.innerHTML = '<div class="rk-answer"><p class="rk-big">Связи не нашёл</p><p>' + esc(full(b)) + ' и ' + esc(full(a)) + ' в древе не связаны ни кровью, ни браками. Возможно, связь ещё не внесена.</p></div>'; hash(); return; }
+    var w = KA === ME.person ? r.wm : r.w;
+    var tops = (r.tops || []).filter(function (t) { return P[t]; });
+    var html = '<div class="rk-answer"><p><b>' + esc(full(b)) + '</b> для <b>' + esc(full(a)) + (KA === ME.person ? ' (вы)' : '') + '</b>:</p><p class="rk-big">' + esc(w) + '</p>';
+    var you = KA === ME.person;
+    if (r.blood && !r.d) html += '<p>Прямая линия: ' + r.u + ' ' + plural(r.u, 'поколение', 'поколения', 'поколений') + ' вверх от ' + (you ? 'вас' : esc(given(a))) + '.</p>';
+    else if (r.blood && !r.u) html += '<p>Прямая линия: ' + r.d + ' ' + plural(r.d, 'поколение', 'поколения', 'поколений') + ' вниз от ' + (you ? 'вас' : esc(given(a))) + '.</p>';
+    else if (tops.length) {
+      html += '<p>Общ' + (tops.length > 1 ? 'ие предки' : 'ий предок') + ': <b>' + tops.map(function (t) { return esc(full(P[t])) + (life(P[t]) ? ' (' + esc(life(P[t])) + ')' : ''); }).join(' и ') + '</b></p>';
+      if (r.u != null) html += '<p>До ' + (tops.length > 1 ? 'них' : 'него') + ' ' + r.u + ' ' + plural(r.u, 'поколение', 'поколения', 'поколений') + ' вверх от ' + (you ? 'вас' : 'первого') + ' и ' + r.d + ' от второго.</p>';
+    }
+    if (r.far) html += '<p>Кровного родства в древе нет, связь идёт через браки.</p>';
+    html += '<ol class="rk-steps">' + r.path.map(function (id) {
+      var q = P[id], k = id === KA ? (KA === ME.person ? 'вы' : '') : (KA === ME.person ? kinMe(id) : (rel(KA, id) || {}).w);
+      return '<li' + (tops.indexOf(id) >= 0 ? ' class="is-top"' : '') + '><div><button type="button" data-open="' + id + '">' + esc(full(q)) + '</button><span>' + esc(life(q)) + '</span>' + (k ? '<i>' + esc(k) + '</i>' : '') + '</div></li>';
+    }).join('') + '</ol>';
+    html += '<div class="rk-act"><button type="button" class="rk-btn" id="kin-show">Показать путь на древе</button><button type="button" class="rk-btn is-line" data-open="' + KB + '">Карточка: ' + esc(given(b)) + '</button></div></div>';
+    out.innerHTML = html;
+    $('#kin-show').addEventListener('click', function () { showPath(r.path); });
+    hash();
+  }
+  $('#v-rodstvo').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) openCard(+b.getAttribute('data-open')); });
+  function showPath(path) {
+    PATH = path; PATH0 = focus || path[0];
+    setView('drevo', true); closeCard(true);
+    layoutPath(path); fitAll(); hash();
+  }
+  function kinWith(a, b) { if (W.innerWidth <= 760) closeCard(true); KA = a; KB = b; setView('rodstvo', true); kinRun(); if (!KB) setTimeout(function () { $('#kb').focus(); }, 50); }
+
+  /* ---------- карточка ---------- */
+  var EVN = { BIRT: 'Рождение', DEAT: 'Смерть', MARR: 'Брак', DIV: 'Развод', CHR: 'Крещение', BAPM: 'Крещение', BURI: 'Погребение', RESI: 'Проживание', OCCU: 'Занятие', EDUC: 'Образование', ADOP: 'Усыновление',
+    EMIG: 'Эмиграция', IMMI: 'Иммиграция', NATU: 'Подданство', CONF: 'Конфирмация', FCOM: 'Первое причастие', ORDN: 'Посвящение', BLES: 'Благословение', CHRA: 'Крещение взрослым',
+    'Military Service': 'Военная служба', 'Military Enlistment': 'Призыв', 'Military Discharge': 'Демобилизация', 'Military Promotion': 'Повышение в звании', Move: 'Переезд', Settlement: 'Поселение',
+    Hospitalization: 'Госпитализация', Illness: 'Болезнь', 'Death of Spouse': 'Смерть супруга', Separation: 'Расставание', Marriage: 'Брак', 'Language spoken': 'Язык', 'Alternate Baptism': 'Крещение (другая запись)',
+    'MYHERITAGE:REL_PARTNERS': 'Пара', 'MYHERITAGE:REL_FRIENDS': 'Друзья', 'MYHERITAGE:REL_UNKNOWN': 'Связь' };
+  var MAINROLE = { 1: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 26: 1, 30: 1, 36: 1 };
+  function lnk(id, extra) { var q = P[id]; return '<li><button type="button" data-open="' + id + '"><b>' + esc(full(q)) + '</b><span>' + esc(life(q)) + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '</button></li>'; }
+  var RET = null, RETID = null;
+  function openCard(id, fromPop, kbd) {
+    if (!P[id]) return;
+    if (card.hidden) { RET = kbd ? d.activeElement : null; RETID = RET && RET.getAttribute('data-id'); }
+    sel = id; var p = P[id], k = kinMe(id), ph = p.ph && URLS[p.ph];
+    var pa = parentsOf(id), fams = famsOf(id), sib = [];
+    var a = PA[id]; if (a) sib = ((a.f && KI[a.f]) || (a.m && KI[a.m]) || []).filter(function (x) { var q = PA[x]; return x !== id && q && (q.f === a.f || q.m === a.m) && (q.f === a.f && q.m === a.m); });
+    var evs = p.ev.filter(function (e) { return e.who.some(function (w) { return w[0] === id && MAINROLE[w[1]]; }) && (e.y || e.y2 || e.pl || e.note || e.cause || e.occ || e.who.some(function (w) { return w[1] === 31 || w[1] === 32; })); });
+    var god = p.ev.filter(function (e) { return e.who.some(function (w) { return w[0] === id && (w[1] === 31 || w[1] === 32); }); });
+    evs.sort(function (x, y) { return (x.y || x.y2 || 9999) - (y.y || y.y2 || 9999); });
+    var h = '<button type="button" class="rk-icon rk-x" id="card-x" aria-label="Закрыть карточку">' + ic('i-x') + '</button><div class="rk-card-in">';
+    h += ph && ph.f ? '<div class="rk-phw"><img class="rk-ph" src="' + esc(ph.f) + '" alt="' + esc(full(p)) + '" data-zoom="' + esc(ph.f) + '"></div>' : '<div class="rk-mono" aria-hidden="true">' + esc(ini(p.n || p.s)) + '</div>';
+    h += '<h2 tabindex="-1">' + esc(given(p)) + '</h2><p class="rk-sur">' + esc(surLine(p) || 'фамилия неизвестна') + '</p>';
+    var bl = [life(p) || (p.live ? '' : 'годы неизвестны')].filter(Boolean);
+    if (p.live) bl.push('в живых');
+    h += '<p class="rk-life">' + esc(bl.join(' · ')) + '</p>';
+    if (k) h += '<p class="rk-kinme"><span>' + esc(k) + '</span>' + (id !== ME.person ? '<button type="button" id="card-path">Показать путь</button>' : '') + '</p>';
+    h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">В центр древа</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
+      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button></div>';
+    if (pa.length) h += '<div class="rk-sec"><h3>Родители</h3><ul class="rk-rel">' + pa.map(function (x) { return lnk(x); }).join('') + '</ul></div>';
+    var mates = fams.filter(function (f) { return f.m; });
+    if (mates.length) h += '<div class="rk-sec"><h3>' + (p.x === 'f' ? (mates.length > 1 ? 'Мужья' : 'Муж') : p.x === 'm' ? (mates.length > 1 ? 'Жёны' : 'Жена') : 'Супруги') + '</h3><ul class="rk-rel">' + mates.map(function (f) {
+      var e = MAR[pair(id, f.m)]; return lnk(f.m, e ? esc(['брак', fdate(e), place(e.pl, true)].filter(Boolean).join(' ')) : '');
+    }).join('') + '</ul></div>';
+    var kids = []; fams.forEach(function (f) { kids = kids.concat(f.k); });
+    if (kids.length) h += '<div class="rk-sec"><h3>Дети · ' + kids.length + '</h3><ul class="rk-rel">' + kids.map(function (x) { return lnk(x); }).join('') + '</ul></div>';
+    if (sib.length) h += '<div class="rk-sec"><h3>Братья и сёстры · ' + sib.length + '</h3><ul class="rk-rel">' + sib.map(function (x) { return lnk(x); }).join('') + '</ul></div>';
+    if (evs.length || god.length) {
+      h += '<div class="rk-sec"><h3>События</h3><ul class="rk-evs">' + evs.map(function (e) {
+        var t = EVN[e.t] || e.t, other = e.t === 'MARR' || e.t === 'DIV' || e.t === 'Marriage' ? e.who.filter(function (w) { return w[0] !== id && (w[1] >= 5 && w[1] <= 8) && P[w[0]]; }).map(function (w) { return w[0]; }) : [];
+        var gp = e.who.filter(function (w) { return w[1] === 31 || w[1] === 32; }).map(function (w) { return full(P[w[0]]); });
+        var note = e.note.replace(/^Godparents:\s*/i, 'Крёстные: ');
+        var who2 = other.map(function (o) { return (P[o].x === 'f' ? 'супруга ' : P[o].x === 'm' ? 'супруг ' : '') + full(P[o]); }).join(', ');
+        return '<li><b>' + esc(t) + '</b>' + (fdate(e) || e.pl ? ': ' + esc([fdate(e), place(e.pl, true)].filter(Boolean).join(', ')) : '') + (who2 ? '<span>' + esc(who2.charAt(0).toUpperCase() + who2.slice(1)) + '</span>' : '') +
+          (e.cause ? '<span>Причина: ' + esc(e.cause) + '</span>' : '') + (e.occ ? '<span>' + esc(e.occ) + '</span>' : '') + (gp.length ? '<span>Крёстные: ' + esc(gp.join(', ')) + '</span>' : '') + (note ? '<span>' + esc(note) + '</span>' : '') + '</li>';
+      }).join('') + god.map(function (e) {
+        var kid = e.who.filter(function (w) { return w[1] === 30 || w[1] === 1; })[0];
+        return '<li><b>' + (p.x === 'f' ? 'Крёстная' : 'Крёстный') + '</b>' + (kid && P[kid[0]] ? ' у ' + esc(full(P[kid[0]])) : '') + (fdate(e) ? ', ' + esc(fdate(e)) : '') + '</li>';
+      }).join('') + '</ul></div>';
+    }
+    var more = [];
+    if (p.t) more.push('Сословие, чин: ' + p.t);
+    if (p.occ) more.push('Занятие: ' + p.occ);
+    if (p.res && PL[p.res]) more.push('Проживание: ' + place(p.res, true));
+    if (p.ex) more.push(p.ex);
+    if (more.length) h += '<div class="rk-sec"><h3>Ещё</h3>' + more.map(function (m) { return '<p class="rk-more">' + esc(m) + '</p>'; }).join('') + '</div>';
+    if (p.note) h += '<div class="rk-sec"><h3>Комментарий из древа</h3><p class="rk-note">' + esc(p.note) + '</p></div>';
+    var gal = (DOCBY[id] || []).filter(function (x) { return x !== p.ph && URLS[x]; });
+    var talk = WHO && WHO.chat ? '<div class="rk-sec rk-talk"><h3>Воспоминания и обсуждение</h3><ol class="rk-msgs is-card" id="talk"><li class="rk-talk-none">Загружаю…</li></ol>' +
+      '<form class="rk-say is-card" id="talk-f" novalidate><label class="rk-sr" for="talk-t">Ваше воспоминание</label><textarea id="talk-t" rows="3" maxlength="4000" placeholder="Что вы знаете или помните об этом человеке? Истории, где жил, у кого хранятся фото…"></textarea>' +
+      '<div><button class="rk-btn is-line" type="submit">Добавить</button><span class="rk-say-err" hidden></span></div></form></div>' : '';
+    if (gal.length) h += '<div class="rk-sec"><h3>Фото и документы</h3><div class="rk-gal">' + gal.map(function (x) { return '<img src="' + esc(URLS[x].t) + '" alt="" data-zoom="' + esc(URLS[x].f) + '" loading="lazy">'; }).join('') + '</div></div>';
+    h += talk + '</div>';
+    var was = card.hidden;
+    card.innerHTML = h; card.hidden = false; card.scrollTop = 0; app.classList.add('card-on');
+    if (!fromPop) layerOn('card', id);
+    if (kbd) $('h2', card).focus({ preventScroll: true });
+    if (talk) talkLoad(id); else TALK = { id: 0, items: [] };
+    $('#card-x').addEventListener('click', function () { closeCard(); });
+    $('#card-focus').addEventListener('click', function () { if (VW <= 760) closeCard(true); focusOn(id); });
+    var ck = $('#card-krug'); if (ck) ck.addEventListener('click', function () { if (VW <= 760) closeCard(true); krMode = 'down'; reroot(id); });
+    $('#card-kin').addEventListener('click', function () { kinWith(ME.person || id, ME.person && ME.person !== id ? id : 0); });
+    var cp = $('#card-path'); if (cp) cp.addEventListener('click', function () { var r = rel(ME.person, id); if (r) showPath(r.path); });
+    var v = app.getAttribute('data-view');
+    if (v === 'drevo' || v === 'krug') {
+      var n = NK[String(id)];
+      if (n && mode !== 'krug') fly({ x: n.tx, y: n.ty + CH / 2 + (VW <= 760 ? VH * .28 / cam.s : 0), s: Math.max(cam.s, .7) }, 600);
+      else if (was) fly({}, 350); else kick();
+    }
+    if (v === 'spisok') listPaint();
+  }
+  function closeCard(quiet, fromPop) {
+    if (card.hidden) return;
+    card.hidden = true; sel = 0; app.classList.remove('card-on');
+    if (!fromPop) layerOff(quiet);
+    if (!quiet) { fly({}, 350); if (app.getAttribute('data-view') === 'spisok') listPaint(); }
+    if (RET && !d.contains(RET) && RETID) RET = $('#rows .rk-row[data-id="' + RETID + '"]');
+    if (RET && d.contains(RET)) RET.focus({ preventScroll: true }); RET = null; RETID = null;
+  }
+  card.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-open]'); if (b) { openCard(+b.getAttribute('data-open')); return; }
+    var z = e.target.closest('[data-zoom]'); if (z) zoomPic(z.getAttribute('data-zoom'));
+  });
+  function zoomPic(u) {
+    var o = d.createElement('div'); o.className = 'rk-zoom'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Фото');
+    o.innerHTML = '<img src="' + esc(u) + '" alt="">'; d.body.appendChild(o);
+    var close = function () { o.remove(); d.removeEventListener('keydown', k); };
+    var k = function (e) { if (e.key === 'Escape') close(); };
+    o.addEventListener('click', close); d.addEventListener('keydown', k);
+  }
+
+  /* ---------- беседа рода и воспоминания у карточки ---------- */
+  /* Сообщения лежат в rod_msg; читать и писать — только через rod_chat / rod_say / rod_unsay по личному ключу.
+     Общая беседа обновляется раз в 12 секунд, пока открыта, и раз в минуту в фоне (точка на вкладке «Беседа»). */
+  var WHO = null, CHAT = { last: 0, items: [], t: 0, busy: false, sending: false }, TALK = { id: 0, items: [] }, RK = 'istok-rod-read-';
+  var fine = W.matchMedia('(pointer: fine)');
+  function hm(t) { return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); }
+  function dnum(t) { return Math.floor((t.getTime() - t.getTimezoneOffset() * 6e4) / 864e5); }
+  function dayName(t) {
+    var n = new Date(), dd = dnum(n) - dnum(t);
+    return dd === 0 ? 'Сегодня' : dd === 1 ? 'Вчера' : t.getDate() + ' ' + MON[t.getMonth()] + (t.getFullYear() !== n.getFullYear() ? ' ' + t.getFullYear() : '');
+  }
+  function when(s) { var t = new Date(s), dn = dayName(t); return dn === 'Сегодня' ? hm(t) : dn.toLowerCase() + ', ' + hm(t); }
+  function rich(s) {
+    return esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)»"']/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer nofollow">' + u + '</a>'; });
+  }
+  function msgsHtml(L, inCard) {   /* сообщение: [id, имя, человек в древе, текст, время, моё] */
+    var out = [], pd = '', prev = null;
+    L.forEach(function (m) {
+      var t = new Date(m[4]), dk = t.toDateString();
+      if (!inCard && dk !== pd) { out.push('<li class="rk-day"><span>' + esc(dayName(t)) + '</span></li>'); pd = dk; prev = null; }
+      var cont = prev && prev[1] === m[1] && prev[2] === m[2] && t - new Date(prev[4]) < 6e5;
+      var who = m[2] && P[m[2]], k = who && m[2] !== ME.person ? kinMe(m[2]) : '';
+      out.push('<li class="rk-msg' + (m[5] ? ' is-mine' : '') + (cont ? ' is-cont' : '') + '"><div class="rk-msg-h">' +
+        (cont ? '' : (who ? '<button type="button" data-open="' + m[2] + '">' + esc(m[1]) + '</button>' : '<b>' + esc(m[1]) + '</b>') + (k ? '<em>' + esc(k) + '</em>' : '')) +
+        '<time datetime="' + esc(m[4]) + '">' + esc(inCard ? when(m[4]) : hm(t)) + '</time>' +
+        (m[5] || ME.role === 'keeper' ? '<button type="button" class="rk-msg-del" data-del="' + m[0] + '">удалить</button>' : '') + '</div>' +
+        '<p>' + rich(m[3]) + '</p></li>');
+      prev = m;
+    });
+    return out.join('');
+  }
+  function chatPaint(stick) {
+    var sc = $('#chat-sc'), end = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 90;
+    $('#msgs').innerHTML = CHAT.items.length ? msgsHtml(CHAT.items) :
+      '<li class="rk-chat-empty">Здесь пока тихо. Напишите первым: что вы помните о бабушках и дедушках, откуда семья родом, у кого хранятся старые фотографии.</li>';
+    if (stick || end) sc.scrollTop = sc.scrollHeight;
+  }
+  function chatDot() {
+    var rd = +(lsGet(RK + WHO.id) || 0), other = 0;
+    CHAT.items.forEach(function (m) { if (!m[5]) other = m[0]; });
+    if (app.getAttribute('data-view') === 'beseda' && !d.hidden) { if (CHAT.last) lsSet(RK + WHO.id, String(CHAT.last)); $('#chat-dot').hidden = true; }
+    else $('#chat-dot').hidden = !(other > rd);
+  }
+  function chatLoad(stick) {
+    if (CHAT.busy) return; CHAT.busy = true;
+    api('/rest/v1/rpc/rod_chat', { k: KEY, after: CHAT.last }).then(function (L) {
+      CHAT.busy = false;
+      L = L.filter(function (m) { return m[0] > CHAT.last; });
+      if (L.length) { CHAT.items = CHAT.items.concat(L); CHAT.last = L[L.length - 1][0]; }
+      if (app.getAttribute('data-view') === 'beseda' && (L.length || stick)) chatPaint(stick);
+      chatDot();
+    }).catch(function () { CHAT.busy = false; });
+  }
+  function chatTick() {
+    clearTimeout(CHAT.t);
+    if (!WHO || !WHO.chat) return;
+    var on = app.getAttribute('data-view') === 'beseda' && !d.hidden;
+    chatLoad();
+    CHAT.t = setTimeout(chatTick, on ? 12000 : 60000);
+  }
+  d.addEventListener('visibilitychange', function () { if (!d.hidden && WHO && WHO.chat) chatTick(); });
+  function chatHead() {
+    $('#chat-tg').innerHTML = WHO.tg ? '<a class="rk-btn is-line" href="' + esc(WHO.tg) + '" target="_blank" rel="noopener noreferrer">Группа рода в Telegram</a>' :
+      ME.role === 'keeper' && CLAN ? '<button type="button" class="rk-btn is-line" data-go="rodnye">Добавить ссылку на группу в Telegram</button>' : '';
+  }
+  function grow(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 200) + 'px'; }
+  function sayErr(x) { return x && /[а-яё]/i.test(x.message || '') && x.status !== 401 ? x.message : 'Не отправилось: нет связи. Текст остался в поле, попробуйте ещё раз.'; }
+  $('#say-t').addEventListener('input', function (e) { grow(e.target); });
+  $('#say-t').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && (fine.matches || e.ctrlKey || e.metaKey)) { e.preventDefault(); $('#say').requestSubmit ? $('#say').requestSubmit() : $('#say button').click(); } });
+  $('#say').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var ta = $('#say-t'), v = ta.value.trim(), er = $('#say-err'); if (!v || CHAT.sending) return;
+    CHAT.sending = true; er.hidden = true;
+    api('/rest/v1/rpc/rod_say', { k: KEY, txt: v }).then(function (m) {
+      CHAT.sending = false; ta.value = ''; grow(ta);
+      if (m[0] > CHAT.last) { CHAT.items.push(m); CHAT.last = m[0]; }
+      chatPaint(true); chatDot();
+    }).catch(function (x) { CHAT.sending = false; er.textContent = sayErr(x); er.hidden = false; });
+  });
+  $('#v-beseda').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open]'); if (o) { openCard(+o.getAttribute('data-open')); return; }
+    if (e.target.closest('[data-go="rodnye"]')) setView('rodnye');
+  });
+  function talkPaint() {
+    var el = $('#talk'); if (!el) return;
+    el.innerHTML = TALK.items.length ? msgsHtml(TALK.items, true) : '<li class="rk-talk-none">Пока никто ничего не написал. Если вы что-то знаете или помните, добавьте: это останется в кабинете для всех родных.</li>';
+    var h3 = $('#card .rk-talk h3'); if (h3) h3.textContent = 'Воспоминания и обсуждение' + (TALK.items.length ? ' · ' + TALK.items.length : '');
+  }
+  function talkLoad(id) {
+    TALK = { id: id, items: [] };
+    api('/rest/v1/rpc/rod_chat', { k: KEY, p: id }).then(function (L) { if (TALK.id === id) { TALK.items = L; talkPaint(); } })
+      .catch(function () { var el = $('#talk'); if (el && TALK.id === id) el.innerHTML = '<li class="rk-talk-none">Не получилось загрузить: нет связи.</li>'; });
+    var f = $('#talk-f'); if (!f) return;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ta = $('#talk-t'), v = ta.value.trim(), er = $('.rk-say-err', f); if (!v || f.dataset.busy) return;
+      f.dataset.busy = '1'; er.hidden = true;
+      api('/rest/v1/rpc/rod_say', { k: KEY, p: id, txt: v }).then(function (m) { delete f.dataset.busy; if (TALK.id !== id) return; ta.value = ''; TALK.items.push(m); talkPaint(); })
+        .catch(function (x) { delete f.dataset.busy; er.textContent = sayErr(x); er.hidden = false; });
+    });
+  }
+  d.addEventListener('click', function (e) {   /* удалить своё сообщение (хранитель — любое): второе нажатие подтверждает */
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    if (!b.classList.contains('is-arm')) {
+      b.classList.add('is-arm'); b.textContent = 'точно удалить?';
+      setTimeout(function () { if (b.isConnected) { b.classList.remove('is-arm'); b.textContent = 'удалить'; } }, 4000);
+      return;
+    }
+    var id = +b.getAttribute('data-del');
+    api('/rest/v1/rpc/rod_unsay', { k: KEY, mid: id }).then(function () {
+      var keep = function (m) { return m[0] !== id; };
+      CHAT.items = CHAT.items.filter(keep); TALK.items = TALK.items.filter(keep);
+      if (app.getAttribute('data-view') === 'beseda') chatPaint(); talkPaint();
+    });
+  });
+
+  /* ---------- родные в кабинете (только хранитель) ---------- */
+  var TEAM = null, INV = { who: 0 };
+  var ROLE = { keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' };
+  var ROLEH = { member: 'Видит всё древо, пишет в беседу и воспоминания.', editor: 'То же, что участник; позже сможет править сведения в древе.', guest: 'Видит только тех, кто умер больше 100 лет назад; без беседы.' };
+  function clanWord() { return CLAN ? '«' + CLAN.name + '»' : 'нашего рода'; }
+  function inviteLink(key) { return location.origin + location.pathname + '#k=' + key; }
+  function inviteText() { return 'Здравствуйте! Приглашаю вас в семейный кабинет ' + clanWord() + ': там общее древо, фотографии и воспоминания родных. Откройте ссылку, древо откроется сразу, без паролей. Ссылка личная, не пересылайте её никому: по ней кабинет откроется любому.'; }
+  function copyText(s, btn) {
+    var done = function () { var t = btn.textContent; btn.textContent = 'Скопировано'; setTimeout(function () { btn.textContent = t; }, 1800); };
+    if (navigator.clipboard && W.isSecureContext) navigator.clipboard.writeText(s).then(done, function () { fallback(); });
+    else fallback();
+    function fallback() { var ta = $('.rk-inv-msg'); if (ta) { ta.select(); try { d.execCommand('copy'); done(); } catch (e) { /* выделено — можно скопировать вручную */ } } }
+  }
+  function teamInv(res) {
+    var box = $('#team-inv');
+    if (res) {
+      var link = inviteLink(res.key), msg = inviteText() + '\n\n' + link;
+      box.innerHTML = '<div class="rk-inv is-done"><h2>Ссылка для: ' + esc(res.name) + '</h2>' +
+        '<p class="rk-lead">Отправьте это сообщение родственнику. Ссылка показывается один раз: если потеряется, сделайте новую в списке ниже, старая тогда перестанет работать.</p>' +
+        '<textarea class="rk-inv-msg" readonly rows="7">' + esc(msg) + '</textarea>' +
+        '<div class="rk-act"><button type="button" class="rk-btn" id="inv-copy">Скопировать сообщение</button>' +
+        '<a class="rk-btn is-line" href="https://t.me/share/url?url=' + encodeURIComponent(link) + '&amp;text=' + encodeURIComponent(inviteText()) + '" target="_blank" rel="noopener noreferrer">Отправить в Telegram</a>' +
+        '<a class="rk-btn is-line" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener noreferrer">В WhatsApp</a>' +
+        '<button type="button" class="rk-btn is-line" id="inv-more">Пригласить ещё</button></div></div>';
+      $('#inv-copy').addEventListener('click', function (e) { copyText(msg, e.currentTarget); });
+      $('#inv-more').addEventListener('click', function () { teamInv(); $('#inv-name').focus(); });
+      $('#v-rodnye').scrollTop = 0;
+      return;
+    }
+    box.innerHTML = '<form class="rk-inv" id="inv-f" novalidate><h2>Пригласить родственника</h2><div class="rk-inv-g">' +
+      '<label class="rk-fl"><span>Как подписать</span><input type="text" id="inv-name" maxlength="120" placeholder="Например, Надежда Коструб" autocomplete="off"><small>Так его увидят в беседе.</small></label>' +
+      '<div class="rk-fl"><span>Кто он в древе</span><div class="rk-find" id="find-inv"><label for="inv-who">' + ic('i-find') + '</label><input id="inv-who" type="search" autocomplete="off" spellcheck="false" placeholder="Найти (можно пропустить)" role="combobox" aria-expanded="false" aria-controls="inv-hits"><ul class="rk-hits" id="inv-hits" role="listbox" hidden></ul></div><small>Тогда кабинет покажет ему родство: «ваш дед», «ваша тётя».</small></div>' +
+      '<label class="rk-fl"><span>Доступ</span><select id="inv-role"><option value="member">Участник</option><option value="editor">Редактор</option><option value="guest">Гость</option></select><small id="inv-role-t">' + ROLEH.member + '</small></label>' +
+      '<label class="rk-fl"><span>Контакт, для себя</span><input type="text" id="inv-cont" maxlength="200" placeholder="Телефон или Telegram" autocomplete="off"><small>Видите только вы.</small></label>' +
+      '</div><div class="rk-act"><button class="rk-btn" type="submit">Создать ссылку</button><p class="rk-say-err" id="inv-err" hidden></p></div></form>';
+    hitsBox($('#inv-who'), $('#inv-hits'), function (id) {
+      INV.who = id; $('#inv-who').value = full(P[id]) + (life(P[id]) ? ' (' + life(P[id]) + ')' : '');
+      if (!$('#inv-name').value.trim()) $('#inv-name').value = full(P[id]);
+    });
+    $('#inv-who').addEventListener('input', function () { INV.who = 0; });
+    $('#inv-role').addEventListener('change', function (e) { $('#inv-role-t').textContent = ROLEH[e.target.value]; });
+    $('#inv-f').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nm = $('#inv-name').value.trim(), er = $('#inv-err');
+      if (!nm) { er.textContent = 'Напишите, как подписать родственника.'; er.hidden = false; $('#inv-name').focus(); return; }
+      er.hidden = true;
+      api('/rest/v1/rpc/rod_invite', { k: KEY, nm: nm, rl: $('#inv-role').value, who: INV.who || null, cont: $('#inv-cont').value }).then(function (r) {
+        INV.who = 0; teamInv({ name: nm, key: r.key }); teamLoad();
+      }).catch(function (x) { er.textContent = 'Не получилось: ' + x.message; er.hidden = false; });
+    });
+  }
+  function teamLoad() {
+    api('/rest/v1/rpc/rod_members', { k: KEY }).then(function (L) { TEAM = L; teamList(); })
+      .catch(function (x) { $('#team-list').innerHTML = '<p class="rk-more">Не получилось загрузить список: ' + esc(x.message) + '</p>'; });
+  }
+  function teamList() {
+    var L = TEAM || [];
+    $('#team-list').innerHTML = '<h2>Кто приглашён · ' + L.length + '</h2><ul class="rk-team-l">' + L.map(function (m) {
+      var p = m.person && P[m.person], kp = m.role === 'keeper';
+      return '<li class="' + (m.active ? '' : 'is-off') + '" data-mid="' + esc(m.id) + '" data-name="' + esc(m.name) + '"><div class="rk-tm-who"><b>' + esc(m.name) + (m.me ? ' (вы)' : '') + '</b>' +
+        '<span>' + esc(ROLE[m.role] || m.role) + (!CLAN && m.clan_name ? ' · ' + esc(m.clan_name) : !CLAN ? ' · весь архив' : '') + (m.active ? '' : ' · доступ закрыт') + '</span>' +
+        (p ? '<button type="button" class="rk-tm-p" data-open="' + m.person + '">в древе: ' + esc(full(p)) + '</button>' : '<span class="rk-tm-p">в древе не отмечен</span>') +
+        (m.note ? '<small>о себе: «' + esc(m.note) + '»</small>' : '') + (m.contact ? '<small>' + esc(m.contact) + '</small>' : '') + '</div>' +
+        '<div class="rk-tm-st">' + (m.seen ? 'заходил ' + esc(when(m.seen)) : 'ещё не входил') + (m.agreed || kp ? '' : '<br>анкету не заполнил') + '</div>' +
+        (kp ? '<div></div>' : '<div class="rk-tm-act"><select data-role aria-label="Доступ для ' + esc(m.name) + '">' + ['member', 'editor', 'guest'].map(function (r) { return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE[r].charAt(0).toUpperCase() + ROLE[r].slice(1) + '</option>'; }).join('') + '</select>' +
+          '<button type="button" class="rk-btn is-line" data-rekey>Новая ссылка</button><button type="button" class="rk-btn is-line" data-act="' + (m.active ? '0' : '1') + '">' + (m.active ? 'Закрыть доступ' : 'Открыть доступ') + '</button></div>') + '</li>';
+    }).join('') + '</ul>';
+  }
+  $('#team-list').addEventListener('click', function (e) {
+    var o = e.target.closest('[data-open]'); if (o) { openCard(+o.getAttribute('data-open')); return; }
+    var li = e.target.closest('li[data-mid]'); if (!li) return;
+    var mid = li.getAttribute('data-mid'), b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-rekey')) {
+      if (!b.classList.contains('is-arm')) { b.classList.add('is-arm'); b.textContent = 'Старая перестанет работать. Да?'; setTimeout(function () { if (b.isConnected) { b.classList.remove('is-arm'); b.textContent = 'Новая ссылка'; } }, 5000); return; }
+      api('/rest/v1/rpc/rod_rekey', { k: KEY, mid: mid }).then(function (r) { teamInv({ name: li.getAttribute('data-name'), key: r.key }); teamLoad(); });
+    } else if (b.hasAttribute('data-act')) {
+      api('/rest/v1/rpc/rod_member_set', { k: KEY, mid: mid, act: b.getAttribute('data-act') === '1' }).then(teamLoad);
+    }
+  });
+  $('#team-list').addEventListener('change', function (e) {
+    var s = e.target.closest('select[data-role]'); if (!s) return;
+    api('/rest/v1/rpc/rod_member_set', { k: KEY, mid: s.closest('li').getAttribute('data-mid'), rl: s.value }).then(teamLoad);
+  });
+  function teamTg() {
+    var box = $('#team-tg');
+    if (!CLAN) { box.innerHTML = ''; return; }
+    box.innerHTML = '<form class="rk-inv" id="tg-f" novalidate><h2>Группа рода в Telegram</h2><p class="rk-lead">Если у семьи есть группа или чат в Telegram, вставьте ссылку на него. В беседе появится кнопка «Группа рода в Telegram».</p>' +
+      '<div class="rk-tg-row"><label class="rk-sr" for="tg-u">Ссылка на группу</label><input type="url" id="tg-u" placeholder="https://t.me/…" value="' + esc(WHO.tg || '') + '" autocomplete="off"><button class="rk-btn" type="submit">Сохранить</button></div><p class="rk-say-err" id="tg-err" hidden></p></form>';
+    $('#tg-f').addEventListener('submit', function (e) {
+      e.preventDefault(); var er = $('#tg-err');
+      api('/rest/v1/rpc/rod_tg', { k: KEY, url: $('#tg-u').value }).then(function (r) { WHO.tg = r.tg; er.textContent = r.tg ? 'Сохранено. Кнопка появилась в беседе.' : 'Ссылка убрана.'; er.hidden = false; chatHead(); })
+        .catch(function (x) { er.textContent = x.message; er.hidden = false; });
+    });
+  }
+  $('#v-rodnye').addEventListener('click', function (e) { var o = e.target.closest('#team-inv [data-open]'); if (o) openCard(+o.getAttribute('data-open')); });
+  function teamShow() { teamInv(); teamTg(); $('#team-list').innerHTML = '<p class="rk-more">Загружаю список…</p>'; teamLoad(); }
+
+  /* ---------- анкета при первом входе ---------- */
+  function hello() {
+    var o = d.createElement('div'), mp = ME.person && P[ME.person], who = 0;
+    o.className = 'rk-gate rk-hello'; o.id = 'hello';
+    o.innerHTML = '<form class="rk-gate-in" id="hello-f" novalidate><p class="rk-kind">' + esc(CLAN ? CLAN.name : 'Родовой кабинет') + '</p><h1>Здравствуйте, ' + esc(ME.name) + '!</h1>' +
+      '<p>Здесь общее древо рода: можно найти себя и родных, посмотреть фотографии и рассказать, что вы помните. Перед входом два коротких шага.</p>' +
+      '<fieldset><legend>1. Кто вы в древе</legend>' +
+      (mp ? '<p class="rk-hello-me">Хранитель отметил вас: <b>' + esc(full(mp)) + '</b>' + (life(mp) ? ', ' + esc(life(mp)) : '') + '.</p>' :
+        '<div class="rk-find" id="find-h"><label for="h-who">' + ic('i-find') + '</label><input id="h-who" type="search" autocomplete="off" spellcheck="false" placeholder="Найдите себя: имя, фамилия, год" role="combobox" aria-expanded="false" aria-controls="h-hits"><ul class="rk-hits" id="h-hits" role="listbox" hidden></ul></div>' +
+        '<small>Если себя не нашли, пропустите: хранитель добавит вас позже.</small>') +
+      '<label class="rk-fl"><span>Кем вы приходитесь роду, своими словами</span><textarea id="h-note" rows="2" maxlength="500" placeholder="Например: правнучка Анны Васильевны Кулаковой"></textarea></label></fieldset>' +
+      '<fieldset><legend>2. Договорённости</legend>' +
+      '<label class="rk-check"><input type="checkbox" id="h-c1"><span>Согласен(на), чтобы хранитель кабинета хранил и показывал родным в этом кабинете сведения обо мне: имя, даты, родственные связи, фотографии и мои сообщения. Это согласие на обработку персональных данных, отозвать его можно, написав хранителю.</span></label>' +
+      '<label class="rk-check"><input type="checkbox" id="h-c2"><span>Не буду пересылать свою ссылку и сведения о живых родственниках людям вне семьи.</span></label></fieldset>' +
+      '<button class="rk-btn" type="submit" id="h-go" disabled>Войти в кабинет</button><p class="rk-gate-err" id="h-err" hidden></p></form>';
+    d.body.appendChild(o);
+    if (!mp) {
+      hitsBox($('#h-who'), $('#h-hits'), function (id) { who = id; $('#h-who').value = full(P[id]) + (life(P[id]) ? ' (' + life(P[id]) + ')' : ''); });
+      $('#h-who').addEventListener('input', function () { who = 0; });
+    }
+    var chk = function () { $('#h-go').disabled = !($('#h-c1').checked && $('#h-c2').checked); };
+    $('#h-c1').addEventListener('change', chk); $('#h-c2').addEventListener('change', chk);
+    $('#hello-f').addEventListener('submit', function (e) {
+      e.preventDefault(); if ($('#h-go').disabled) return;
+      api('/rest/v1/rpc/rod_agree', { k: KEY, who: who || null, about: $('#h-note').value }).then(function (r) {
+        WHO.agreed = true;
+        if (r.person && r.person !== ME.person) { location.reload(); return; }   /* отметился в древе — пересчитать родство */
+        o.remove();
+      }).catch(function (x) { var er = $('#h-err'); er.textContent = 'Не получилось сохранить: ' + x.message + '. Попробуйте ещё раз.'; er.hidden = false; });
+    });
+  }
+
+  /* ---------- виды и адрес ---------- */
+  /* Кнопка «Назад» в телефоне: каждый новый адрес — шаг истории, открытая карточка и панель фильтров — отдельный шаг,
+     поэтому «Назад» сначала закрывает их, потом возвращает к прошлому виду, и только потом уводит со страницы. */
+  var NOPUSH = true, SKIPPOP = 0, HASH = '', TREECAM = null, START = 0;
+  function layerOn(kind, id) {
+    var st = { l: kind, id: id || 0 };
+    if (history.state && history.state.l) history.replaceState(st, '', location.href); else history.pushState(st, '', location.href);
+  }
+  function layerOff(nav) {
+    if (!history.state || !history.state.l) return;
+    if (nav) history.replaceState(null, '', location.href); else { SKIPPOP++; history.back(); }
+  }
+  W.addEventListener('popstate', function (e) {
+    if (SKIPPOP) { SKIPPOP--; return; }
+    if (!ME) return;
+    var st = e.state || {}, z = $('.rk-zoom'); if (z) z.click();
+    if (location.hash !== HASH) { NOPUSH = true; closeCard(true, true); fpOpen(false, true); route(); NOPUSH = false; }
+    if (st.l === 'card' && P[st.id]) openCard(st.id, true); else closeCard(false, true);
+    if (st.l !== 'fp') fpOpen(false, true);
+  });
+  function treeCam(ms) {   /* участник видит себя крупно, хранитель — родоначальника и ближние колена целиком */
+    var n = NK[String(focus)];
+    if (n && !ALL && focus === ME.person) fly({ x: n.tx, y: n.ty + CH / 2, s: VW <= 760 ? .72 : .85 }, ms);
+    else fitAll(ms, VW <= 760 ? .55 : .5);
+  }
+  function setView(v, quiet) {
+    var was = app.getAttribute('data-view');
+    if (was === 'drevo' && v !== 'drevo' && mode === 'tree') TREECAM = { f: focus, all: ALL, x: cam.x, y: cam.y, s: cam.s };
+    app.setAttribute('data-view', v);
+    $$('.rk-tabs [data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
+    $('#v-cv').hidden = !(v === 'drevo' || v === 'krug');
+    $('#v-spisok').hidden = v !== 'spisok';
+    $('#v-rodstvo').hidden = v !== 'rodstvo';
+    $('#v-beseda').hidden = v !== 'beseda';
+    $('#v-rodnye').hidden = v !== 'rodnye';
+    $('#kr-bar').hidden = v !== 'krug';
+    $('#to-me').hidden = !ME.person;
+    tip.hidden = true;
+    if (v === 'drevo' || v === 'krug') { resize(); }
+    if (quiet) return;
+    if (v === 'drevo') {
+      PATH = null; layoutTree(); NODES.forEach(function (n) { n.x = n.tx; n.y = n.ty; });
+      /* вернулись на вкладку — древо там же, где его оставили */
+      if (was !== 'drevo' && TREECAM && TREECAM.f === focus && TREECAM.all === ALL) { anim = null; cam.x = TREECAM.x; cam.y = TREECAM.y; cam.s = TREECAM.s; cam.o = side(); kick(); }
+      else treeCam(was === 'drevo' ? 600 : 0);
+    }
+    else if (v === 'krug') { if (!krRoot) krRoot = CLAN ? CLAN.root : (chips()[0] || {}).id || focus; layoutKrug(); fitAll(); }
+    else if (v === 'spisok') { listRun(); }
+    else if (v === 'rodstvo') { if (!KA) KA = ME.person || focus; if (!KB) KB = sel && sel !== KA ? sel : 0; kinRun(); if (!KB) setTimeout(function () { $('#kb').focus(); }, 50); }
+    else if (v === 'beseda') { chatHead(); chatPaint(true); chatTick(); if (fine.matches) setTimeout(function () { $('#say-t').focus(); }, 50); }
+    else if (v === 'rodnye') { teamShow(); }
+    hash();
+  }
+  $('.rk-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b) setView(b.getAttribute('data-view')); });
+  function hash() {
+    var v = app.getAttribute('data-view'), h = '#' + v;
+    if (v === 'drevo') h += mode === 'path' && PATH ? '/put/' + PATH[0] + '/' + PATH[PATH.length - 1] : '/' + focus;
+    else if (v === 'krug') h += '/' + krMode + '/' + krRoot;
+    else if (v === 'rodstvo' && KA && KB) h += '/' + KA + '/' + KB;
+    HASH = h;
+    if (location.hash !== h) { if (NOPUSH) history.replaceState(history.state, '', h); else history.pushState(null, '', h); }
+  }
+  function route() {
+    var m = location.hash.slice(1).split('/'), v = m[0];
+    if (v === 'krug' && P[+m[2]]) { krMode = m[1] === 'up' ? 'up' : 'down'; krRoot = +m[2]; setView('krug'); return; }
+    if (v === 'rodstvo') { KA = P[+m[1]] ? +m[1] : 0; KB = P[+m[2]] ? +m[2] : 0; setView('rodstvo'); return; }
+    if (v === 'spisok') { setView('spisok'); return; }
+    if (v === 'beseda' && WHO && WHO.chat) { setView('beseda'); return; }
+    if (v === 'rodnye' && ME.role === 'keeper') { setView('rodnye'); return; }
+    if (v === 'drevo' && m[1] === 'put' && P[+m[2]] && P[+m[3]]) { var r = rel(+m[2], +m[3]); if (r) { focus = +m[2]; setView('drevo', true); showPath(r.path); return; } }
+    if (v === 'drevo' && P[+m[1]]) focus = +m[1];
+    setView('drevo');
+  }
+
+  /* ---------- кнопки холста, тема, клавиши ---------- */
+  $('.rk-tools').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cv]'); if (!b) return;
+    var a = b.getAttribute('data-cv');
+    if (a === 'in') zoom(1.3); else if (a === 'out') zoom(1 / 1.3); else if (a === 'fit') fitAll();
+    else if (a === 'full') { if (d.fullscreenElement) d.exitFullscreen(); else if (app.requestFullscreen) app.requestFullscreen().catch(function () {}); }
+  });
+  $('#to-me').addEventListener('click', function () {
+    if (app.getAttribute('data-view') !== 'krug') { focusOn(ME.person); return; }
+    /* в круге потомков, где вы есть, — к своему месту; иначе круг ваших предков */
+    var kn = krMode === 'down' && KR && KR.nodes.filter(function (n) { return n.id === ME.person; })[0];
+    if (kn) { openCard(ME.person); var m = (kn.a0 + kn.a1) / 2, r = (kn.r0 + kn.r1) / 2; fly({ x: Math.cos(m) * r, y: Math.sin(m) * r, s: Math.max(cam.s, .9) }, 700); }
+    else { krMode = 'up'; reroot(ME.person); }
+  });
+  $('#to-rodnye').addEventListener('click', function () { setView('rodnye'); });
+  $('#home').addEventListener('click', function (e) {
+    e.preventDefault(); if (!ME) return;
+    closeCard(true); ALL = false; exU = {}; exD = {}; TREECAM = null; focus = START; setView('drevo');
+  });
+  if (!app.requestFullscreen) $('[data-cv="full"]').hidden = true;   /* iPhone не умеет «во весь экран» для страницы */
+  function theme(on) { d.body.classList.toggle('is-light', on); T = on ? TONE.light : TONE.dark; d.querySelector('meta[name="theme-color"]').content = on ? '#efe3c8' : '#120e0a'; legend(); kick(); }
+  $('#theme').addEventListener('click', function () { var on = !d.body.classList.contains('is-light'); lsSet(CFG.light, on ? '1' : '0'); theme(on); });
+  d.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !$('.rk-zoom') && !card.hidden && (!/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName) || (d.activeElement.id === 'q' && $('#q-hits').hidden))) closeCard();
+    if (e.key === '/' && !/INPUT|TEXTAREA/.test((d.activeElement || {}).tagName)) { e.preventDefault(); $('#q').focus(); }
+  });
+  W.addEventListener('resize', function () { if (!$('#v-cv').hidden) resize(); if (app.getAttribute('data-view') === 'spisok') { if ((W.innerWidth <= 760 ? 78 : 58) !== RH2) listRun(); else listPaint(); } });
+
+  /* ---------- запуск ---------- */
+  function gate(why) {
+    $('#load').hidden = true; $('#gate').hidden = false; app.hidden = true;
+    if (why) $('#gate-why').textContent = why;
+  }
+  /* ссылку открыли в другом браузере (например, внутри Telegram): её можно вставить вручную */
+  $('#gate-f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = $('#gate-in').value.trim(), m = v.match(/(?:^|[#&?]|\b)k=([A-Za-z0-9_-]{20,})/) || v.match(/^([A-Za-z0-9_-]{20,})$/);
+    if (!m) { $('#gate-err').hidden = false; $('#gate-in').focus(); return; }
+    history.replaceState(null, '', location.pathname + location.search + '#k=' + m[1]); location.reload();
+  });
+  $('#gate-in').addEventListener('input', function () { $('#gate-err').hidden = true; });
+  function boot() {
+    theme(lsGet(CFG.light) !== '0');
+    KEY = getKey();
+    if (!KEY) { gate(); return; }
+    var whoP = api('/rest/v1/rpc/rod_whoami', { k: KEY }).then(function (w) { WHO = w; }).catch(function () { WHO = null; });
+    api('/rest/v1/rpc/rod_data', { k: KEY }).then(function (j) {
+      build(j);
+      api('/rest/v1/rpc/rod_seen', { k: KEY }).catch(function () {});
+      var ids = Object.keys(DOCS).map(Number);
+      return (ids.length ? api('/functions/v1/rod-foto', { k: KEY, ids: ids }).then(function (r) { URLS = r.urls || {}; }).catch(function () { URLS = {}; }) : Promise.resolve())
+        .then(function () { return whoP; })
+        .then(function () { return d.fonts && d.fonts.ready ? Promise.race([d.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]) : null; });
+    }).then(function () {
+      $('#me-name').textContent = ME.name;
+      $('#me-role').textContent = { keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' }[ME.role] || '';
+      var myP = ME.person && P[ME.person] ? ME.person : 0;
+      START = focus = myP && ME.role !== 'keeper' ? myP : CLAN ? CLAN.root : myP || IDS[0];
+      if (W.innerWidth <= 760) $('#q').placeholder = 'Найти человека';
+      if (CLAN) { $('.rk-brand span').textContent = CLAN.name.charAt(0).toLowerCase() + CLAN.name.slice(1); d.title = CLAN.name + ' — родовой кабинет'; app.classList.add('is-clan'); }
+      hitsBox($('#q'), $('#q-hits'), function (id) {
+        var v = app.getAttribute('data-view');
+        $('#q').value = '';
+        if (v === 'krug') { var kn = KR && KR.nodes.filter(function (n) { return n.id === id; })[0]; if (kn || id === krRoot) { openCard(id); if (kn) { var m = (kn.a0 + kn.a1) / 2, r = (kn.r0 + kn.r1) / 2; fly({ x: Math.cos(m) * r, y: Math.sin(m) * r, s: Math.max(cam.s, .9) }, 700); } } else { reroot(id); openCard(id); } }
+        else if (v === 'drevo') { focusOn(id); openCard(id); }
+        else if (v === 'rodstvo') { KB = id; kinRun(); }
+        else { openCard(id); listScrollTo(id); }
+      });
+      listInit(); kinInit();
+      if (WHO && WHO.chat) $('.rk-tabs [data-view="beseda"]').hidden = false;
+      if (ME.role === 'keeper') $('#to-rodnye').hidden = false;
+      $('#load').hidden = true;
+      route(); NOPUSH = false;
+      if (WHO && WHO.chat) setTimeout(chatTick, 1200);
+      if (WHO && !WHO.agreed && ME.role !== 'keeper') hello();
+    }).catch(function (e) {
+      if (e.code === '28000' || e.status === 401 || e.status === 403) { lsSet(CFG.key, null); gate('Эта ссылка больше не действует. Напишите хранителю кабинета, он пришлёт новую.'); }
+      else {
+        if (W.console) console.error(e);
+        var L = $('#load'); L.classList.add('is-err');
+        L.innerHTML = '<div class="rk-gate-in"><h1>Древо не загрузилось</h1><p>Не получилось связаться с сервером кабинета. Проверьте интернет и попробуйте ещё раз. Если не выйдет и через несколько минут, напишите хранителю.</p><button type="button" class="rk-btn" id="retry">Попробовать ещё раз</button></div>';
+        $('#retry').addEventListener('click', function () { location.reload(); });
+      }
+    });
+  }
+  boot();
+})();
