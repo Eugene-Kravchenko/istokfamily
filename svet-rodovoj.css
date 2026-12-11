@@ -520,3 +520,89 @@ button.rk-tm-p { border: 0; background: none; padding: 2px 0; cursor: pointer; t
   .rk-swap { justify-self: center; transform: rotate(90deg); }
   .rk-answer { padding: 18px; }
 }
+
+/* ---------- открытая страница: заявка на вход, ожидание, частые вопросы (11.12.2026) ---------- */
+.rk-gate { overflow-y: auto; place-items: start center; padding: clamp(28px, 7vh, 72px) 20px 72px; }
+.rk-gate > .rk-gate-in { width: 100%; max-width: 580px; margin-block: auto; }
+.rk-gate .rk-gate-why { margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg2); font: 400 16px/1.5 var(--sans); color: var(--fg); }
+.rk-gate .rk-gate-why p { font: inherit; color: inherit; margin: 0 0 12px; }
+.rk-gate .rk-gate-why.is-err { border-color: var(--kin); }
+.rk-gate .rk-gate-when { font: 400 15px/1.5 var(--sans); }
+.rk-gate h2 { font: 600 22px/1.3 var(--serif); margin: 0 0 4px; color: var(--fg); }
+
+.rk-ask { margin-top: 30px; padding: 24px 24px 26px; border: 1px solid var(--line2); border-radius: 12px; background: var(--bg2); }
+.rk-ask .rk-fl { padding-top: 20px; }
+.rk-ask .rk-fl > span { font: 600 16px/1.35 var(--sans); letter-spacing: 0; text-transform: none; color: var(--fg); }
+.rk-ask .rk-fl small { font: 400 14px/1.45 var(--sans); }
+.rk-ask input[type="text"], .rk-ask textarea, .rk-keep input {
+  display: block; width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); color: var(--fg); font: 400 16.5px/1.4 var(--sans);
+}
+.rk-ask textarea { height: auto; min-height: 96px; padding: 12px 14px; resize: vertical; }
+.rk-ask input::placeholder, .rk-ask textarea::placeholder { color: var(--fg2); opacity: .75; }
+.rk-ask input:focus, .rk-ask textarea:focus, .rk-keep input:focus { outline: none; border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
+.rk-ask fieldset { border: 0; padding: 0; margin: 22px 0 0; min-width: 0; }
+.rk-ask .rk-check { display: flex; align-items: flex-start; gap: 12px; margin-top: 14px; font: 400 15.5px/1.5 var(--sans); }
+.rk-ask .rk-check input { margin-top: 2px; width: 22px; height: 22px; }
+.rk-ask button[type="submit"] { margin-top: 24px; height: 54px; padding: 0 30px; font-size: 17px; }
+.rk-ask .rk-gate-err { font-size: 15.5px; }
+.rk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.rk-keep { margin-top: 26px; padding: 22px 24px 24px; border: 1px solid var(--acc); border-radius: 12px; background: var(--bg2); }
+.rk-keep p { font: 400 16px/1.55 var(--sans); color: var(--fg2); margin: 6px 0 14px; }
+.rk-keep input { height: 46px; font: 400 14.5px/1 var(--sans); background: var(--bg); }
+.rk-keep .rk-act { margin-top: 14px; }
+.rk-keep .rk-btn { height: 48px; font-size: 16px; }
+.rk-gate .rk-gate-note { font: 400 15px/1.45 var(--sans); color: var(--fg); margin: 12px 0 0; }
+.rk-gate .rk-gate-note:empty { display: none; }
+
+.rk-gate-f summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 500 16px/1.4 var(--sans); color: var(--acc); list-style: none; }
+.rk-gate-f summary::-webkit-details-marker { display: none; }
+.rk-gate-f summary::after { content: "+"; margin-left: 10px; font-size: 20px; line-height: 1; }
+.rk-gate-f[open] summary::after { content: "−"; }
+.rk-gate-f summary:focus-visible, .rk-faq summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; border-radius: 4px; }
+.rk-gate-f form { margin-top: 10px; }
+
+.rk-faq { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
+.rk-faq h2 { margin-bottom: 8px; }
+.rk-faq details { border-bottom: 1px solid var(--line); }
+.rk-faq summary { position: relative; display: block; min-height: 48px; padding: 13px 36px 13px 0; cursor: pointer; font: 500 16.5px/1.4 var(--sans); color: var(--fg); list-style: none; }
+.rk-faq summary::-webkit-details-marker { display: none; }
+.rk-faq summary::after { content: "+"; position: absolute; right: 4px; top: 11px; font: 400 22px/1 var(--sans); color: var(--acc); }
+.rk-faq details[open] summary::after { content: "−"; }
+.rk-gate .rk-faq p { font: 400 16.5px/1.6 var(--serif); color: var(--fg2); margin: 0 0 16px; }
+
+/* хранитель: заявки и посещения */
+#to-rodnye { position: relative; }
+.rk-badge { position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--kin); color: #fff; font: 600 12px/20px var(--sans); text-align: center; box-shadow: 0 0 0 2px var(--bg); }
+#team-ask:not(:empty) { margin-top: 10px; }
+#team-ask .rk-lead { margin: 4px 0 14px; }
+.rk-ask-ok { margin: 0 0 18px; padding: 12px 16px; border: 1px solid var(--acc); border-radius: 8px; background: var(--bg2); font: 400 15.5px/1.5 var(--sans); color: var(--fg); }
+.rk-ask-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rk-ask-l > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 14px 26px; padding: 18px 20px; border: 1px solid var(--acc); border-radius: 12px; background: var(--bg2); }
+.rk-ask-who b { display: block; font: 600 18px/1.3 var(--serif); }
+.rk-ask-who span, .rk-ask-who small { display: block; margin-top: 4px; font: 400 13.5px/1.45 var(--sans); color: var(--fg2); }
+.rk-ask-who p { margin: 10px 0 6px; font: 400 16px/1.55 var(--serif); color: var(--fg); white-space: pre-line; }
+.rk-ask-do.rk-fl { padding: 0; display: grid; gap: 10px; align-content: start; }
+.rk-ask-do .rk-find input { height: 44px; background: var(--bg); }
+.rk-ask-do select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line2); border-radius: 6px; background: var(--bg); color: var(--fg); font: 400 15.5px/1 var(--sans); }
+.rk-ask-do .rk-act { margin-top: 2px; }
+.rk-ask-do .rk-btn { flex: 1; justify-content: center; height: 44px; }
+.rk-ask-do .rk-btn.is-arm { border-color: var(--kin); color: var(--kin); }
+.rk-ask-do .rk-say-err { margin: 0; }
+#team-stat:not(:empty) { margin-top: 30px; }
+.rk-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; margin-top: 12px; border: 1px solid var(--line2); border-radius: 10px; overflow: hidden; background: var(--line2); }
+.rk-stat > div { padding: 14px 16px; background: var(--bg); }
+.rk-stat b { display: block; font: 600 24px/1.15 var(--serif); font-variant-numeric: tabular-nums; color: var(--fg); }
+.rk-stat span { display: block; margin-top: 6px; font: 400 13.5px/1.35 var(--sans); color: var(--fg2); }
+.rk-days { width: 100%; margin: 14px 0 10px; border-collapse: collapse; font: 400 14.5px/1.4 var(--sans); font-variant-numeric: tabular-nums; }
+.rk-days th, .rk-days td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); }
+.rk-days th { font-weight: 500; font-size: 13px; color: var(--fg2); }
+.rk-days th + th, .rk-days td + td { text-align: right; }
+@media (max-width: 760px) {
+  .rk-gate { padding: 24px 16px 56px; }
+  .rk-ask, .rk-keep { padding: 18px 16px 20px; margin-left: -4px; margin-right: -4px; }
+  .rk-ask button[type="submit"] { width: 100%; justify-content: center; }
+  .rk-keep .rk-btn { flex: 1 1 100%; justify-content: center; }
+  .rk-ask-l > li { grid-template-columns: 1fr; padding: 16px; }
+  .rk-badge { top: -6px; right: -8px; }
+}

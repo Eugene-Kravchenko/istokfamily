@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="stylesheet" href="/svet.css?v=31">
-<link rel="stylesheet" href="/svet-rodovoj.css?v=10">
+<link rel="stylesheet" href="/svet-rodovoj.css?v=11">
 </head>
 <body class="svet rk is-light">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -50,7 +50,7 @@
       <button type="button" data-view="rodstvo" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-kin"/></svg><span>Родство</span></button>
       <button type="button" data-view="beseda" aria-pressed="false" hidden><svg class="ico" aria-hidden="true"><use href="#i-talk"/></svg><span>Беседа</span><i class="rk-dot" id="chat-dot" hidden aria-label="есть новые сообщения"></i></button>
     </nav>
-    <div class="rk-me"><div class="rk-me-txt"><b id="me-name"></b><span id="me-role"></span></div><button type="button" class="rk-icon" id="to-rodnye" hidden aria-label="Родные в кабинете: приглашения" title="Родные в кабинете: приглашения"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg></button><button type="button" class="rk-icon" id="theme" aria-label="Светлый или тёмный вид" title="Светлый или тёмный вид"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg></button></div>
+    <div class="rk-me"><div class="rk-me-txt"><b id="me-name"></b><span id="me-role"></span></div><button type="button" class="rk-icon" id="to-rodnye" hidden aria-label="Родные в кабинете: заявки и приглашения" title="Родные в кабинете: заявки и приглашения"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg></button><button type="button" class="rk-icon" id="theme" aria-label="Светлый или тёмный вид" title="Светлый или тёмный вид"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg></button></div>
   </header>
 
   <main class="rk-main" id="main">
@@ -122,7 +122,9 @@
     <section class="rk-view rk-kin rk-team" id="v-rodnye" aria-label="Родные в кабинете" hidden>
       <div class="rk-kin-in">
         <h1>Родные в кабинете</h1>
-        <p class="rk-lead">Каждый входит по своей личной ссылке, без паролей. Создайте ссылку и отправьте её родственнику в Telegram, WhatsApp или письмом. Ссылку можно заменить или закрыть в любой момент.</p>
+        <p class="rk-lead">Родные входят без паролей. Можно оставить заявку на открытой странице кабинета, и вы решите, пустить ли человека. Или создайте личную ссылку сами и отправьте её в Telegram, WhatsApp или письмом. Доступ можно закрыть в любой момент.</p>
+        <div id="team-ask"></div>
+        <div id="team-stat"></div>
         <div id="team-inv"></div>
         <div id="team-list"></div>
         <div id="team-tg"></div>
@@ -135,19 +137,24 @@
 
 <div class="rk-gate" id="gate" hidden>
   <div class="rk-gate-in">
-    <p class="rk-kind">Родовой кабинет</p>
-    <h1>Вход по личной ссылке</h1>
-    <p>Кабинет закрытый: в нём живые родные, поэтому каждый входит по своей ссылке. Её присылает хранитель кабинета.</p>
-    <p id="gate-why">Откройте ссылку из сообщения ещё раз. Если она не работает, напишите хранителю, и он пришлёт новую.</p>
-    <form class="rk-gate-f" id="gate-f" novalidate>
-      <label for="gate-in">Ссылка открылась в другом браузере? Скопируйте её из сообщения и вставьте сюда.</label>
-      <div><input id="gate-in" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ссылка из сообщения"><button class="rk-btn" type="submit">Открыть</button></div>
-      <p class="rk-gate-err" id="gate-err" hidden>В этой строке нет личного ключа. Скопируйте ссылку из сообщения целиком.</p>
-    </form>
+    <p class="rk-kind" id="gate-kind">Родовой кабинет</p>
+    <h1 id="gate-h">Вход по личной ссылке</h1>
+    <div id="gate-lead"><p>Кабинет закрытый: в нём живые родные, поэтому каждый входит по своей ссылке. Её присылает хранитель кабинета.</p></div>
+    <p class="rk-gate-why" id="gate-why" role="status" hidden></p>
+    <div id="gate-body"></div>
+    <details class="rk-gate-f" id="gate-link">
+      <summary>У меня есть личная ссылка</summary>
+      <form id="gate-f" novalidate>
+        <label for="gate-in">Если ссылка открылась не в том браузере, скопируйте её из сообщения и вставьте сюда.</label>
+        <div><input id="gate-in" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ссылка из сообщения"><button class="rk-btn" type="submit">Открыть</button></div>
+        <p class="rk-gate-err" id="gate-err" hidden>В этой строке нет личного ключа. Скопируйте ссылку из сообщения целиком.</p>
+      </form>
+    </details>
+    <div id="gate-faq"></div>
   </div>
 </div>
 <div class="rk-load" id="load"><p>Открываю древо…</p></div>
 
-<script src="/svet-rodovoj.js?v=8"></script>
+<script src="/svet-rodovoj.js?v=9"></script>
 </body>
 </html>
