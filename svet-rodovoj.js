@@ -1618,7 +1618,7 @@
   /* ---------- правка сведений и фото ---------- */
   /* Сведения правят хранитель и редакторы (rod_person_set), фото добавляют все, кроме гостей (функция rod-foto-up).
      После сохранения данные меняются на месте, без перезагрузки древа. Каждая правка пишется в журнал rod_log. */
-  var PHMAIN = false, PLX = null, WEBP = null, EDIT = false;   /* EDIT: включаем, когда в базе есть rod_person_set и rod-foto-up */
+  var PHMAIN = false, PLX = null, WEBP = null, EDIT = true;   /* EDIT: правка сведений и фото включена (rod_person_set, rod-foto-up) */
   function CANED() { return EDIT && !!ME && (ME.role === 'keeper' || ME.role === 'editor'); }
   function CANPH() { return EDIT && !!ME && ME.role !== 'guest'; }
   /* возраст: сколько прожил(а) или сколько сейчас; «около», если месяц или год неточные */
@@ -2135,7 +2135,20 @@
     box.innerHTML = a.length ? '<h2>Другие кабинеты в этом браузере</h2><div class="rk-act">' + a.map(function (x) { return '<button type="button" class="rk-btn is-line" data-k="' + esc(x.k) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' : '';
   }
   $('#team-keys').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) { lsSet(CFG.key, b.getAttribute('data-k')); location.reload(); } });
-  function teamShow() { ASKOK = ''; teamInv(); teamTg(); teamKeys(); $('#team-list').innerHTML = '<p class="rk-more">Загружаю список…</p>'; teamLoad(); statLoad(); }
+  /* журнал правок: кто, когда и что поменял в древе; нажатие на имя открывает карточку */
+  var LOGW = { person: 'сведения', photo_add: 'добавил(а) фото', photo_main: 'главное фото', photo_off: 'убрал(а) фото' };
+  function logLoad() {
+    if (!CANED() || ME.role !== 'keeper') { $('#team-log').innerHTML = ''; return; }
+    api('/rest/v1/rpc/rod_journal', { k: KEY, lim: 60 }).then(function (L) {
+      $('#team-log').innerHTML = '<h2>Журнал правок</h2>' + (L && L.length ? '<ul class="rk-log">' + L.map(function (x) {
+        var q = P[x[4]], ch = (x[5] || []).join(', ');
+        return '<li><time datetime="' + esc(x[1]) + '">' + esc(whenFull(x[1])) + '</time><span><b>' + esc(x[2] || 'без имени') + '</b> · ' +
+          (q ? '<button type="button" data-open="' + x[4] + '">' + esc(full(q)) + '</button>' : 'человек скрыт или удалён') + (ch ? ': ' + esc(ch) : x[3] !== 'person' ? ': ' + esc(LOGW[x[3]] || '') : '') + '</span></li>';
+      }).join('') + '</ul>' : '<p class="rk-more">Правок пока не было. Когда вы или редакторы поменяете сведения или фото, здесь будет видно, кто, когда и что изменил.</p>');
+    }).catch(function () { $('#team-log').innerHTML = ''; });
+  }
+  $('#team-log').addEventListener('click', function (e) { var o = e.target.closest('[data-open]'); if (o) openCard(+o.getAttribute('data-open')); });
+  function teamShow() { ASKOK = ''; teamInv(); teamTg(); teamKeys(); $('#team-list').innerHTML = '<p class="rk-more">Загружаю список…</p>'; teamLoad(); statLoad(); logLoad(); }
 
   /* ---------- анкета при первом входе ---------- */
   var NOSELF = 'istok-rod-noself-';

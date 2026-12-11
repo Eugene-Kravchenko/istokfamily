@@ -726,3 +726,11 @@ button.rk-tm-p { border: 0; background: none; padding: 2px 0; cursor: pointer; t
 @media (max-width: 760px) { #kr-bar .rk-w { display: none; } }
 .rk-tm-ed { grid-column: 1 / -1; margin-top: 4px; padding: 6px 18px 18px; }
 .rk-tm-ed .rk-act { margin-top: 16px; }
+#team-log:not(:empty) { margin-top: 36px; }
+.rk-log { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--line2); }
+.rk-log li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 18px; padding: 11px 0; border-bottom: 1px solid var(--line); font: 400 14.5px/1.45 var(--sans); color: var(--fg2); }
+.rk-log time { color: var(--fg2); font-variant-numeric: tabular-nums; }
+.rk-log b { color: var(--fg); font-weight: 600; }
+.rk-log button { padding: 0; border: 0; background: none; font: inherit; color: var(--fg); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; cursor: pointer; }
+.rk-log button:hover { color: var(--acc); text-decoration-color: currentColor; }
+@media (max-width: 760px) { .rk-log li { grid-template-columns: 1fr; } }
