@@ -33,6 +33,20 @@
     return lsGet(CFG.key);
   }
   /* ms — сколько ждать ответа: при плохой связи запрос не должен висеть бесконечно */
+  /* все кабинеты, в которые входили в этом браузере: заявка или вторая ссылка не должны «выкидывать» из прежнего кабинета */
+  var KS = 'istok-rod-keys';
+  function keysGet() { try { var a = JSON.parse(lsGet(KS) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.k; }) : []; } catch (e) { return []; } }
+  function keysPut(k, t) {
+    if (!k) return;
+    var a = keysGet().filter(function (x) { return x.k !== k; });
+    a.unshift({ k: k, t: t || 'Родовой кабинет' }); lsSet(KS, JSON.stringify(a.slice(0, 6)));
+  }
+  function keysDrop(k) { lsSet(KS, JSON.stringify(keysGet().filter(function (x) { return x.k !== k; }))); }
+  function savedBlock() {
+    var box = $('#gate-saved'), a = keysGet().filter(function (x) { return x.k !== KEY; });
+    if (!a.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="rk-saved"><p>В этом браузере вы уже входили:</p>' + a.map(function (x) { return '<button type="button" class="rk-btn is-line" data-k="' + esc(x.k) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>';
+  }
   function api(path, body, ms) {
     var ctl = W.AbortController ? new AbortController() : null, tm = ctl ? setTimeout(function () { ctl.abort(); }, ms || 30000) : 0;
     return fetch(CFG.url + path, { method: 'POST', headers: { apikey: CFG.pub, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
@@ -1551,7 +1565,12 @@
     });
   }
   $('#v-rodnye').addEventListener('click', function (e) { var o = e.target.closest('#team-inv [data-open]'); if (o) openCard(+o.getAttribute('data-open')); });
-  function teamShow() { ASKOK = ''; teamInv(); teamTg(); $('#team-list').innerHTML = '<p class="rk-more">Загружаю список…</p>'; teamLoad(); statLoad(); }
+  function teamKeys() {
+    var a = keysGet().filter(function (x) { return x.k !== KEY; }), box = $('#team-keys');
+    box.innerHTML = a.length ? '<h2>Другие кабинеты в этом браузере</h2><div class="rk-act">' + a.map(function (x) { return '<button type="button" class="rk-btn is-line" data-k="' + esc(x.k) + '">' + esc(x.t) + '</button>'; }).join('') + '</div>' : '';
+  }
+  $('#team-keys').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (b) { lsSet(CFG.key, b.getAttribute('data-k')); location.reload(); } });
+  function teamShow() { ASKOK = ''; teamInv(); teamTg(); teamKeys(); $('#team-list').innerHTML = '<p class="rk-more">Загружаю список…</p>'; teamLoad(); statLoad(); }
 
   /* ---------- анкета при первом входе ---------- */
   var NOSELF = 'istok-rod-noself-';
@@ -1618,6 +1637,7 @@
     if (nav) history.replaceState(null, '', location.href); else { SKIPPOP++; history.back(); }
   }
   W.addEventListener('popstate', function (e) {
+    if (/(?:^#|&)k=[A-Za-z0-9_-]{20,}/.test(location.hash)) { location.reload(); return; }   /* открыли другую личную ссылку в этой вкладке */
     if (SKIPPOP) { SKIPPOP--; return; }
     if (!ME) return;
     var st = e.state || {}, z = $('.rk-zoom'); if (z) z.click();
@@ -1728,12 +1748,12 @@
       if (!PUB) { $('#gate-link').open = true; return; }
       var n = PUB.n, g = PUB.gen;
       $('#gate-h').textContent = PUB.name;
-      $('#gate-lead').innerHTML = '<p>Общее древо для родных: ' + num(n) + ' ' + plural(n, 'человек', 'человека', 'человек') + (g ? ' в ' + g + ' ' + plural(g, 'поколении', 'поколениях', 'поколениях') : '') + '.' +
+      $('#gate-lead').innerHTML = '<p>Общее древо для представителей и потомков рода ' + esc(fam()) + ': ' + num(n) + ' ' + plural(n, 'человек', 'человека', 'человек') + (g ? ' в ' + g + ' ' + plural(g, 'поколении', 'поколениях', 'поколениях') : '') + '.' +
         (PUB.root ? ' Родоначальник — ' + esc(PUB.root) + (PUB.y0 ? ', самая ранняя дата в древе — ' + PUB.y0 + ' год' : '') + '.' : '') + (PUB.keeper ? ' Древо ведёт ' + esc(PUB.keeper) + '.' : '') + '</p>' +
         '<p>Кабинет закрытый: в нём есть живые родные. Чтобы войти, оставьте заявку. Хранитель проверит, кем вы приходитесь роду, и откроет доступ.</p>';
-      askForm(); faq();
+      savedBlock(); askForm(); faq();
     }).catch(function () {
-      ymMark('offline'); gate(why); $('#gate-link').open = true;
+      ymMark('offline'); gate(why); $('#gate-link').open = true; savedBlock();
       $('#gate-body').innerHTML = '<div class="rk-gate-why is-err"><p>Сервер кабинета сейчас не отвечает. Обновите страницу через пару минут. Если не поможет, попробуйте другой интернет: мобильный вместо Wi-Fi или наоборот.</p><button type="button" class="rk-btn is-line" id="gate-retry">Обновить страницу</button></div>';
       $('#gate-retry').addEventListener('click', function () { location.reload(); });
     });
@@ -1760,7 +1780,7 @@
       if (!$('#a-c1').checked || !$('#a-c2').checked) return bad('Отметьте обе галочки: без них войти в кабинет нельзя.', $('#a-c1').checked ? $('#a-c2') : $('#a-c1'));
       go.disabled = true; go.textContent = 'Отправляю…';
       api('/rest/v1/rpc/rod_ask', { r: PUB.slug, nm: nm, who: who, cont: $('#a-cont').value, ok: true, hp: $('#a-hp').value }, 30000).then(function (r) {
-        KEY = r.key; lsSet(CFG.key, KEY); ymMark('ask');
+        KEY = r.key; lsSet(CFG.key, KEY); keysPut(KEY, 'Заявка: ' + nm + ' (ждёт проверки)'); ymMark('ask');
         pending({ state: 'pending', name: nm, asked: new Date().toISOString(), clan: PUB.name }, true);
       }).catch(function (x) {
         go.disabled = false; go.textContent = 'Отправить заявку';
@@ -1775,7 +1795,8 @@
     $('#gate-h').textContent = fresh ? 'Заявка отправлена' : 'Заявка ждёт проверки';
     $('#gate-lead').innerHTML = '<p>' + esc(st.name) + ', хранитель проверит заявку и откроет доступ. Тогда древо откроется на этой странице само: зайдите на неё ещё раз с этого же телефона или компьютера.</p>' +
       (t ? '<p class="rk-gate-when">Заявка отправлена ' + (dn === 'Сегодня' ? 'сегодня' : dn === 'Вчера' ? 'вчера' : esc(dn)) + ' в ' + hm(t) + '.</p>' : '');
-    $('#gate-why').hidden = true; $('#gate-link').hidden = true; $('#gate-faq').innerHTML = '';
+    $('#gate-why').hidden = true; $('#gate-link').hidden = false; $('#gate-link').open = false; $('#gate-faq').innerHTML = '';
+    keysPut(KEY, 'Заявка: ' + st.name + ' (ждёт проверки)'); savedBlock();
     var link = location.origin + location.pathname + '#k=' + KEY;
     $('#gate-body').innerHTML = '<div class="rk-keep"><h2>Ваша личная ссылка</h2><p>Сохраните её, например, отправьте себе в «Избранное» в Telegram. По ней вы войдёте с любого телефона или компьютера, когда доступ откроют. Никому её не пересылайте: по ней кабинет откроется любому.</p>' +
       '<label class="rk-sr" for="keep-l">Личная ссылка</label><input type="text" readonly id="keep-l" value="' + esc(link) + '">' +
@@ -1789,7 +1810,7 @@
     var check = function (byHand) {
       api('/rest/v1/rpc/rod_state', { k: KEY }, 20000).then(function (s) {
         if (s.state === 'open') { clearInterval(POLL); $('#keep-st').textContent = 'Доступ открыт! Открываю древо…'; location.reload(); return; }
-        if (s.state === 'declined' || s.state === 'none' || s.state === 'closed') { clearInterval(POLL); lsSet(CFG.key, null); KEY = ''; $('#gate-link').hidden = false; landing(deniedWhy(s.state)); return; }
+        if (s.state === 'declined' || s.state === 'none' || s.state === 'closed') { clearInterval(POLL); lsSet(CFG.key, null); keysDrop(KEY); KEY = ''; $('#gate-link').hidden = false; landing(deniedWhy(s.state)); return; }
         if (byHand) $('#keep-st').textContent = 'Пока не открыт. Страница проверяет сама каждую минуту, можно просто оставить её открытой.';
       }).catch(function () { if (byHand) $('#keep-st').textContent = 'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.'; });
     };
@@ -1797,6 +1818,12 @@
     clearInterval(POLL); POLL = setInterval(function () { if (!d.hidden) check(false); }, 60000);
     W.scrollTo(0, 0); $('#gate').scrollTop = 0;
   }
+  /* новая личная ссылка открылась в той же вкладке (меняется только #k=…): перезапустить страницу с новым ключом */
+  W.addEventListener('hashchange', function () { if (/(?:^#|&)k=[A-Za-z0-9_-]{20,}/.test(location.hash)) location.reload(); });
+  $('#gate-saved').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-k]'); if (!b) return;
+    clearInterval(POLL); lsSet(CFG.key, b.getAttribute('data-k')); location.reload();
+  });
   function deniedWhy(st) {
     return st === 'declined' ? 'Хранитель не подтвердил вашу заявку. Если это ошибка, оставьте новую и подробнее напишите, через кого вы из рода.' :
       st === 'closed' ? 'Доступ по этой ссылке закрыт. Если это ошибка, напишите хранителю.' : 'Эта ссылка больше не действует. Откройте новую ссылку или оставьте заявку.';
@@ -1805,7 +1832,7 @@
     var F = fam(), kp = PUB && PUB.keeper ? PUB.keeper : 'хранитель';
     var Q = [
       ['Что это за кабинет?', 'Закрытый семейный сайт: общее древо рода' + (F ? ' ' + F : '') + '. В нём можно найти себя и родных, узнать, кем вам приходится любой человек в древе, посмотреть фотографии, написать воспоминания и поговорить с родными в беседе. Древо ведёт ' + kp + '.'],
-      ['Кто может войти?', 'Все, кто из этого рода по крови, а также их мужья и жёны. У каждого свой вход: одна заявка — один человек.'],
+      ['Кто может войти?', 'Представители и потомки рода' + (F ? ' ' + F : '') + ', а также их мужья и жёны. У каждого свой вход: одна заявка — один человек.'],
       ['Это платно?', 'Нет, для родных кабинет бесплатный.'],
       ['Как я войду после заявки?', 'Хранитель проверит заявку и откроет доступ. После этого откройте эту страницу на том же телефоне или компьютере, где оставляли заявку, и древо откроется само. Паролей нет. На другом устройстве войдёте по личной ссылке: её покажем сразу после заявки.'],
       ['Кто увидит сведения обо мне и моих близких?', 'Только родные, которым хранитель открыл доступ. Поисковики эту страницу не показывают, а без личного доступа видна только эта страница с заявкой.'],
@@ -1845,6 +1872,7 @@
         .then(function () { return d.fonts && d.fonts.ready ? Promise.race([d.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]) : null; });
     }).then(function () {
       $('#me-name').textContent = ME.name;
+      keysPut(KEY, (CLAN ? CLAN.name : 'Весь архив') + ' — ' + ME.name + ', ' + ({ keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' }[ME.role] || ''));
       $('#me-role').textContent = { keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' }[ME.role] || '';
       var myP = ME.person && P[ME.person] ? ME.person : 0;
       START = focus = myP && ME.role !== 'keeper' ? myP : CLAN ? CLAN.root : myP || IDS[0];
@@ -1881,7 +1909,7 @@
         /* ключ не пускает: заявка ждёт проверки, отклонена или доступ закрыт */
         api('/rest/v1/rpc/rod_state', { k: KEY }, 20000).then(function (s) {
           if (s.state === 'pending') { pending(s); return; }
-          lsSet(CFG.key, null); KEY = ''; landing(deniedWhy(s.state));
+          lsSet(CFG.key, null); keysDrop(KEY); KEY = ''; landing(deniedWhy(s.state));
         }).catch(function () { lsSet(CFG.key, null); KEY = ''; landing(deniedWhy('none')); });
       }
       else {
