@@ -354,7 +354,16 @@
       live: ['#f1e2bf', '#bf7418', '#261b12', '#574431', '#9a2c17'], me: ['#8a4f0e', '#fffaec', '#fff1d6'], bg: '#efe3c8', btn: ['#e6d6b4', '#261b12'], sep: '#efe3c8', lab: '#1a120c', hub: '#f6edd9', hubt: '#261b12', hubs: '#574431' }
   };
   var T = TONE.light;
-  var CW = 214, CH = 96, GX = 24, GY = 78, RH = CH + GY;
+  /* карточка стоячая, как в MyHeritage: фото или инициалы в круге сверху, имя в две строки, полные даты; цвет рамки по полу */
+  var CW = 164, CH = 184, GX = 18, GY = 66, RH = CH + GY;
+  var SEXC = { m: ['#56718c', '#dde5ec'], f: ['#a9574f', '#f2ddd6'], u: ['#8c7a62', '#eadfcb'] };
+  function sexc(p) { return SEXC[p.x === 'f' ? 'f' : p.x === 'm' ? 'm' : 'u']; }
+  var MONS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  function sdate(e) {
+    if (!e) return ''; var y = e.y || e.y2; if (!y) return '';
+    return ({ 1: 'около ', 4: 'около ', 7: 'около ', 2: 'до ', 3: 'после ' }[e.q] || '') + [e.d || '', e.m ? MONS[e.m - 1] : '', y].filter(Boolean).join(' ');
+  }
+  function surShort(p) { var b = maiden(p); return p.s && b ? p.s + ' (' + b + ')' : p.s || b || ''; }
 
   function resize() {
     var r = cv.getBoundingClientRect(); VW = r.width; VH = r.height; dpr = Math.min(2, W.devicePixelRatio || 1);
@@ -438,6 +447,15 @@
     return s.slice(0, a).replace(/[\s,]+$/, '') + '…';
   }
   function txt(s, x, y, size, w, font, col, align) { c.font = font.replace('#', size + 'px'); c.fillStyle = col; c.textAlign = align || 'left'; c.fillText(fit(s, w), x, y); }
+  /* перенос по словам вместо обрезки: не больше max строк, лишнее — в последнюю строку с многоточием */
+  function wrap(s, size, w, font, max) {
+    c.font = font.replace('#', size + 'px');
+    var out = [], cur = '';
+    String(s || '').split(/\s+/).filter(Boolean).forEach(function (wd) { var t = cur ? cur + ' ' + wd : wd; if (!cur || c.measureText(t).width <= w) cur = t; else { out.push(cur); cur = wd; } });
+    if (cur) out.push(cur);
+    if (out.length > max) out = out.slice(0, max - 1).concat(out.slice(max - 1).join(' '));
+    return out;
+  }
 
   var pts = {}, drag = null;
   function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -685,35 +703,46 @@
     c.globalAlpha = n.a;
     var bg = me ? T.me[0] : live ? T.live[0] : T.card, fg = me ? T.me[1] : live ? T.live[2] : T.name, sub = me ? T.me[1] : live ? T.live[3] : T.sub;
     if (!far && !live) { c.fillStyle = T.shade; rr(x + 3, y + 7, CW - 6, CH, 9); c.fill(); }
-    rr(x, y, CW, CH, 7); c.fillStyle = bg; c.fill();
-    if (live) { c.lineWidth = 1.5; c.strokeStyle = T.live[1]; c.stroke(); }
-    else if (T.rim && !me) { c.lineWidth = 1.1; c.strokeStyle = T.rim; c.stroke(); }
+    var gc = sexc(p);
+    rr(x, y, CW, CH, 8); c.fillStyle = bg; c.fill();
+    if (!me) { c.lineWidth = live ? 2 : 1.5; c.strokeStyle = gc[0]; c.globalAlpha = n.a * (live ? .95 : .7); c.stroke(); c.globalAlpha = n.a; }
     if (n.dup) { c.setLineDash([5, 4]); c.lineWidth = 1.6; c.strokeStyle = T.wire; c.stroke(); c.setLineDash([]); }
     if (far) {
       /* издали подписи крупнее: чем дальше, тем меньше строк, но имя видно почти до самого общего вида */
+      if (lod >= 1) { c.beginPath(); c.arc(n.x, y + 30, 16, 0, Math.PI * 2); c.fillStyle = me ? '#fff1d6' : gc[1]; c.fill(); c.lineWidth = 2; c.strokeStyle = me ? T.me[1] : gc[0]; c.stroke(); }
       if (lod >= 0) {
         var nm = p.n || (p.o ? '' : '?'), yrs = life(p) || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : '');
         var L2 = lod === 2 ? [[nm, 1, '600 # ' + SERIF, fg], [surname(p), .8, '400 # ' + SERIF, sub], [yrs, .72, '400 # ' + SANS, sub]]
           : lod === 1 ? [[nm, 1, '600 # ' + SERIF, fg], [yrs, .74, '400 # ' + SANS, sub]] : [[nm, 1, '600 # ' + SERIF, fg]];
         L2 = L2.filter(function (l) { return l[0]; });
-        var wsum = L2.reduce(function (a, l) { return a + l[1] * 1.16; }, 0), base = Math.min(13 / s, (CH - 18) / wsum, lod === 0 ? 46 : 99);
-        var yy = y + (CH - base * wsum) / 2;
+        var wsum = L2.reduce(function (a, l) { return a + l[1] * 1.16; }, 0), base = Math.min(13 / s, (CH - (lod >= 1 ? 70 : 18)) / wsum, lod === 0 ? 46 : 99);
+        var yy = y + (lod >= 1 ? 52 : 0) + (CH - (lod >= 1 ? 52 : 0) - base * wsum) / 2;
         L2.forEach(function (l) { var fs = base * l[1]; yy += fs * 1.16; txt(l[0], n.x, yy - fs * .26, fs, CW - 14, l[2], l[3], 'center'); });
       }
     } else {
-      var im = thumb(p), tx = x + 14, tw = CW - 26;
-      if (p.ph) {
-        c.save(); rr(x + 8, y + 8, CH - 16, CH - 16, 5); c.clip();
-        if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = Math.min(iw, ih); c.drawImage(im, (iw - z) / 2, (ih - z) / 2, z, z, x + 8, y + 8, CH - 16, CH - 16); }
-        else { c.fillStyle = live ? '#3a2c20' : '#e2d1ae'; c.fillRect(x + 8, y + 8, CH - 16, CH - 16); }
-        c.restore();
-        tx = x + CH + 2; tw = CW - CH - 10;
-      }
-      txt(given(p), tx, y + 27, 17, tw, '600 # ' + SERIF, fg);
-      txt(surLine(p) || ' ', tx, y + 46, 14, tw, '400 # ' + SERIF, sub);
-      txt([life(p), place(p.birth && p.birth.pl)].filter(Boolean).join(' · ') || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : 'годы неизвестны'), tx, y + 65, 12.5, tw, '400 # ' + SANS, sub);
+      var im = thumb(p), AV = 52, acx = n.x, acy = y + 12 + AV / 2, tw = CW - 18, yy;
+      /* круг: фото, а без фото — первая буква имени на цвете пола */
+      c.save(); c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.closePath(); c.fillStyle = me ? '#fff1d6' : gc[1]; c.fill(); c.clip();
+      if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = Math.min(iw, ih); c.drawImage(im, (iw - z) / 2, (ih - z) * .3, z, z, acx - AV / 2, acy - AV / 2, AV, AV); }
+      else { c.font = '600 23px ' + SERIF; c.textAlign = 'center'; c.fillStyle = gc[0]; c.fillText(ini(p.n || surname(p)), acx, acy + 8); }
+      c.restore();
+      c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = me ? T.me[1] : gc[0]; c.stroke();
+      yy = acy + AV / 2 + 20;
+      var nl = wrap(given(p), 15.5, tw, '600 # ' + SERIF, 2);
+      nl.forEach(function (l) { txt(l, n.x, yy, 15.5, tw, '600 # ' + SERIF, fg, 'center'); yy += 18; });
+      var sl = surShort(p);
+      if (sl) wrap(sl, 13.5, tw, '400 # ' + SERIF, nl.length > 1 ? 1 : 2).forEach(function (l) { txt(l, n.x, yy - 1, 13.5, tw, '400 # ' + SERIF, sub, 'center'); yy += 17; });
+      yy += 2;
+      var bd = sdate(p.birth) || sdate(p.chr), dd = p.death ? sdate(p.death) : '';
+      if (bd) { txt('р. ' + bd, n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      if (p.death) { txt(dd ? 'ум. ' + dd : p.x === 'f' ? 'умерла' : 'умер', n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      else if (p.live && !bd) { txt(p.x === 'f' ? 'жива' : 'жив', n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      else if (!bd) { txt('годы неизвестны', n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
       k = me ? 'это вы' : kinMe(n.id);
-      if (k) txt(k, tx, y + 84, 13, tw, 'italic 400 # ' + SERIF, me ? T.me[1] : live ? T.live[4] : T.kin);
+      if (k) {
+        var kl = wrap(k, 13, tw, 'italic 400 # ' + SERIF, yy + 3 + 16 <= y + CH - 9 ? 2 : 1), ky = Math.min(y + CH - 9 - (kl.length - 1) * 16, yy + 3);
+        kl.forEach(function (l) { txt(l, n.x, ky, 13, tw, 'italic 400 # ' + SERIF, me ? T.me[1] : live ? T.live[4] : T.kin, 'center'); ky += 16; });
+      }
     }
     if (sel === n.id || (hot && hot.k === n.k)) {
       rr(x - 5, y - 5, CW + 10, CH + 10, 11); c.lineWidth = sel === n.id ? 3.5 : 2; c.globalAlpha = n.a * (sel === n.id ? 1 : .55); c.strokeStyle = T.sel; c.stroke();
@@ -736,8 +765,13 @@
     if (!xs.length) return;
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     var w = VW - (!card.hidden && VW > 760 ? card.offsetWidth : 0) - 40, h = VH - (VW <= 760 ? 110 : 120);
-    var s = Math.max(min || .06, Math.min(1, w / (x1 - x0), h / (y1 - y0)));
-    fly({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 - (VW <= 760 ? 10 : 30) / s, s: s }, ms == null ? 800 : ms);
+    var s = Math.max(min || .06, Math.min(1, w / (x1 - x0), h / (y1 - y0))), cy = (y0 + y1) / 2 - (VW <= 760 ? 10 : 30) / s;
+    /* древо ставим в свободную часть экрана под панелью с подсказкой; если оно выше экрана — верхом (родоначальником) сразу под панелью */
+    if (mode !== 'krug') {
+      var wb = $('#where'), top = wb && !wb.hidden && wb.offsetHeight ? wb.getBoundingClientRect().bottom - cv.getBoundingClientRect().top + 8 : 16, bot = VW <= 760 ? 20 : 30;
+      cy = (y1 - y0) * s > VH - top - bot ? y0 + (VH / 2 - top) / s : (y0 + y1) / 2 - ((top + VH - bot) / 2 - VH / 2) / s;
+    }
+    fly({ x: (x0 + x1) / 2, y: cy, s: s }, ms == null ? 800 : ms);
   }
 
   /* ---------- круг рода ---------- */
@@ -903,7 +937,7 @@
       p = P[focus];
       var cnt = NODES.length, atRoot = CLAN && focus === CLAN.root;
       w.innerHTML = '<b>' + (atRoot ? esc(CLAN.name) + ': ' : '') + esc(full(p)) + '</b><span>' +
-        (ALL ? 'Раскрыты все ветви: ' + num(cnt) + ' ' + plural(cnt, 'человек', 'человека', 'человек') + '.' : '<i class="rk-hint">Нажмите на человека, чтобы открыть карточку. Двойное нажатие ставит его в центр, ▲ и ▼ раскрывают ветви.</i>') + '</span>' +
+        (ALL ? 'Раскрыты все ветви: ' + num(cnt) + ' ' + plural(cnt, 'человек', 'человека', 'человек') + ' из ' + num(IDS.length) + '.' : 'На экране ' + num(cnt) + ' из ' + num(IDS.length) + '. <i class="rk-hint">Нажмите на человека, чтобы открыть карточку. Двойное нажатие ставит его в центр, ▲ и ▼ раскрывают ветви.</i>') + '</span>' +
         '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="all-tg">' + (ALL ? 'Свернуть' : 'Раскрыть всех') + '</button>' +
         (CLAN && !atRoot ? '<button type="button" class="rk-btn is-line" id="to-root">К родоначальнику</button>' : '') + '</span>';
       var tr = $('#to-root', w); if (tr) tr.addEventListener('click', function () { focusOn(CLAN.root); });
@@ -920,7 +954,7 @@
   function legend() {
     var L = $('#legend');
     if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + (T === TONE.dark ? '#ffd796' : '#9a2c17') + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
-    else L.innerHTML = '<span><i style="background:' + T.card + '"></i>умершие</span><span><i style="background:' + T.live[0] + ';box-shadow:inset 0 0 0 1.5px ' + T.live[1] + '"></i>живые</span><span><i style="background:' + T.me[0] + '"></i>вы</span>';
+    else L.innerHTML = '<span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 2px ' + SEXC.m[0] + '"></i>мужчины</span><span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 2px ' + SEXC.f[0] + '"></i>женщины</span><span><i style="background:' + T.live[0] + '"></i>живые</span><span><i style="background:' + T.me[0] + '"></i>вы</span>';
   }
 
   /* ---------- список ---------- */
