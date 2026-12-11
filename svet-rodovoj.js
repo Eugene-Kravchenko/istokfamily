@@ -26,6 +26,7 @@
   /* ---------- данные ---------- */
   var ME = null, KEY = '', P = {}, PA = {}, KI = {}, SP = {}, MAR = {}, EV = {}, PL = {}, DOCS = {}, DOCBY = {}, URLS = {}, DI = {}, COMP = {}, IDS = [];
   var CLAN = null, KOL = {}, BLOOD = {};   /* кабинет рода: родоначальник, колено от него, кровные потомки */
+  var STEP = {};   /* неродные связи: STEP[ребёнок][родитель] = { k: 'step', note: пояснение } — пасынок и отчим, падчерица и мачеха */
 
   function getKey() {
     var m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{20,})/);
@@ -64,7 +65,7 @@
     (j.pl || []).forEach(function (r) { PL[r[0]] = { p: r[1], n: r[2] }; });
     (j.p || []).forEach(function (r) {
       P[r[0]] = { id: r[0], x: r[1] || '', s: r[2] || '', b: r[3] || '', n: r[4] || '', o: r[5] || '', t: r[6] || '', ex: r[7] || '', occ: r[8] || '', note: r[9] || '',
-        res: r[10], ph: r[11], live: !!r[12], ey: r[13], hid: !!r[14], ev: [] };
+        res: r[10], ph: r[11], live: !!r[12], ey: r[13], hid: !!r[14], ab: r[15] || '', ev: [] };
       if (r[1] === 'f') { P[r[0]].s = fem(P[r[0]].s); P[r[0]].b = fem(P[r[0]].b); }
       IDS.push(r[0]);
     });
@@ -102,6 +103,7 @@
       DOCS[r[0]] = { id: r[0], w: r[1], h: r[2], who: (r[3] || []).map(function (w) { return w[0]; }) };
       DOCS[r[0]].who.forEach(function (p) { (DOCBY[p] = DOCBY[p] || []).push(r[0]); });
     });
+    (j.st || []).forEach(function (r) { if (P[r[0]] && P[r[1]]) (STEP[r[0]] = STEP[r[0]] || {})[r[1]] = { k: r[2], note: r[3] || '' }; });
     IDS.forEach(function (id) { var p = P[id]; p.tok = norm([p.s, p.b, p.n, p.o].join(' ')).split(' ').filter(Boolean); if (p.ph && !DOCS[p.ph]) p.ph = null; });
     /* расстояние от меня по древу (родители, дети, супруги) и связность */
     var me = ME.person;
@@ -131,6 +133,16 @@
   }
   function parentsOf(id) { var a = PA[id]; return a ? [a.f, a.m].filter(function (p) { return p && P[p]; }) : []; }
   function near(id) { return parentsOf(id).concat(KI[id] || [], SP[id] || []); }
+  function isStep(ch, p) { return !!(STEP[ch] && STEP[ch][p]); }
+  function bloodPa(id) { return parentsOf(id).filter(function (p) { return !isStep(id, p); }); }
+  function stepWord(ch, p) { return { kid: P[ch].x === 'f' ? 'падчерица' : 'пасынок', par: P[p].x === 'f' ? 'мачеха' : 'отчим' }; }
+  function otherPa(id, p) { var a = PA[id] || {}, o = a.f === p ? a.m : a.f; return !o || !P[o] ? 0 : isStep(id, o) ? -id : o; }
+  /* потомки; blood — только кровные (без пасынков и падчериц) */
+  function descOf(id, blood) {
+    var out = [], seen = {}, q = [id]; seen[id] = 1;
+    for (var i = 0; i < q.length; i++) (KI[q[i]] || []).forEach(function (k) { if (!seen[k] && !(blood && isStep(k, q[i]))) { seen[k] = 1; q.push(k); out.push(k); } });
+    return out;
+  }
 
   /* ---------- имена и даты ---------- */
   var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -212,26 +224,27 @@
       return w;
     }).join(' ');
   }
-  var UPS = {};
-  function ups(id) {
-    if (UPS[id]) return UPS[id];
-    var o = {}, q = [id]; o[id] = { n: 0, c: 0 };
-    for (var i = 0; i < q.length; i++) parentsOf(q[i]).forEach(function (p) { if (!o[p]) { o[p] = { n: o[q[i]].n + 1, c: q[i] }; q.push(p); } });
-    if (Object.keys(UPS).length > 3000) UPS = {};
-    return (UPS[id] = o);
+  var UPS = {}, UPA = {};
+  function ups(id, all) {   /* предки по крови; all — и через отчима или мачеху */
+    var C = all ? UPA : UPS;
+    if (C[id]) return C[id];
+    var o = {}, q = [id], pf = all ? parentsOf : bloodPa; o[id] = { n: 0, c: 0 };
+    for (var i = 0; i < q.length; i++) pf(q[i]).forEach(function (p) { if (!o[p]) { o[p] = { n: o[q[i]].n + 1, c: q[i] }; q.push(p); } });
+    if (Object.keys(C).length > 3000) { C = {}; if (all) UPA = C; else UPS = C; }
+    return (C[id] = o);
   }
   function chain(o, top) { var a = [top], x = top; while (o[x].c) { x = o[x].c; a.push(x); } return a; }   /* от общего предка вниз */
-  function blood(a, b) {
-    var A = ups(a), B = ups(b), best = 0, bs = 1e9, k, s;
+  function blood(a, b, all) {
+    var A = ups(a, all), B = ups(b, all), best = 0, bs = 1e9, k, s;
     for (k in A) if (B[k]) { s = A[k].n + B[k].n; if (s < bs) { bs = s; best = +k; } }
     if (!best) return null;
     var u = A[best].n, dn = B[best].n, half = '';
-    if (u === 1 && dn === 1) {
-      var pa = PA[a] || {}, pb = PA[b] || {};
-      if (pa.f && pa.m && pb.f && pb.m) half = pa.f === pb.f && pa.m !== pb.m ? 'единокровн' : pa.m === pb.m && pa.f !== pb.f ? 'единоутробн' : '';
+    var tops = [best].concat((all ? parentsOf : bloodPa)(A[best].c).filter(function (p) { return p !== best && B[p] && A[p].n === u; }));
+    if (u === 1 && dn === 1 && tops.length === 1) {   /* общий только один родитель: единокровные или единоутробные */
+      var oa = otherPa(a, best), ob = otherPa(b, best);
+      if (oa && ob && oa !== ob) half = P[best].x === 'f' ? 'единоутробн' : 'единокровн';
     }
-    var tops = [best], other = parentsOf(A[best].c).filter(function (p) { return p !== best && B[p] && A[p].n === u; });
-    return { u: u, d: dn, top: best, tops: tops.concat(other), path: chain(A, best).reverse().concat(chain(B, best).slice(1)), half: half };
+    return { u: u, d: dn, top: best, tops: tops, path: chain(A, best).reverse().concat(chain(B, best).slice(1)), half: half };
   }
   var KC = {};
   function rel(a, b) {
@@ -258,6 +271,8 @@
       var t2 = term(best.q.u, best.q.d, x, best.q.half);
       return { w: t2 + ' ' + pk(P[best.s].x, 'мужа', 'жены'), wm: t2 + (P[best.s].x === 'f' ? ' вашей жены' : ' вашего мужа'), path: [a].concat(best.q.path), top: best.q.top, tops: best.q.tops, inlaw: 1 };
     }
+    var sb = blood(a, b, 1);   /* родство только через пасынка или падчерицу: по фамилии, не по крови */
+    if (sb) { var w3 = term(sb.u, sb.d, x, ''); return { w: w3 + ', не по крови', wm: mine(w3, x) + ', не по крови', path: sb.path, top: sb.top, tops: sb.tops, u: sb.u, d: sb.d, step: 1 }; }
     var path = bfs(a, b);
     return path ? { w: 'родня через браки', wm: 'родня через браки', path: path, far: 1 } : null;
   }
@@ -346,13 +361,28 @@
   /* ---------- холст: камера, рисование, пальцы ---------- */
   var cv = $('#v-cv canvas'), c = cv.getContext('2d'), glow = $('.rk-glow'), tip = $('#tip');
   var VW = 0, VH = 0, dpr = 1, cam = { x: 0, y: 0, s: 1, o: 0 }, anim = null, raf = 0, light = null, hot = null;
-  var SERIF = '"Brygada 1918", Georgia, serif', SANS = '"Golos Text", "Segoe UI", sans-serif';
+  /* весь кабинет одним шрифтом без засечек: Golos Text; SERIF оставлен как имя, чтобы не трогать вызовы */
+  var SANS = '"Golos Text", "Segoe UI", system-ui, sans-serif', SERIF = SANS;
   var TONE = {
-    dark: { card: '#f4ead3', rim: '', shade: 'rgba(0,0,0,.32)', name: '#261b12', sub: '#4c3a29', yr: '#574431', kin: '#9a2c17', wire: '#cbb48a', wa: .5, hl: '#f2b45e', sel: '#ffd796',
-      live: ['#2b2017', '#d48f3d', '#f6edd9', '#d8c7a6', '#f2b45e'], me: ['#f2b45e', '#120e0a', '#3a2a1c'], bg: '#120e0a', btn: ['#33271c', '#efe3c8'], sep: '#120e0a', lab: '#1a120c', hub: '#1a140f', hubt: '#efe3c8', hubs: '#bba98b' },
-    light: { card: '#fffaec', rim: 'rgba(87,68,49,.32)', shade: 'rgba(87,60,30,.16)', name: '#261b12', sub: '#4c3a29', yr: '#574431', kin: '#9a2c17', wire: '#7d6547', wa: .7, hl: '#bf7418', sel: '#9a2c17',
-      live: ['#f1e2bf', '#bf7418', '#261b12', '#574431', '#9a2c17'], me: ['#8a4f0e', '#fffaec', '#fff1d6'], bg: '#efe3c8', btn: ['#e6d6b4', '#261b12'], sep: '#efe3c8', lab: '#1a120c', hub: '#f6edd9', hubt: '#261b12', hubs: '#574431' }
+    dark: { card: '#eef1f4', rim: 'rgba(255,255,255,0)', shade: 'rgba(0,0,0,.35)', name: '#18212c', sub: '#4b5664', kin: '#1f5a85', wire: '#7d8896', wa: .8, hl: '#f59e0b', sel: '#9cc7ec',
+      live: '#3fae73', me: ['#9cc7ec', '#0f1b26', '#dbe7f2'], bg: '#14181d', btn: ['#262d35', '#e9edf1'], hub: '#1d232a', hubt: '#e9edf1', hubs: '#a3adb8',
+      map: 'rgba(29,35,42,.94)', mapl: 'rgba(255,255,255,.18)', mapn: '#7d8896', ink: ['#ffffff', '#e9edf1', '#18212c', '#3b4552'] },
+    light: { card: '#ffffff', rim: 'rgba(24,33,44,.2)', shade: 'rgba(24,33,44,.07)', name: '#18212c', sub: '#556070', kin: '#1f5a85', wire: '#97a2b0', wa: .9, hl: '#e07b00', sel: '#1f5a85',
+      live: '#2f8f5b', me: ['#1f5a85', '#ffffff', '#dbe7f2'], bg: '#eef1f4', btn: ['#ffffff', '#18212c'], hub: '#ffffff', hubt: '#18212c', hubs: '#556070',
+      map: 'rgba(255,255,255,.95)', mapl: 'rgba(24,33,44,.2)', mapn: '#97a2b0', ink: ['#ffffff', '#e9edf1', '#18212c', '#3b4552'] }
   };
+  /* варианты оформления на выбор (?pal=b или ?pal=c), по умолчанию — светло-серый с синим */
+  var PALS = {
+    b: { kin: '#2f6b4f', sel: '#2f6b4f', me: ['#2f6b4f', '#ffffff', '#dcebe3'], bg: '#f4f5f3', hl: '#d9480f' },
+    c: { card: '#fbfaf8', kin: '#2d3a46', sel: '#2d3a46', me: ['#2d3a46', '#ffffff', '#e2e5e9'], bg: '#f1efec', hl: '#c2410c', wire: '#a39d95' }
+  };
+  var PALK = (/[?&]pal=([bc])\b/.exec(location.search) || [])[1] || '';
+  if (PALK) { Object.assign(TONE.light, PALS[PALK]); d.body.classList.add('pal-' + PALK); }
+  var STEPC = '#c62828';   /* красный: не кровная связь (пасынок, отчим) */
+  /* насколько близко к вам: цвет ветви по общему с вами предку, от ближних к дальним; [обводка, заливка] */
+  var BANDC = [['#0f766e', '#d3ece7'], ['#4d7c0f', '#e2eccf'], ['#a16207', '#f3e5c6'], ['#b4532a', '#f5ddd0'], ['#a23b5b', '#f4d9e2'], ['#64748b', '#e4e8ee']];
+  var LINEC = ['#2b5f97', '#dbe6f3'];   /* ваша прямая линия: предки и потомки */
+  var BU = null;   /* для текущего вида: поколение общего предка → номер цвета */
   var T = TONE.light;
   /* карточка стоячая, как в MyHeritage: фото или инициалы в круге сверху, имя в две строки, полные даты; цвет рамки по полу */
   var CW = 164, CH = 184, GX = 18, GY = 66, RH = CH + GY;
@@ -412,17 +442,17 @@
     MM = mapRect(); if (!MM) return;
     var m = MM, dark = T === TONE.dark;
     c.save();
-    rr(m.x, m.y, m.w, m.h, 8); c.fillStyle = dark ? 'rgba(26,20,15,.92)' : 'rgba(246,237,217,.94)'; c.fill(); c.lineWidth = 1; c.strokeStyle = dark ? 'rgba(239,227,200,.22)' : 'rgba(87,68,49,.3)'; c.stroke();
+    rr(m.x, m.y, m.w, m.h, 8); c.fillStyle = T.map; c.fill(); c.lineWidth = 1; c.strokeStyle = T.mapl; c.stroke();
     c.save(); rr(m.x, m.y, m.w, m.h, 8); c.clip();
     var nw = Math.max(1, CW * m.k), nh = Math.max(1.5, CH * m.k);
     NODES.forEach(function (n) {
-      var me = n.id === ME.person, live = P[n.id].live;
-      c.fillStyle = me ? T.me[0] : sel === n.id ? T.sel : live ? T.live[1] : dark ? '#cbb48a' : '#8a7356';
+      var me = n.id === ME.person, bd = band(n.id);
+      c.fillStyle = me ? T.me[0] : sel === n.id ? T.sel : bd ? bd[0] : T.mapn;
       c.fillRect(m.ox + (n.tx - CW / 2) * m.k, m.oy + n.ty * m.k, nw, nh);
     });
     var vx0 = cam.x - (VW / 2 + cam.o) / cam.s, vy0 = cam.y - VH / 2 / cam.s;
     var rx = m.ox + vx0 * m.k, ry = m.oy + vy0 * m.k, rw = VW / cam.s * m.k, rh = VH / cam.s * m.k;
-    c.fillStyle = dark ? 'rgba(242,180,94,.16)' : 'rgba(191,116,24,.14)'; c.fillRect(rx, ry, rw, rh);
+    c.fillStyle = dark ? 'rgba(245,158,11,.14)' : 'rgba(224,123,0,.12)'; c.fillRect(rx, ry, rw, rh);
     c.lineWidth = 1.6; c.strokeStyle = T.hl; c.strokeRect(rx, ry, rw, rh);
     c.restore(); c.restore();
   }
@@ -555,7 +585,7 @@
     var kids = 0; fs.forEach(function (f) { kids += f.k.length; });
     if (!kids) return n;
     if (left <= 0 && !exD[id] && !ALL) { n.more = kids; return n; }
-    var L = left > 0 ? left : 2;
+    var L = left > 0 ? left : BRV ? 1 : 2;   /* в показе ветви раскрываем только нужное */
     n.fams = fs.map(function (f) { return { m: n.mates.indexOf(f.m) >= 0 ? f.m : 0, k: f.k.filter(function (k) { return !seen[k]; }).map(function (k) { return downTree(k, L - 1, seen); }) }; }).filter(function (f) { return f.k.length; });
     return n;
   }
@@ -598,7 +628,7 @@
   function layoutTree() {
     OLD = NK; NODES = []; NK = {}; EDGES = []; HL = null; mode = 'tree';
     var f = focus, seen = {};
-    var dn = downTree(f, DOWN, seen); downW(dn);
+    var brv = BRV && BRV.k === f, dn = downTree(f, brv ? 1 : DOWN, seen); downW(dn);
     var fk = add(f, 0, 0, { focus: 1 });
     var keys = placeDown(dn, 0, 0, fk);
     /* братья и сёстры: старшие слева, младшие справа */
@@ -610,7 +640,7 @@
     older.slice().reverse().forEach(function (k) { x -= CW + GX; sk.unshift(add(k, x, 0, { sib: 1, md: (KI[k] || []).length ? -(KI[k] || []).length : 0 })); });
     sk.push(fk); x = hi;
     younger.forEach(function (k) { x += CW + GX; sk.push(add(k, x, 0, { sib: 1, md: (KI[k] || []).length ? -(KI[k] || []).length : 0 })); });
-    var up = upTree(f, UP, {}); upW(up);
+    var up = upTree(f, brv ? 2 : UP, {}); upW(up);
     var fx = NK[fk].tx, kidsKeys = sk;
     if (up.ps.length) placeUp(up, fx, -1, kidsKeys);
     else if (up.more) NK[fk].mu = up.more;
@@ -623,7 +653,7 @@
     if (PATH) markPath(PATH);
     TB = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
     NODES.forEach(function (n) { TB.x0 = Math.min(TB.x0, n.tx - CW / 2); TB.x1 = Math.max(TB.x1, n.tx + CW / 2); TB.y0 = Math.min(TB.y0, n.ty - 40); TB.y1 = Math.max(TB.y1, n.ty + CH + 40); });
-    setWhere(); legend(); kick();
+    bands(); setWhere(); legend(); kick();
   }
   function layoutPath(path) {
     OLD = NK; NODES = []; NK = {}; EDGES = []; BTNS = []; mode = 'path';
@@ -645,7 +675,7 @@
       prev = k;
     });
     HL = {}; keys.forEach(function (k) { HL[k] = 1; });
-    setWhere(); legend(); kick();
+    bands(); setWhere(); legend(); kick();
   }
   function markPath(path) { HL = {}; path.forEach(function (id) { if (NK[String(id)]) HL[String(id)] = 1; }); }
   function treeHit(w) {
@@ -682,7 +712,8 @@
       ks.forEach(function (n) {
         var al = Math.min(n.a, ps[0].a), on = HL && HL[n.k] && ps.some(function (p) { return HL[p.k]; });
         var pts2 = Math.abs(n.x - sx) < 1.5 ? [[sx, sy], [n.x, n.y]] : [[sx, sy], [sx, bus], [n.x, bus], [n.x, n.y]];
-        if (on) bright.push([pts2, al]); else line(pts2, T.wire, 2, al * T.wa);
+        if (ps.some(function (q) { return isStep(n.id, q.id); })) { c.setLineDash([8, 7]); line(pts2, STEPC, on ? 4 : 2.5, al); c.setLineDash([]); }
+        else if (on) bright.push([pts2, al]); else line(pts2, T.wire, 2, al * T.wa);
       });
     });
     bright.forEach(function (b) { if (T === TONE.dark) line(b[0], T.hl, 12, b[1] * .14); line(b[0], T.hl, 4, b[1]); });
@@ -698,60 +729,93 @@
       c.globalAlpha = 1;
     });
   }
+  function band(id) {   /* цвет ветви: null — не кровная родня или вид без «вас» */
+    if (!BU || !ME.person || !P[ME.person]) return null;
+    if (id === ME.person) return LINEC;
+    var r = rel(ME.person, id);
+    if (!r || !r.blood) return null;
+    if (!r.u || !r.d) return LINEC;
+    return BU[r.u] == null ? BANDC[BANDC.length - 1] : BANDC[BU[r.u]];
+  }
+  function bands() {   /* раскладка цветов по тому, кто сейчас на экране */
+    BU = null;
+    if (!ME.person || !P[ME.person] || mode === 'krug') return;
+    var us = {};
+    NODES.forEach(function (n) { var r = rel(ME.person, n.id); if (r && r.blood && r.u && r.d) { var g = us[r.u] || (us[r.u] = { u: r.u, n: 0, tops: (r.tops || [r.top]).filter(function (t) { return P[t]; }) }); g.n++; } });
+    var order = Object.keys(us).map(Number).sort(function (a, b) { return a - b; });
+    if (BRV && BRV.k === focus) { var ub = (rel(ME.person, BRV.s) || {}).u, oi = order.indexOf(ub); if (oi > 0) { order.splice(oi, 1); order.unshift(ub); } }   /* открытая ветвь — всегда первым цветом */
+    BU = {}; BU.list = order.map(function (u, i) { BU[u] = Math.min(i, BANDC.length - 1); return us[u]; });
+  }
+  function pill(lab, cx, cy, fs, bg, fg) {
+    c.font = '600 ' + fs + 'px ' + SANS; var w = c.measureText(lab).width + fs * 1.3, h = fs * 1.75;
+    rr(cx - w / 2, cy - h / 2, w, h, h / 2); c.fillStyle = bg; c.fill();
+    c.fillStyle = fg; c.textAlign = 'center'; c.fillText(lab, cx, cy + fs * .36);
+  }
   function drawCard(n) {
-    var p = P[n.id], x = n.x - CW / 2, y = n.y, me = n.id === ME.person, live = p.live && !me, s = cam.s, lod = s >= .6 ? 3 : s >= .4 ? 2 : s >= .15 ? 1 : s >= .06 ? 0 : -1, far = lod < 3, k;
+    var p = P[n.id], x = n.x - CW / 2, y = n.y, me = n.id === ME.person, s = cam.s, lod = s >= .6 ? 3 : s >= .4 ? 2 : s >= .15 ? 1 : s >= .06 ? 0 : -1, far = lod < 3, k;
     c.globalAlpha = n.a;
-    var bg = me ? T.me[0] : live ? T.live[0] : T.card, fg = me ? T.me[1] : live ? T.live[2] : T.name, sub = me ? T.me[1] : live ? T.live[3] : T.sub;
-    if (!far && !live) { c.fillStyle = T.shade; rr(x + 3, y + 7, CW - 6, CH, 9); c.fill(); }
-    var gc = sexc(p);
+    var bd = band(n.id), st = STEP[n.id], gc = sexc(p);
+    var bg = me ? T.me[0] : far && bd ? bd[1] : T.card, fg = me ? T.me[1] : T.name, sub = me ? T.me[1] : T.sub;
+    if (!far) { c.fillStyle = T.shade; rr(x + 2, y + 5, CW - 4, CH, 9); c.fill(); }
     rr(x, y, CW, CH, 8); c.fillStyle = bg; c.fill();
-    if (!me) { c.lineWidth = live ? 2 : 1.5; c.strokeStyle = gc[0]; c.globalAlpha = n.a * (live ? .95 : .7); c.stroke(); c.globalAlpha = n.a; }
-    if (n.dup) { c.setLineDash([5, 4]); c.lineWidth = 1.6; c.strokeStyle = T.wire; c.stroke(); c.setLineDash([]); }
+    if (!me || st) { c.lineWidth = st ? 3.5 : bd ? 2 : 1.2; c.strokeStyle = st ? STEPC : bd ? bd[0] : T.rim; c.stroke(); }
+    if (!far && bd && !me) { c.save(); rr(x, y, CW, CH, 8); c.clip(); c.fillStyle = bd[0]; c.fillRect(x, y, CW, 5); c.restore(); }
+    if (n.dup) { rr(x, y, CW, CH, 8); c.setLineDash([5, 4]); c.lineWidth = 1.6; c.strokeStyle = T.wire; c.stroke(); c.setLineDash([]); }
     if (far) {
       /* издали подписи крупнее: чем дальше, тем меньше строк, но имя видно почти до самого общего вида */
-      if (lod >= 1) { c.beginPath(); c.arc(n.x, y + 30, 16, 0, Math.PI * 2); c.fillStyle = me ? '#fff1d6' : gc[1]; c.fill(); c.lineWidth = 2; c.strokeStyle = me ? T.me[1] : gc[0]; c.stroke(); }
+      if (lod >= 1) { c.beginPath(); c.arc(n.x, y + 30, 16, 0, Math.PI * 2); c.fillStyle = me ? T.me[2] : gc[1]; c.fill(); c.lineWidth = 2; c.strokeStyle = me ? T.me[1] : gc[0]; c.stroke(); }
       if (lod >= 0) {
         var nm = p.n || (p.o ? '' : '?'), yrs = life(p) || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : '');
-        var L2 = lod === 2 ? [[nm, 1, '600 # ' + SERIF, fg], [surname(p), .8, '400 # ' + SERIF, sub], [yrs, .72, '400 # ' + SANS, sub]]
-          : lod === 1 ? [[nm, 1, '600 # ' + SERIF, fg], [yrs, .74, '400 # ' + SANS, sub]] : [[nm, 1, '600 # ' + SERIF, fg]];
+        var L2 = lod === 2 ? [[nm, 1, '600 # ' + SANS, fg], [surname(p), .8, '400 # ' + SANS, sub], [yrs, .72, '400 # ' + SANS, sub]]
+          : lod === 1 ? [[nm, 1, '600 # ' + SANS, fg], [yrs, .74, '400 # ' + SANS, sub]] : [[nm, 1, '600 # ' + SANS, fg]];
         L2 = L2.filter(function (l) { return l[0]; });
         var wsum = L2.reduce(function (a, l) { return a + l[1] * 1.16; }, 0), base = Math.min(13 / s, (CH - (lod >= 1 ? 70 : 18)) / wsum, lod === 0 ? 46 : 99);
         var yy = y + (lod >= 1 ? 52 : 0) + (CH - (lod >= 1 ? 52 : 0) - base * wsum) / 2;
         L2.forEach(function (l) { var fs = base * l[1]; yy += fs * 1.16; txt(l[0], n.x, yy - fs * .26, fs, CW - 14, l[2], l[3], 'center'); });
       }
+      if (p.live && !me && lod >= 1) { c.beginPath(); c.arc(x + CW - 16, y + 16, 8, 0, Math.PI * 2); c.fillStyle = T.live; c.fill(); }
     } else {
-      var im = thumb(p), AV = 52, acx = n.x, acy = y + 12 + AV / 2, tw = CW - 18, yy;
+      var im = thumb(p), AV = 52, acx = n.x, acy = y + 14 + AV / 2, tw = CW - 18, yy;
       /* круг: фото, а без фото — первая буква имени на цвете пола */
-      c.save(); c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.closePath(); c.fillStyle = me ? '#fff1d6' : gc[1]; c.fill(); c.clip();
+      c.save(); c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.closePath(); c.fillStyle = me ? T.me[2] : gc[1]; c.fill(); c.clip();
       if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = Math.min(iw, ih); c.drawImage(im, (iw - z) / 2, (ih - z) * .3, z, z, acx - AV / 2, acy - AV / 2, AV, AV); }
-      else { c.font = '600 23px ' + SERIF; c.textAlign = 'center'; c.fillStyle = gc[0]; c.fillText(ini(p.n || surname(p)), acx, acy + 8); }
+      else { c.font = '600 22px ' + SANS; c.textAlign = 'center'; c.fillStyle = me ? T.me[0] : gc[0]; c.fillText(ini(p.n || surname(p)), acx, acy + 8); }
       c.restore();
       c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = me ? T.me[1] : gc[0]; c.stroke();
+      if (p.live && !me) { c.beginPath(); c.arc(x + CW - 15, y + 17, 5.5, 0, Math.PI * 2); c.fillStyle = T.live; c.fill(); }
       yy = acy + AV / 2 + 20;
-      var nl = wrap(given(p), 15.5, tw, '600 # ' + SERIF, 2);
-      nl.forEach(function (l) { txt(l, n.x, yy, 15.5, tw, '600 # ' + SERIF, fg, 'center'); yy += 18; });
+      var nl = wrap(given(p), 15, tw, '600 # ' + SANS, 2);
+      nl.forEach(function (l) { txt(l, n.x, yy, 15, tw, '600 # ' + SANS, fg, 'center'); yy += 18; });
       var sl = surShort(p);
-      if (sl) wrap(sl, 13.5, tw, '400 # ' + SERIF, nl.length > 1 ? 1 : 2).forEach(function (l) { txt(l, n.x, yy - 1, 13.5, tw, '400 # ' + SERIF, sub, 'center'); yy += 17; });
-      yy += 2;
-      var bd = sdate(p.birth) || sdate(p.chr), dd = p.death ? sdate(p.death) : '';
-      if (bd) { txt('р. ' + bd, n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
-      if (p.death) { txt(dd ? 'ум. ' + dd : p.x === 'f' ? 'умерла' : 'умер', n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
-      else if (p.live && !bd) { txt(p.x === 'f' ? 'жива' : 'жив', n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
-      else if (!bd) { txt('годы неизвестны', n.x, yy, 12.5, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      if (sl) wrap(sl, 13, tw, '400 # ' + SANS, nl.length > 1 ? 1 : 2).forEach(function (l) { txt(l, n.x, yy - 1, 13, tw, '400 # ' + SANS, sub, 'center'); yy += 16; });
+      yy += 3;
+      var bdt = sdate(p.birth) || sdate(p.chr), dd = p.death ? sdate(p.death) : '';
+      if (bdt) { txt('р. ' + bdt, n.x, yy, 12, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      if (p.death) { txt(dd ? 'ум. ' + dd : p.x === 'f' ? 'умерла' : 'умер', n.x, yy, 12, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      else if (p.live && !bdt) { txt(p.x === 'f' ? 'жива' : 'жив', n.x, yy, 12, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
+      else if (!bdt) { txt('годы неизвестны', n.x, yy, 12, tw, '400 # ' + SANS, sub, 'center'); yy += 15; }
       k = me ? 'это вы' : kinMe(n.id);
       if (k) {
-        var kl = wrap(k, 13, tw, 'italic 400 # ' + SERIF, yy + 3 + 16 <= y + CH - 9 ? 2 : 1), ky = Math.min(y + CH - 9 - (kl.length - 1) * 16, yy + 3);
-        kl.forEach(function (l) { txt(l, n.x, ky, 13, tw, 'italic 400 # ' + SERIF, me ? T.me[1] : live ? T.live[4] : T.kin, 'center'); ky += 16; });
+        var kc = me ? T.me[1] : /не по крови/.test(k) ? STEPC : bd ? bd[0] : T.sub;
+        var kl = wrap(k, 12.5, tw, '500 # ' + SANS, yy + 3 + 15 <= y + CH - 9 ? 2 : 1), ky = Math.min(y + CH - 9 - (kl.length - 1) * 15, yy + 3);
+        kl.forEach(function (l) { txt(l, n.x, ky, 12.5, tw, '500 # ' + SANS, kc, 'center'); ky += 15; });
       }
+    }
+    if (st && lod >= 1) {   /* пасынок: красная метка над карточкой */
+      var sw = stepWord(n.id, +Object.keys(st)[0]).kid;
+      if (far) pill(sw, n.x, y - Math.min(11 / s, 34) * .2, Math.min(11 / s, 34), STEPC, '#fff');
+      else pill(sw + ' · не по крови', n.x, y, 11, STEPC, '#fff');
     }
     if (sel === n.id || (hot && hot.k === n.k)) {
       rr(x - 5, y - 5, CW + 10, CH + 10, 11); c.lineWidth = sel === n.id ? 3.5 : 2; c.globalAlpha = n.a * (sel === n.id ? 1 : .55); c.strokeStyle = T.sel; c.stroke();
     } else if (HL && HL[n.k]) { rr(x - 4, y - 4, CW + 8, CH + 8, 10); c.lineWidth = 2.5; c.strokeStyle = T.hl; c.stroke(); }
     c.globalAlpha = 1;
   }
+  var BRGO = false;
+  function brGo() { BRGO = true; setView('rodstvo'); var b = $('#br'); if (b && b.firstChild) setTimeout(function () { b.scrollIntoView({ block: 'start' }); }, 30); }
   function focusOn(id, keep) {
     if (!P[id]) return;
-    focus = id; PATH = keep ? PATH : null;
+    focus = id; PATH = keep ? PATH : null; if (!keep) BRV = null;
     if (app.getAttribute('data-view') !== 'drevo') setView('drevo', true);
     layoutTree();
     var n = NK[String(id)];
@@ -776,7 +840,7 @@
 
   /* ---------- круг рода ---------- */
   var KR = null, krMode = 'down', krRoot = 0, KD = 12, KUP = 8;
-  var TRUNK = '#bfae8e', PAL = ['#d39a55', '#9aa66a', '#c47a62', '#8ea0b4', '#cdb06a', '#a98ab0', '#6fa195', '#bb8b5c', '#c9a487', '#8f9f7e'];
+  var TRUNK = '#b6c0cb', PAL = ['#6b98c2', '#6aa88e', '#d9925e', '#c9b25a', '#7fb0b0', '#cf7f7f', '#93a2b8', '#a5b86a', '#b98fb0', '#8fbf9f'];
   function mix(a, b, t) {
     var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16);
     var r = Math.round((A >> 16) * (1 - t) + (B >> 16) * t), g = Math.round((A >> 8 & 255) * (1 - t) + (B >> 8 & 255) * t), bl = Math.round((A & 255) * (1 - t) + (B & 255) * t);
@@ -834,17 +898,18 @@
       n = ns[i];
       var span = n.a1 - n.a0, gap = Math.min(.0035, span * .08);
       c.beginPath(); c.arc(0, 0, n.r1, n.a0 + gap, n.a1 - gap); c.arc(0, 0, n.r0, n.a1 - gap, n.a0 + gap, true); c.closePath();
-      var col = mix(n.col || TRUNK, dark ? '#120e0a' : '#fffaec', Math.min(.5, (n.d - 1) * .045));
+      var col = mix(n.col || TRUNK, dark ? '#14181d' : '#ffffff', Math.min(.5, (n.d - 1) * .045));
       n.fill = col;
       c.fillStyle = col; c.fill();
       if (sel === n.id || (hot && hot.id === n.id)) { c.lineWidth = (sel === n.id ? 4 : 2.5) / Math.max(.6, s); c.strokeStyle = T.sel; c.stroke(); }
-      else if (n.mine && !(krMode === 'up' && krRoot === ME.person)) { c.lineWidth = 3 / Math.max(.6, s); c.strokeStyle = dark ? '#ffd796' : '#9a2c17'; c.stroke(); }
-      if (P[n.id].live) { c.beginPath(); c.arc(0, 0, n.r1 - 5, n.a0 + gap * 2, n.a1 - gap * 2); c.lineWidth = 3; c.strokeStyle = dark ? '#2b2017' : '#574431'; c.stroke(); }
+      else if (n.mine && !(krMode === 'up' && krRoot === ME.person)) { c.lineWidth = 3 / Math.max(.6, s); c.strokeStyle = T.sel; c.stroke(); }
+      if (STEP[n.id]) { c.lineWidth = 3.5 / Math.max(.6, s); c.strokeStyle = STEPC; c.stroke(); }   /* пасынок: красная обводка сектора */
+      if (P[n.id].live) { c.beginPath(); c.arc(0, 0, n.r1 - 5, n.a0 + gap * 2, n.a1 - gap * 2); c.lineWidth = 3; c.strokeStyle = T.live; c.stroke(); }
     }
     for (i = 0; i < ns.length; i++) {
       n = ns[i];
       var mid = (n.a0 + n.a1) / 2, rm = (n.r0 + n.r1) / 2, arc = (n.a1 - n.a0) * rm, ring = n.r1 - n.r0, q = P[n.id];
-      var ink = lum(n.fill) < .5 ? '#f6edd9' : '#1a120c', ink2 = lum(n.fill) < .5 ? '#e2d1ae' : '#3b2b1d';
+      var ink = lum(n.fill) < .5 ? T.ink[0] : T.ink[2], ink2 = lum(n.fill) < .5 ? T.ink[1] : T.ink[3];
       var big = Math.min(26, ring * .2), nm = given(q);
       c.font = '600 ' + big + 'px ' + SERIF;
       var tw = Math.min(c.measureText(nm).width, ring * 2.6);
@@ -867,7 +932,7 @@
     }
     /* середина: от кого круг */
     var r = KR.R0 - 8, p = P[krRoot];
-    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = T.hub; c.fill(); c.lineWidth = 2; c.strokeStyle = dark ? 'rgba(242,180,94,.55)' : 'rgba(191,116,24,.6)'; c.stroke();
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fillStyle = T.hub; c.fill(); c.lineWidth = 2; c.strokeStyle = T.sel; c.stroke();
     var im = thumb(p), ty = 6;
     if (im) {
       c.save(); c.beginPath(); c.arc(0, -r * .38, r * .36, 0, Math.PI * 2); c.clip();
@@ -933,14 +998,21 @@
       w.innerHTML = '<b>Путь родства: ' + esc(given(P[PATH[0]])) + ' → ' + esc(given(P[PATH[PATH.length - 1]])) + '</b><span>' + (PATH.length - 1) + ' ' + plural(PATH.length - 1, 'шаг', 'шага', 'шагов') + ' по древу.</span>' +
         '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="path-off">Вернуться к древу</button></span>';
       var b = $('#path-off', w); if (b) b.addEventListener('click', function () { PATH = null; focusOn(focus || PATH0); });
+    } else if (BRV && BRV.k === focus && P[BRV.s]) {
+      w.innerHTML = '<b>Общий предок: ' + esc(full(P[focus])) + '</b><span>Ветвь «' + esc(full(P[BRV.s])) + '» раскрыта целиком, ваша линия подсвечена. Цвет карточки — общий с вами предок, подробнее внизу экрана.</span>' +
+        '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="br-back">Назад к ветвям</button><button type="button" class="rk-btn is-line" id="br-off">Обычное древо</button></span>';
+      $('#br-back', w).addEventListener('click', brGo);
+      $('#br-off', w).addEventListener('click', function () { BRV = null; PATH = null; exD = {}; focusOn(focus); });
     } else if (P[focus]) {
       p = P[focus];
       var cnt = NODES.length, atRoot = CLAN && focus === CLAN.root;
       w.innerHTML = '<b>' + (atRoot ? esc(CLAN.name) + ': ' : '') + esc(full(p)) + '</b><span>' +
         (ALL ? 'Раскрыты все ветви: ' + num(cnt) + ' ' + plural(cnt, 'человек', 'человека', 'человек') + ' из ' + num(IDS.length) + '.' : 'На экране ' + num(cnt) + ' из ' + num(IDS.length) + '. <i class="rk-hint">Нажмите на человека, чтобы открыть карточку. Двойное нажатие ставит его в центр, ▲ и ▼ раскрывают ветви.</i>') + '</span>' +
         '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="all-tg">' + (ALL ? 'Свернуть' : 'Раскрыть всех') + '</button>' +
-        (CLAN && !atRoot ? '<button type="button" class="rk-btn is-line" id="to-root">К родоначальнику</button>' : '') + '</span>';
+        (CLAN && !atRoot ? '<button type="button" class="rk-btn is-line" id="to-root">К родоначальнику</button>' : '') +
+        (ME.person && P[ME.person] ? '<button type="button" class="rk-btn is-line" id="to-br">Ваши ветви</button>' : '') + '</span>';
       var tr = $('#to-root', w); if (tr) tr.addEventListener('click', function () { focusOn(CLAN.root); });
+      var tb = $('#to-br', w); if (tb) tb.addEventListener('click', brGo);
       $('#all-tg', w).addEventListener('click', function () {
         ALL = !ALL; if (!ALL) { exU = {}; exD = {}; }
         layoutTree();
@@ -953,8 +1025,19 @@
   var PATH0 = 0;
   function legend() {
     var L = $('#legend');
-    if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + (T === TONE.dark ? '#ffd796' : '#9a2c17') + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
-    else L.innerHTML = '<span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 2px ' + SEXC.m[0] + '"></i>мужчины</span><span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 2px ' + SEXC.f[0] + '"></i>женщины</span><span><i style="background:' + T.live[0] + '"></i>живые</span><span><i style="background:' + T.me[0] + '"></i>вы</span>';
+    if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + T.sel + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
+    else if (BU && BU.list) {
+      var sw = function (b) { return '<i style="background:' + b[1] + ';box-shadow:inset 0 0 0 2px ' + b[0] + '"></i>'; }, more = BU.list.length > BANDC.length;
+      var lh = '<b>Цвет — общий с вами предок</b><span>' + sw(LINEC) + 'вы и ваша прямая линия</span>';
+      BU.list.slice(0, BANDC.length).forEach(function (g, i) {
+        var ts = g.tops.slice().sort(function (a, b) { return (P[a].x === 'm' ? 0 : 1) - (P[b].x === 'm' ? 0 : 1); }), t = P[ts[0]], last = more && i === BANDC.length - 1;
+        lh += '<span>' + sw(BANDC[i]) + (last ? 'остальная кровная родня' : esc([t.n, surname(t)].filter(Boolean).join(' ') + (ts[1] ? ' и ' + (P[ts[1]].n || '?') : '') + (by(t) ? ', ' + by(t) : ''))) + '</span>';
+      });
+      lh += '<span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 1px ' + T.rim + '"></i>не кровные: супруги и др.</span><span><i class="is-dot" style="background:' + T.live + '"></i>живые</span>';
+      if (NODES.some(function (n) { return STEP[n.id]; })) lh += '<span><i style="background:' + STEPC + '"></i>пасынок, не по крови</span>';
+      L.innerHTML = lh;
+    }
+    else L.innerHTML = '<span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 2px ' + SEXC.m[0] + '"></i>мужчины</span><span><i style="background:' + T.card + ';box-shadow:inset 0 0 0 2px ' + SEXC.f[0] + '"></i>женщины</span><span><i class="is-dot" style="background:' + T.live + '"></i>живые</span><span><i style="background:' + T.me[0] + '"></i>вы</span>';
   }
 
   /* ---------- список ---------- */
@@ -1000,7 +1083,7 @@
       '<label class="rk-fl"><span>Имя, фамилия или год</span><input type="search" id="lq" data-f="q" placeholder="Например, Яков 1860" autocomplete="off"></label>' +
       '<div class="rk-fl"><span>Пол</span>' + seg('sex', [['', 'Все'], ['m', 'Мужчины'], ['f', 'Женщины']]) + '</div>' +
       '<div class="rk-fl"><span>Жизнь</span>' + seg('st', [['', 'Все'], ['live', 'В живых'], ['dead', 'Умершие']]) + '</div>' +
-      (CLAN ? '<div class="rk-fl"><span>В роду</span>' + seg('kind', [['', 'Все'], ['blood', 'По крови'], ['spouse', 'Супруги']]) + '</div>' : '') +
+      (CLAN ? '<div class="rk-fl"><span>В роду</span>' + seg('kind', [['', 'Все'], ['blood', 'Потомки'], ['spouse', 'Супруги']]) + '</div>' : '') +
       '<label class="rk-fl"><span>Фамилия, в том числе девичья</span><select data-f="sur"><option value="">Любая</option>' + surs.map(function (v) { return '<option value="' + esc(v) + '">' + esc(surPl(v)) + ' · ' + cnt[v] + '</option>'; }).join('') + '</select></label>' +
       '<div class="rk-fl"><span>Год рождения</span>' + rng('b0', 'b1') + '<label class="rk-check"><input type="checkbox" data-f="bnone">только без года рождения</label></div>' +
       '<div class="rk-fl"><span>Год смерти</span>' + rng('d0', 'd1') + '</div>' +
@@ -1138,7 +1221,7 @@
     if (LS.q.trim()) A.push(['«' + LS.q.trim() + '»', 'q']);
     if (LS.sex) A.push([LS.sex === 'm' ? 'мужчины' : 'женщины', 'sex']);
     if (LS.st) A.push([LS.st === 'live' ? 'в живых' : 'умершие', 'st']);
-    if (LS.kind) A.push([LS.kind === 'blood' ? 'по крови' : 'вошли в род', 'kind']);
+    if (LS.kind) A.push([LS.kind === 'blood' ? 'потомки рода' : 'вошли в род', 'kind']);
     if (LS.sur) A.push([surPl(LS.sur), 'sur']);
     if (LS.bnone) A.push(['без года рождения', 'bnone']); else if (r('b0', 'b1', '')) A.push(['рожд. ' + r('b0', 'b1', ''), 'b0,b1']);
     if (r('d0', 'd1', '')) A.push(['смерть ' + r('d0', 'd1', ''), 'd0,d1']);
@@ -1211,13 +1294,17 @@
     var tops = (r.tops || []).filter(function (t) { return P[t]; });
     var html = '<div class="rk-answer"><p><b>' + esc(full(b)) + '</b> для <b>' + esc(full(a)) + (KA === ME.person ? ' (вы)' : '') + '</b>:</p><p class="rk-big">' + esc(w) + '</p>';
     var you = KA === ME.person;
-    if (r.blood && !r.d) html += '<p>Прямая линия: ' + r.u + ' ' + plural(r.u, 'поколение', 'поколения', 'поколений') + ' вверх от ' + (you ? 'вас' : esc(given(a))) + '.</p>';
-    else if (r.blood && !r.u) html += '<p>Прямая линия: ' + r.d + ' ' + plural(r.d, 'поколение', 'поколения', 'поколений') + ' вниз от ' + (you ? 'вас' : esc(given(a))) + '.</p>';
+    if ((r.blood || r.step) && !r.d) html += '<p>' + (r.step ? 'Линия по фамилии' : 'Прямая линия') + ': ' + r.u + ' ' + plural(r.u, 'поколение', 'поколения', 'поколений') + ' вверх от ' + (you ? 'вас' : esc(given(a))) + '.</p>';
+    else if ((r.blood || r.step) && !r.u) html += '<p>' + (r.step ? 'Линия по фамилии' : 'Прямая линия') + ': ' + r.d + ' ' + plural(r.d, 'поколение', 'поколения', 'поколений') + ' вниз от ' + (you ? 'вас' : esc(given(a))) + '.</p>';
     else if (tops.length) {
       html += '<p>Общ' + (tops.length > 1 ? 'ие предки' : 'ий предок') + ': <b>' + tops.map(function (t) { return esc(full(P[t])) + (life(P[t]) ? ' (' + esc(life(P[t])) + ')' : ''); }).join(' и ') + '</b></p>';
       if (r.u != null) html += '<p>До ' + (tops.length > 1 ? 'них' : 'него') + ' ' + r.u + ' ' + plural(r.u, 'поколение', 'поколения', 'поколений') + ' вверх от ' + (you ? 'вас' : 'первого') + ' и ' + r.d + ' от второго.</p>';
     }
     if (r.far) html += '<p>Кровного родства в древе нет, связь идёт через браки.</p>';
+    if (r.step) {
+      var sp = null; r.path.forEach(function (x2, i) { var y2 = r.path[i + 1]; if (!sp && y2) sp = isStep(x2, y2) ? [x2, y2] : isStep(y2, x2) ? [y2, x2] : null; });
+      if (sp) { var wd2 = stepWord(sp[0], sp[1]); html += '<p class="rk-step-p">Родство не кровное: путь идёт через ' + (wd2.kid === 'пасынок' ? 'пасынка' : 'падчерицу') + '. ' + esc(full(P[sp[0]])) + ' — ' + wd2.kid + ', ' + (P[sp[0]].x === 'f' ? 'её ' : 'его ') + wd2.par + ' — ' + esc(full(P[sp[1]])) + '.</p>'; }
+    }
     html += '<ol class="rk-steps">' + r.path.map(function (id) {
       var q = P[id], k = id === KA ? (KA === ME.person ? 'вы' : '') : (KA === ME.person ? kinMe(id) : (rel(KA, id) || {}).w);
       return '<li' + (tops.indexOf(id) >= 0 ? ' class="is-top"' : '') + '><div><button type="button" data-open="' + id + '">' + esc(full(q)) + '</button><span>' + esc(life(q)) + '</span>' + (k ? '<i>' + esc(k) + '</i>' : '') + '</div></li>';
@@ -1229,9 +1316,54 @@
   }
   $('#v-rodstvo').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) openCard(+b.getAttribute('data-open')); });
   function showPath(path) {
-    PATH = path; PATH0 = focus || path[0];
+    PATH = path; PATH0 = focus || path[0]; BRV = null;
     setView('drevo', true); closeCard(true);
     layoutPath(path); fitAll(); hash();
+  }
+  /* ---------- ваши ветви: братья и сёстры ваших предков и их потомки, от ближних к дальним ---------- */
+  var DEGP = ['', 'двоюродные', 'троюродные', 'четвероюродные', 'пятиюродные', 'шестиюродные', 'семиюродные', 'восьмиюродные', 'девятиюродные', 'десятиюродные'];
+  var BRV = null;   /* открытая на древе ветвь: { s: брат или сестра предка, k: общий предок } */
+  function brPaint() {
+    var box = $('#br'), me = ME.person;
+    if (!me || !P[me]) { box.innerHTML = ''; return; }
+    var A = ups(me), G = {};
+    Object.keys(A).forEach(function (k) {
+      k = +k; if (k === me) return;
+      var ch = A[k].c, g = G[ch] || (G[ch] = { c: ch, u: A[k].n, pars: [], sibs: [] });
+      g.pars.push(k);
+      (KI[k] || []).forEach(function (s2) { if (s2 !== ch && !isStep(s2, k) && !A[s2] && g.sibs.indexOf(s2) < 0) g.sibs.push(s2); });
+    });
+    var gs = Object.keys(G).map(function (k) { return G[k]; }).filter(function (g) { return g.sibs.length; }).sort(function (a, b) { return a.u - b.u; });
+    if (!gs.length) { box.innerHTML = ''; return; }
+    var h = '<h2 id="br-h">Ваши ветви</h2><p class="rk-lead">Братья и сёстры ваших предков и их потомки, от самых близких к дальним. «Показать ветвь» откроет её на древе рядом с вашей линией.</p>';
+    gs.forEach(function (g) {
+      var c0 = P[g.c], u = g.u, mine0 = g.c === me;
+      var sibs = g.sibs.slice().sort(function (a, b) { return (by(P[a]) || P[a].ey || 9999) - (by(P[b]) || P[b].ey || 9999); });
+      var any = sibs.some(function (s2) { return (KI[s2] || []).length; });
+      h += '<div class="rk-br-g"><h3>' + (mine0 ? 'Ваши братья и сёстры' : '<button type="button" data-open="' + g.c + '">' + esc(full(c0)) + '</button>' + (life(c0) ? ' <span>' + esc(life(c0)) + '</span>' : '') +
+        '<small>' + esc(kinMe(g.c)) + '. ' + (c0.x === 'f' ? 'Её' : 'Его') + ' братья и сёстры:</small>') + '</h3><ul>';
+      sibs.forEach(function (s2) {
+        var q = P[s2], ds = descOf(s2, 1), lv = ds.filter(function (x) { return P[x].live; }).length, hf = halfOf(g.c, s2);
+        var info = [life(q), kinMe(s2)].filter(Boolean).join(' · ');
+        h += '<li><div class="rk-br-p"><button type="button" data-open="' + s2 + '">' + esc(full(q)) + '</button><span>' + esc(info) + (hf ? ' · ' + hf : '') + '</span></div>' +
+          '<div class="rk-br-n">' + (ds.length ? '<b>' + num(ds.length) + '</b> ' + plural(ds.length, 'потомок', 'потомка', 'потомков') + (lv ? ', <b class="is-live">' + num(lv) + '</b> в живых' : '') : 'потомков в древе нет') + '</div>' +
+          (ds.length ? '<button type="button" class="rk-btn is-line" data-br="' + s2 + '" data-at="' + g.pars[0] + '">Показать ветвь</button>' : '') + '</li>';
+      });
+      h += '</ul>';
+      if (any) h += '<p class="rk-br-f">' + (u === 1 ? 'Их дети — ваши племянники.' : 'Их потомки вашего поколения — ваши ' + (DEGP[u - 1] || u - 1 + '-юродные') + ' братья и сёстры.') + '</p>';
+      h += '</div>';
+    });
+    box.innerHTML = h;
+  }
+  $('#br').addEventListener('click', function (e) { var b = e.target.closest('[data-br]'); if (b) showBranch(+b.getAttribute('data-br'), +b.getAttribute('data-at')); });
+  function showBranch(s2, k) {   /* общий предок в центре, его ветвь целиком и ваша линия подсвечена */
+    var me = ME.person, A = ups(me); if (!A[k]) return;
+    var line = chain(A, k);
+    exU = {}; exD = {}; ALL = false;
+    [s2].concat(descOf(s2, 1), line).forEach(function (x) { exD[x] = 1; });
+    closeCard(true); setView('drevo', true);
+    focus = k; PATH = line; BRV = { s: s2, k: k };
+    layoutTree(); NODES.forEach(function (n) { n.x = n.tx; n.y = n.ty; }); fitAll(900, .05); hash();
   }
   function kinWith(a, b) { if (W.innerWidth <= 760) closeCard(true); KA = a; KB = b; setView('rodstvo', true); kinRun(); if (!KB) setTimeout(function () { $('#kb').focus(); }, 50); }
 
@@ -1242,6 +1374,13 @@
     Hospitalization: 'Госпитализация', Illness: 'Болезнь', 'Death of Spouse': 'Смерть супруга', Separation: 'Расставание', Marriage: 'Брак', 'Language spoken': 'Язык', 'Alternate Baptism': 'Крещение (другая запись)',
     'MYHERITAGE:REL_PARTNERS': 'Пара', 'MYHERITAGE:REL_FRIENDS': 'Друзья', 'MYHERITAGE:REL_UNKNOWN': 'Связь' };
   var MAINROLE = { 1: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1, 26: 1, 30: 1, 36: 1 };
+  function stepTag(w) { return '<em class="rk-steptag">' + w + ', не по крови</em>'; }
+  function halfOf(a, b) {   /* брат или сестра только по одному родителю — когда это точно известно */
+    var sh = bloodPa(a).filter(function (x) { return bloodPa(b).indexOf(x) >= 0; });
+    if (sh.length !== 1) return '';
+    var oa = otherPa(a, sh[0]), ob = otherPa(b, sh[0]);
+    return oa && ob && oa !== ob ? esc(pk(P[b].x, 'брат', 'сестра') + (P[sh[0]].x === 'f' ? ' по матери' : ' по отцу')) : '';
+  }
   function lnk(id, extra) { var q = P[id]; return '<li><button type="button" data-open="' + id + '"><b>' + esc(full(q)) + '</b><span>' + esc(life(q)) + '</span>' + (extra ? '<small>' + extra + '</small>' : '') + '</button></li>'; }
   var RET = null, RETID = null;
   function openCard(id, fromPop, kbd) {
@@ -1259,17 +1398,25 @@
     var bl = [life(p) || (p.live ? '' : 'годы неизвестны')].filter(Boolean);
     if (p.live) bl.push('в живых');
     h += '<p class="rk-life">' + esc(bl.join(' · ')) + '</p>';
+    Object.keys(STEP[id] || {}).forEach(function (pid) {   /* пасынок или падчерица: красная плашка с объяснением */
+      pid = +pid; var s0 = STEP[id][pid], wd = stepWord(id, pid), ds = descOf(id, 1), lv = ds.filter(function (x) { return P[x].live; }).length;
+      h += '<div class="rk-step" role="note"><b>' + wd.kid.charAt(0).toUpperCase() + wd.kid.slice(1) + ' — не по крови</b>' +
+        '<p>' + (wd.par === 'мачеха' ? 'Мачеха' : 'Отчим') + ': <button type="button" data-open="' + pid + '">' + esc(full(P[pid])) + '</button></p>' +
+        (s0.note ? '<p>' + esc(s0.note) + '</p>' : '') +
+        (ds.length ? '<p>' + (p.x === 'f' ? 'Её' : 'Его') + ' потомков в древе: ' + num(ds.length) + (lv ? ', из них живых ' + num(lv) : '') + '.</p>' : '') + '</div>';
+    });
     if (k) h += '<p class="rk-kinme"><span>' + esc(k) + '</span>' + (id !== ME.person ? '<button type="button" id="card-path">Показать путь</button>' : '') + '</p>';
     h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">В центр древа</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
       '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button></div>';
-    if (pa.length) h += '<div class="rk-sec"><h3>Родители</h3><ul class="rk-rel">' + pa.map(function (x) { return lnk(x); }).join('') + '</ul></div>';
+    if (p.ab) h += '<div class="rk-about"><h3>Пояснение хранителя</h3><p>' + esc(p.ab) + '</p></div>';
+    if (pa.length) h += '<div class="rk-sec"><h3>Родители</h3><ul class="rk-rel">' + pa.map(function (x) { return lnk(x, isStep(id, x) ? stepTag(stepWord(id, x).par) : ''); }).join('') + '</ul></div>';
     var mates = fams.filter(function (f) { return f.m; });
     if (mates.length) h += '<div class="rk-sec"><h3>' + (p.x === 'f' ? (mates.length > 1 ? 'Мужья' : 'Муж') : p.x === 'm' ? (mates.length > 1 ? 'Жёны' : 'Жена') : 'Супруги') + '</h3><ul class="rk-rel">' + mates.map(function (f) {
       var e = MAR[pair(id, f.m)]; return lnk(f.m, e ? esc(['брак', fdate(e), place(e.pl, true)].filter(Boolean).join(' ')) : '');
     }).join('') + '</ul></div>';
     var kids = []; fams.forEach(function (f) { kids = kids.concat(f.k); });
-    if (kids.length) h += '<div class="rk-sec"><h3>Дети · ' + kids.length + '</h3><ul class="rk-rel">' + kids.map(function (x) { return lnk(x); }).join('') + '</ul></div>';
-    if (sib.length) h += '<div class="rk-sec"><h3>Братья и сёстры · ' + sib.length + '</h3><ul class="rk-rel">' + sib.map(function (x) { return lnk(x); }).join('') + '</ul></div>';
+    if (kids.length) h += '<div class="rk-sec"><h3>Дети · ' + kids.length + '</h3><ul class="rk-rel">' + kids.map(function (x) { return lnk(x, isStep(x, id) ? stepTag(stepWord(x, id).kid) : ''); }).join('') + '</ul></div>';
+    if (sib.length) h += '<div class="rk-sec"><h3>Братья и сёстры · ' + sib.length + '</h3><ul class="rk-rel">' + sib.map(function (x) { return lnk(x, halfOf(id, x)); }).join('') + '</ul></div>';
     if (evs.length || god.length) {
       h += '<div class="rk-sec"><h3>События</h3><ul class="rk-evs">' + evs.map(function (e) {
         var t = EVN[e.t] || e.t, other = e.t === 'MARR' || e.t === 'DIV' || e.t === 'Marriage' ? e.who.filter(function (w) { return w[0] !== id && (w[1] >= 5 && w[1] <= 8) && P[w[0]]; }).map(function (w) { return w[0]; }) : [];
@@ -1700,14 +1847,14 @@
     if (v === 'drevo' || v === 'krug') { resize(); }
     if (quiet) return;
     if (v === 'drevo') {
-      PATH = null; layoutTree(); NODES.forEach(function (n) { n.x = n.tx; n.y = n.ty; });
+      PATH = BRV && BRV.k === focus ? PATH : null; layoutTree(); NODES.forEach(function (n) { n.x = n.tx; n.y = n.ty; });
       /* вернулись на вкладку — древо там же, где его оставили */
       if (was !== 'drevo' && TREECAM && TREECAM.f === focus && TREECAM.all === ALL) { anim = null; cam.x = TREECAM.x; cam.y = TREECAM.y; cam.s = TREECAM.s; cam.o = side(); kick(); }
       else treeCam(was === 'drevo' ? 600 : 0);
     }
     else if (v === 'krug') { if (!krRoot) krRoot = CLAN ? CLAN.root : (chips()[0] || {}).id || focus; layoutKrug(); fitAll(); }
     else if (v === 'spisok') { listRun(); }
-    else if (v === 'rodstvo') { if (!KA) KA = ME.person || focus; if (!KB) KB = sel && sel !== KA ? sel : 0; kinRun(); if (!KB) setTimeout(function () { $('#kb').focus(); }, 50); }
+    else if (v === 'rodstvo') { brPaint(); if (!KA) KA = ME.person || focus; if (!KB) KB = sel && sel !== KA ? sel : 0; kinRun(); if (!KB && !BRGO) setTimeout(function () { $('#kb').focus(); }, 50); BRGO = false; }
     else if (v === 'beseda') { chatHead(); chatPaint(true); chatTick(); if (fine.matches) setTimeout(function () { $('#say-t').focus(); }, 50); }
     else if (v === 'rodnye') { teamShow(); }
     hash();
@@ -1750,10 +1897,10 @@
   $('#to-rodnye').addEventListener('click', function () { setView('rodnye'); });
   $('#home').addEventListener('click', function (e) {
     e.preventDefault(); if (!ME) return;
-    closeCard(true); ALL = false; exU = {}; exD = {}; TREECAM = null; focus = START; setView('drevo');
+    closeCard(true); ALL = false; exU = {}; exD = {}; TREECAM = null; BRV = null; focus = START; setView('drevo');
   });
   if (!app.requestFullscreen) $('[data-cv="full"]').hidden = true;   /* iPhone не умеет «во весь экран» для страницы */
-  function theme(on) { d.body.classList.toggle('is-light', on); T = on ? TONE.light : TONE.dark; d.querySelector('meta[name="theme-color"]').content = on ? '#efe3c8' : '#120e0a'; legend(); kick(); }
+  function theme(on) { d.body.classList.toggle('is-light', on); T = on ? TONE.light : TONE.dark; d.querySelector('meta[name="theme-color"]').content = on ? TONE.light.bg : TONE.dark.bg; legend(); kick(); }
   $('#theme').addEventListener('click', function () { var on = !d.body.classList.contains('is-light'); lsSet(CFG.light, on ? '1' : '0'); theme(on); });
   d.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !$('.rk-zoom') && !card.hidden && (!/INPUT|TEXTAREA|SELECT/.test((d.activeElement || {}).tagName) || (d.activeElement.id === 'q' && $('#q-hits').hidden))) closeCard();
