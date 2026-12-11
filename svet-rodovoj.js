@@ -1697,14 +1697,19 @@
     api('/rest/v1/rpc/rod_stats', { k: KEY }).then(function (s) {
       var cell = function (b, t) { return '<div><b>' + b + '</b><span>' + t + '</span></div>'; };
       var days = (s.days || []).slice(-7).reverse();
-      $('#team-stat').innerHTML = '<h2>Посещения</h2><div class="rk-stat">' +
-        cell(num(s.open_7), 'раз открыли страницу заявки за 7 дней') +
+      var SRCN = { vk: 'ВКонтакте', tg: 'Telegram', wa: 'WhatsApp', ok: 'Одноклассники', '': 'без метки в ссылке' };
+      var src = (s.src || []).filter(function (x) { return x.p || x.a; });
+      $('#team-stat').innerHTML = '<h2>Переходы и посещения</h2><div class="rk-stat">' +
+        cell(num(s.pv_today || 0), plural(s.pv_today || 0, 'человек перешёл', 'человека перешли', 'человек перешли') + ' по ссылке сегодня') +
+        cell(num(s.pv_all || 0), 'всего перешли по ссылке' + (s.pv_7 && s.pv_7 !== s.pv_all ? ', за 7 дней ' + num(s.pv_7) : '')) +
         cell(num(s.ask_all), plural(s.ask_all, 'заявка всего', 'заявки всего', 'заявок всего') + (s.ask_wait ? ', ждут ответа: ' + s.ask_wait : '')) +
         cell(num(s.came) + ' из ' + num(s.members), 'родных с доступом уже входили') +
         cell(num(s.vis_7), plural(s.vis_7, 'человек заходил', 'человека заходили', 'человек заходили') + ' за 7 дней') + '</div>' +
-        '<table class="rk-days"><thead><tr><th scope="col">День</th><th scope="col">Открыли страницу заявки</th><th scope="col">Родных в кабинете</th></tr></thead><tbody>' +
-        days.map(function (x) { var t = new Date(x.d + 'T12:00:00'); return '<tr><td>' + esc(dayName(t)) + '</td><td>' + num(x.open) + '</td><td>' + num(x.vis) + '</td></tr>'; }).join('') + '</tbody></table>' +
-        '<p class="rk-more">Дни — по тюменскому времени. Вы сами в счёт не входите. Кто именно и как часто заходит — в списке ниже.</p>';
+        (src.length ? '<table class="rk-days"><thead><tr><th scope="col">Откуда пришли</th><th scope="col">Перешли</th><th scope="col">Заявок</th></tr></thead><tbody>' +
+          src.map(function (x) { return '<tr><td>' + esc(SRCN[x.s] || x.s) + '</td><td>' + num(x.p) + '</td><td>' + num(x.a) + '</td></tr>'; }).join('') + '</tbody></table>' : '') +
+        '<table class="rk-days"><thead><tr><th scope="col">День</th><th scope="col">Перешли по ссылке</th><th scope="col">Родных в кабинете</th></tr></thead><tbody>' +
+        days.map(function (x) { var t = new Date(x.d + 'T12:00:00'); return '<tr><td>' + esc(dayName(t)) + '</td><td>' + num(x.pv || 0) + '</td><td>' + num(x.vis) + '</td></tr>'; }).join('') + '</tbody></table>' +
+        '<p class="rk-more">Человек — это один телефон или компьютер за день: если он открыл страницу пять раз, считается один раз. Откуда пришёл — по хвосту ссылки (?ot=vk, tg, wa, ok). Дни — по тюменскому времени. Вы сами в счёт не входите.</p>';
     }).catch(function () { $('#team-stat').innerHTML = ''; });
   }
   function teamList() {
@@ -1920,11 +1925,19 @@
     var s = d.createElement('script'); s.async = true; s.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + YM; d.head.appendChild(s);
     W.ym(YM, 'init', { clickmap: false, webvisor: false, trackLinks: false, accurateTrackBounce: true });
   }
+  /* переходы: откуда пришёл (?ot=vk, tg, wa, ok) и случайная метка браузера; считаем только на istokfamily.com */
+  var SRC = (function () { var m = location.search.match(/[?&](?:ot|utm_source)=([A-Za-z0-9_-]{1,24})/), s = m ? m[1].toLowerCase() : lsGet('istok-rod-src'); if (m) lsSet('istok-rod-src', s); return s || null; })();
+  function vid() {
+    if (!/(^|\.)istokfamily\.com$/.test(location.hostname)) return null;
+    var v = lsGet('istok-rod-vid');
+    if (!v) { var a = new Uint8Array(12); (W.crypto || W.msCrypto).getRandomValues(a); v = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); lsSet('istok-rod-vid', v); }
+    return v;
+  }
   function ymMark(what) { if (W.ym) W.ym(YM, 'params', { rod: what }); }
   function fam() { return PUB ? PUB.name.replace(/^Род\s+/i, '') : ''; }
   function landing(why) {
     ymLoad();
-    api('/rest/v1/rpc/rod_pub', { r: ASKR }, 20000).then(function (p) {
+    api('/rest/v1/rpc/rod_pub', { r: ASKR, s: SRC, v: vid() }, 20000).then(function (p) {
       PUB = p && p.open ? p : null;
       gate(why);
       if (!PUB) { $('#gate-link').open = true; return; }
@@ -1961,7 +1974,7 @@
       if (who.length < 3) return bad('Напишите, через кого вы из рода.', $('#a-who'));
       if (!$('#a-c1').checked || !$('#a-c2').checked) return bad('Отметьте обе галочки: без них войти в кабинет нельзя.', $('#a-c1').checked ? $('#a-c2') : $('#a-c1'));
       go.disabled = true; go.textContent = 'Отправляю…';
-      api('/rest/v1/rpc/rod_ask', { r: PUB.slug, nm: nm, who: who, cont: $('#a-cont').value, ok: true, hp: $('#a-hp').value }, 30000).then(function (r) {
+      api('/rest/v1/rpc/rod_ask', { r: PUB.slug, nm: nm, who: who, cont: $('#a-cont').value, ok: true, hp: $('#a-hp').value, s: SRC }, 30000).then(function (r) {
         KEY = r.key; lsSet(CFG.key, KEY); keysPut(KEY, 'Заявка: ' + nm + ' (ждёт проверки)'); ymMark('ask');
         pending({ state: 'pending', name: nm, asked: new Date().toISOString(), clan: PUB.name }, true);
       }).catch(function (x) {
