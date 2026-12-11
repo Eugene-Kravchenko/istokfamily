@@ -371,13 +371,14 @@
       live: '#2f8f5b', me: ['#1f5a85', '#ffffff', '#dbe7f2'], bg: '#eef1f4', btn: ['#ffffff', '#18212c'], hub: '#ffffff', hubt: '#18212c', hubs: '#556070',
       map: 'rgba(255,255,255,.95)', mapl: 'rgba(24,33,44,.2)', mapn: '#97a2b0', ink: ['#ffffff', '#e9edf1', '#18212c', '#3b4552'] }
   };
-  /* варианты оформления на выбор (?pal=b или ?pal=c), по умолчанию — светло-серый с синим */
+  /* варианты оформления: 11.12.2026 владелец выбрал В (тёплый серый, графит) — он по умолчанию; А (?pal=a) и Б (?pal=b) оставлены для сравнения */
   var PALS = {
+    a: {},
     b: { kin: '#2f6b4f', sel: '#2f6b4f', me: ['#2f6b4f', '#ffffff', '#dcebe3'], bg: '#f4f5f3', hl: '#d9480f' },
     c: { card: '#fbfaf8', kin: '#2d3a46', sel: '#2d3a46', me: ['#2d3a46', '#ffffff', '#e2e5e9'], bg: '#f1efec', hl: '#c2410c', wire: '#a39d95' }
   };
-  var PALK = (/[?&]pal=([bc])\b/.exec(location.search) || [])[1] || '';
-  if (PALK) { Object.assign(TONE.light, PALS[PALK]); d.body.classList.add('pal-' + PALK); }
+  var PALK = (/[?&]pal=([abc])\b/.exec(location.search) || [])[1] || 'c';
+  Object.assign(TONE.light, PALS[PALK]); d.body.classList.add('pal-' + PALK);
   var STEPC = '#c62828';   /* красный: не кровная связь (пасынок, отчим) */
   /* насколько близко к вам: цвет ветви по общему с вами предку, от ближних к дальним; [обводка, заливка] */
   var BANDC = [['#0f766e', '#d3ece7'], ['#4d7c0f', '#e2eccf'], ['#a16207', '#f3e5c6'], ['#b4532a', '#f5ddd0'], ['#a23b5b', '#f4d9e2'], ['#64748b', '#e4e8ee']];

@@ -669,3 +669,4 @@ button.rk-tm-p { border: 0; background: none; padding: 2px 0; cursor: pointer; t
 .rk.is-light .rk-card { box-shadow: -12px 0 32px rgba(24, 33, 44, .1); }
 .rk.is-light .rk-tools .rk-icon { box-shadow: 0 3px 12px rgba(24, 33, 44, .12); }
 @media (max-width: 760px) { .rk.is-light .rk-card { box-shadow: 0 -12px 32px rgba(24, 33, 44, .14); } }
+.rk.is-light .rk-badge { background: #c2410c; }   /* заявки ждут: заметная метка на графитовом виде */
