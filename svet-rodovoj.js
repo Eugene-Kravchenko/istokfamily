@@ -611,7 +611,8 @@
     EDGES.push({ t: 'kids', p: keys, c: kidKeys });
   }
   function placeDown(n, cx, row, selfKey) {
-    var order = n.mates.length > 1 ? [n.mates[1], n.id, n.mates[0]].concat(n.mates.slice(2)) : [n.id].concat(n.mates);
+    var order = n.lead ? [n.lead, n.id].concat(n.mates.filter(function (m) { return m !== n.lead; })) :
+      n.mates.length > 1 ? [n.mates[1], n.id, n.mates[0]].concat(n.mates.slice(2)) : [n.id].concat(n.mates);
     var uw = unitW(n), x = cx - uw / 2, keys = {};
     order.forEach(function (id) {
       keys[id] = id === n.id && selfKey ? selfKey : add(id, x + CW / 2, row, id === n.id ? { md: n.more } : { mate: 1 });
@@ -633,21 +634,26 @@
     OLD = NK; NODES = []; NK = {}; EDGES = []; HL = null; mode = 'tree';
     var f = focus, seen = {};
     var brv = BRV && BRV.k === f, dn = downTree(f, brv ? 1 : DOWN, seen); downW(dn);
+    /* у человека нет родителей в древе, а у жены или мужа есть (зять, невестка): древо строим через супруга —
+       его родители, братья и сёстры, а сам человек рядом с ним справа */
+    var piv = parentsOf(f).length ? 0 : dn.mates.filter(function (m) { return parentsOf(m).length; })
+      .sort(function (a, b) { return (BLOOD[b] ? 1 : 0) - (BLOOD[a] ? 1 : 0); })[0] || 0;
+    if (piv) dn.lead = piv;
     var fk = add(f, 0, 0, { focus: 1 });
-    var keys = placeDown(dn, 0, 0, fk);
-    /* братья и сёстры: старшие слева, младшие справа */
-    var pa = PA[f], sib = [];
-    if (pa) sib = ((pa.f && KI[pa.f]) || (pa.m && KI[pa.m]) || []).filter(function (k) { var q = PA[k]; return k !== f && q && q.f === pa.f && q.m === pa.m && !NK[String(k)]; });
+    var keys = placeDown(dn, 0, 0, fk), g = piv || f, gk = piv ? keys[piv] : fk;
+    /* братья и сёстры: старшие слева, младшие справа; у супруга — все слева, чтобы сам человек стоял с краю */
+    var pa = PA[g], sib = [];
+    if (pa) sib = ((pa.f && KI[pa.f]) || (pa.m && KI[pa.m]) || []).filter(function (k) { var q = PA[k]; return k !== g && q && q.f === pa.f && q.m === pa.m && !NK[String(k)]; });
     var xs = Object.keys(keys).map(function (id) { return NK[keys[id]].tx; }), lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
-    var fy = by(P[f]) || P[f].ey || 0, older = sib.filter(function (k) { return (by(P[k]) || P[k].ey || 0) <= fy; }), younger = sib.filter(function (k) { return older.indexOf(k) < 0; });
+    var fy = by(P[g]) || P[g].ey || 0, older = piv ? sib : sib.filter(function (k) { return (by(P[k]) || P[k].ey || 0) <= fy; }), younger = sib.filter(function (k) { return older.indexOf(k) < 0; });
     var sk = [], x = lo;
     older.slice().reverse().forEach(function (k) { x -= CW + GX; sk.unshift(add(k, x, 0, { sib: 1, md: (KI[k] || []).length ? -(KI[k] || []).length : 0 })); });
-    sk.push(fk); x = hi;
+    sk.push(gk); x = hi;
     younger.forEach(function (k) { x += CW + GX; sk.push(add(k, x, 0, { sib: 1, md: (KI[k] || []).length ? -(KI[k] || []).length : 0 })); });
-    var up = upTree(f, brv ? 2 : UP, {}); upW(up);
-    var fx = NK[fk].tx, kidsKeys = sk;
+    var up = upTree(g, brv ? 2 : UP, {}); upW(up);
+    var fx = NK[gk].tx, kidsKeys = sk;
     if (up.ps.length) placeUp(up, fx, -1, kidsKeys);
-    else if (up.more) NK[fk].mu = up.more;
+    else if (up.more) NK[gk].mu = up.more;
     ROW0 = { lo: NK[sk[0]].tx, hi: NK[sk[sk.length - 1]].tx };
     BTNS = [];
     NODES.forEach(function (n) {
