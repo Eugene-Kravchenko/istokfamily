@@ -1,6 +1,5 @@
 /* «Исток» · страницы услуг для поиска: /za-granicej (поиск предков из-за рубежа) и /sudba-predka.
-   Общий мир — svet.css (тьма, лампа, бумага, красный карандаш). Здесь только то, чего нет на главной.
-   Второй вариант первого экрана (?v=2, data-v на <html>) остался только у /za-granicej. */
+   Общий мир — svet.css (тьма, лампа, бумага, красный карандаш). Здесь только то, чего нет на главной. */
 
 /* ---------- первый экран ---------- */
 .u-hero {
@@ -11,42 +10,18 @@
     radial-gradient(52% 60% at 74% 46%, rgba(242, 180, 94, .16), rgba(242, 180, 94, .04) 55%, transparent 75%),
     var(--night);
 }
-.u-hero-in { position: relative; display: grid; gap: clamp(44px, 6vw, 96px); align-items: center; }
-@media (min-width: 1000px) { .u-hero-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } }
 .u-kick { margin-bottom: 22px; font: 500 14px/1.4 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--lamp); }
 .u-h1 { max-width: 12em; font: 400 clamp(40px, 4.4vw, 72px)/1.05 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
 .u-h1 em { font-style: italic; color: var(--lamp); }
-.u-copy .lead { margin: 26px 0 34px; max-width: 46ch; }
 .u-act { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; }
 
-/* два варианта первого экрана: по умолчанию первый */
-.v-b { display: none !important; }
-[data-v="2"] .v-a { display: none !important; }
-[data-v="2"] .v-b { display: block !important; }
-
-/* ---------- /za-granicej, вариант 1: скоропись под лампой ----------
+/* ---------- /za-granicej: скоропись под лампой ----------
    Тот же первый экран, что был на главной до 6.12.2026: тьма, под ней отписка 1699 года, круг лампы идёт за мышью или пальцем,
    при прокрутке свет раскрывается и строки расшифровки проявляются (svet.css «ЛАМПА» + initLamp в svet.js).
    Каталожную карточку владелец заменил на скоропись 10.12.2026. */
 .lamp-hero .u-kick { margin-bottom: 18px; text-shadow: 0 1px 3px #000, 0 0 14px #000; }
 .lamp-hero .h-display { max-width: 13em; font-size: clamp(38px, 5vw, 78px); }
 @media (max-width: 759px) { .lamp-hero .hero-facts { display: none; } }
-/* вариант 2 занимает весь первый экран: сетка, как у остальных страниц услуг */
-[data-v="2"] .u-hero.v-b { display: grid !important; }
-@keyframes u-write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-
-/* ---------- /za-granicej, вариант 2: ваша часть и наша часть в одном масштабе ---------- */
-.dve { width: 100%; }
-.dve-h { margin-bottom: 26px; font: 400 italic clamp(22px, 2vw, 28px)/1.25 var(--serif); color: var(--text-2); }
-.dve dl { display: grid; gap: 34px; }
-.dve dl div { display: grid; gap: 6px; }
-.dve dt { font: 500 clamp(22px, 2vw, 28px)/1.2 var(--serif); }
-.dve dd { margin: 0; font: 400 16px/1.45 var(--sans); color: var(--text-2); max-width: 40ch; }
-.dve dl div::after { content: ""; order: 2; width: var(--w); height: 12px; border-radius: 2px; background: var(--lamp); }
-.dve .nasha::after { background: repeating-linear-gradient(90deg, var(--lamp) 0 calc(12.5% - 5px), transparent 0 12.5%); }
-.motion .dve dl div::after { animation: u-grow 1.6s .4s var(--ease) both; transform-origin: left; }
-.motion .dve .nasha::after { animation-delay: .8s; }
-@keyframes u-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* ---------- /sudba-predka: крупный портрет с пометками исследователя ----------
    Владелец 12.12.2026 выбрал портрет и попросил оставить подсветку деталей из первого варианта.

@@ -11,8 +11,6 @@
     var h = d.documentElement; h.className = h.className.replace('no-js', 'js');
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     h.classList.add(rm ? 'rm' : 'motion');
-    /* второй вариант первого экрана — по ссылке с ?v=2, пока владелец выбирает */
-    var v = /[?&]v=(\d)/.exec(location.search); if (v) h.setAttribute('data-v', v[1]);
   })(document);
 </script>
 <link rel="icon" href="data:,">
@@ -20,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="stylesheet" href="/svet.css?v=31">
-<link rel="stylesheet" href="/svet-usluga.css?v=3">
+<link rel="stylesheet" href="/svet-usluga.css?v=4">
 <link rel="canonical" href="https://istokfamily.com/za-granicej/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -72,7 +70,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 
 <!-- ============================ ПЕРВЫЙ ЭКРАН ============================ -->
 <!-- вариант 1: скоропись под лампой, как первый экран главной до 6.12.2026 (выбор владельца 10.12.2026 вместо карточки) -->
-<section class="lamp-hero v-a" data-lamp data-scroll aria-labelledby="u-h">
+<section class="lamp-hero" data-lamp data-scroll aria-labelledby="u-h">
   <div class="stage">
     <div class="stage-doc" data-ar="0.9579">
       <img src="/img/chelobitnaya-1699.webp" srcset="/img/thumb/chelobitnaya-1699-560.webp 560w, /img/chelobitnaya-1699.webp 1000w" sizes="100vw" width="1000" height="1044" fetchpriority="high" alt="Подлинная отписка 1699 года по челобитью Шмурыгиных: скоропись XVII века на столбце">
@@ -113,29 +111,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
     <div class="found">
       <p>Отписка 1699 года. Мы&nbsp;прочитали её&nbsp;строка в&nbsp;строку&nbsp;— и&nbsp;нашли <b>три поколения одного рода</b>.</p>
       <a class="go" href="#kak">Как мы&nbsp;работаем, пока вы&nbsp;далеко <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-    </div>
-  </div>
-</section>
-
-<!-- вариант 2 (?v=2): ваша часть работы и наша в одном масштабе -->
-<section class="u-hero v-b" aria-labelledby="u-h2">
-  <div class="wrap u-hero-in">
-    <div class="u-copy">
-      <p class="u-kick">Поиск предков из-за&nbsp;рубежа</p>
-      <h1 class="u-h1" id="u-h2">Ищем ваших предков в&nbsp;архивах России, <em>где&nbsp;бы вы&nbsp;ни&nbsp;жили</em></h1>
-      <p class="lead">Ехать никуда не&nbsp;нужно. Вы&nbsp;рассказываете, что знаете о&nbsp;семье, а&nbsp;мы&nbsp;находим документы в&nbsp;архивах России и&nbsp;соседних стран и&nbsp;собираем книгу о&nbsp;вашем роде. Сначала бесплатно скажем, что реально найти.</p>
-      <div class="u-act">
-        <a class="btn btn-lamp" href="#zayavka">Бесплатная оценка</a>
-        <a class="go" href="#kak">Как это устроено</a>
-      </div>
-    </div>
-
-    <div class="dve">
-      <p class="dve-h">Сколько работы на&nbsp;вашей стороне</p>
-      <dl>
-        <div style="--w:10%"><dt>Ваша часть</dt><dd>рассказать, что знаете о&nbsp;семье: имена, места, семейные истории</dd></div>
-        <div class="nasha" style="--w:100%"><dt>Наша часть</dt><dd>архивы России и&nbsp;соседних стран, расшифровка, отчёт каждый месяц и&nbsp;книга о&nbsp;роде</dd></div>
-      </dl>
     </div>
   </div>
 </section>
@@ -393,10 +368,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   <div class="contacts"><a href="tel:+79220089761">+7 922 008-97-61 · Пн–Сб, 10:00–20:00</a><a href="https://wa.me/79220089761" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-  /* первый экран: оставляем один вариант (?v=2 — второй), лишний убираем до запуска лампы в svet.js */
-  (function (d) { var two = d.documentElement.getAttribute('data-v') === '2'; var s = d.querySelector(two ? '.lamp-hero.v-a' : '.u-hero.v-b'); if (s) s.remove(); })(document);
-</script>
 <script src="/svet.js?v=31"></script>
 </body>
 </html>
