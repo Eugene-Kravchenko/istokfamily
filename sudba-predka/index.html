@@ -11,8 +11,6 @@
     var h = d.documentElement; h.className = h.className.replace('no-js', 'js');
     var rm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     h.classList.add(rm ? 'rm' : 'motion');
-    /* второй вариант первого экрана — по ссылке с ?v=2, пока владелец выбирает */
-    var v = /[?&]v=(\d)/.exec(location.search); if (v) h.setAttribute('data-v', v[1]);
   })(document);
 </script>
 <link rel="icon" href="data:,">
@@ -20,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
 <link rel="stylesheet" href="/svet.css?v=31">
-<link rel="stylesheet" href="/svet-usluga.css?v=2">
+<link rel="stylesheet" href="/svet-usluga.css?v=3">
 <link rel="canonical" href="https://istokfamily.com/sudba-predka/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Исток, родословное бюро">
@@ -72,37 +70,42 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 
 <!-- ============================ ПЕРВЫЙ ЭКРАН ============================ -->
 <!-- Семён Тупиков, снимок около 1917 года. Все факты — из отчёта otchet-sudba.html. Чьи это примеры, на сайте не пишем (решение владельца 10.12.2026). -->
-<section class="u-hero u-hero-sudba" aria-labelledby="u-h">
-  <div class="u-bg v-b" aria-hidden="true"><img src="/img/usluga/por-sem.webp" width="1100" height="1556" alt="" fetchpriority="high"></div>
-  <div class="wrap u-hero-in">
-    <div class="u-copy">
+<section class="u-hero sud" aria-labelledby="u-h">
+  <div class="sud-in">
+    <div class="sud-h">
       <p class="u-kick">Судьба предка · 1–2 месяца</p>
       <h1 class="u-h1" id="u-h">Где воевал прадед и&nbsp;<em>что было с&nbsp;ним потом</em></h1>
+    </div>
+
+    <!-- портрет с пометками красным карандашом. Координаты пометок — в пикселях снимка 1500×2121. Подписи — из отчёта, с. 26 «Награды на снимке» -->
+    <figure class="sud-f">
+      <div class="sud-ph">
+        <img src="/img/usluga/por-nagrady.webp" srcset="/img/usluga/por-nagrady-900.webp 900w, /img/usluga/por-nagrady.webp 1500w" sizes="(min-width: 1180px) 710px, (min-width: 700px) 60vw, 100vw" width="1500" height="2121" alt="Семён Тупиков, около 1917 года: солдат в фуражке, на груди три награды, на плече рука жены" fetchpriority="high">
+        <div class="sud-lamp" aria-hidden="true"></div>
+        <svg viewBox="0 0 1500 2121" aria-hidden="true">
+          <path class="p1" pathLength="1" d="M 1392 1150 C 1330 1082 1180 1076 1098 1180 C 1030 1270 1046 1440 1150 1512 C 1250 1578 1398 1530 1440 1404 C 1474 1296 1440 1180 1350 1124 L 1306 1104"/>
+          <path class="p2" pathLength="1" d="M 880 1552 C 820 1496 660 1492 600 1566 C 548 1636 560 1790 640 1850 C 716 1902 850 1890 890 1806 C 924 1730 914 1610 856 1540 L 826 1518"/>
+          <path class="p3" pathLength="1" d="M 1030 1546 C 1000 1500 940 1506 918 1576 C 892 1668 898 1790 946 1838 C 992 1876 1046 1830 1056 1740 C 1064 1650 1056 1570 1014 1522 L 994 1508"/>
+          <g class="nm nm1"><circle cx="1062" cy="1120"/><text x="1062" y="1122">1</text></g>
+          <g class="nm nm2"><circle cx="548" cy="1560"/><text x="548" y="1562">2</text></g>
+          <g class="nm nm3"><circle cx="1098" cy="1800"/><text x="1098" y="1802">3</text></g>
+        </svg>
+      </div>
+      <ol class="sn-notes">
+        <li>Плечо закрыла рука жены Аксиньи, звания не&nbsp;видно. Нашли в&nbsp;списках раненых: младший унтер-офицер<small>9⁠-⁠я рота 8⁠-⁠го Сибирского стрелкового полка, 1916&nbsp;год</small></li>
+        <li>Две Георгиевские медали, 4⁠-⁠й и&nbsp;3⁠-⁠й степени<small>определил знаток по&nbsp;снимку; за&nbsp;что наградили, ещё ищем</small></li>
+        <li>Медаль к&nbsp;300-летию дома Романовых<small>у&nbsp;ленты широкий светлый край</small></li>
+      </ol>
+    </figure>
+
+    <div class="sud-t">
       <p class="lead">Восстанавливаем по&nbsp;документам судьбу одного человека: война, плен, ссылка, раскулачивание. У&nbsp;семьи Тупиковых вначале был только снимок: солдат в&nbsp;форме, на&nbsp;груди три награды. По&nbsp;документам мы&nbsp;узнали его полк, роту, три ранения и&nbsp;ночной бой на&nbsp;реке Стоход.</p>
-      <p class="u-quote v-b">«Три ранения и&nbsp;три награды. А&nbsp;военные фотографии он&nbsp;сложил в&nbsp;железный ящик и&nbsp;закопал»</p>
+      <p class="u-quote">«Три ранения и&nbsp;три награды. А&nbsp;военные фотографии он&nbsp;сложил в&nbsp;железный ящик и&nbsp;закопал»</p>
       <div class="u-act">
         <a class="btn btn-lamp" href="#zayavka">Узнать о&nbsp;своём предке</a>
         <a class="go" href="#otvet">Что мы&nbsp;нашли</a>
       </div>
     </div>
-
-    <!-- вариант 1: семейный снимок с пометками красным карандашом. Координаты пометок — в пикселях исходного снимка 1500×2000 -->
-    <figure class="snimok v-a">
-      <div class="sn-ph">
-        <img src="/img/usluga/troe.webp" width="1100" height="1466" alt="Фёдор, Семён и Аксинья Тупиковы, около 1917 года. На груди Семёна три награды" fetchpriority="high">
-        <svg viewBox="0 0 1500 2000" preserveAspectRatio="none" aria-hidden="true">
-          <path class="p1" pathLength="1" d="M 935 470 C 930 360 855 282 760 288 C 655 294 592 382 598 492 C 604 612 680 708 776 706 C 872 704 938 612 934 500 L 922 440"/>
-          <path class="p2" pathLength="1" d="M 905 872 C 900 812 822 792 760 806 C 690 822 660 880 674 936 C 688 992 780 1012 850 992 C 916 972 936 916 900 860 L 878 842"/>
-          <g class="nm nm1"><circle cx="1000" cy="290" r="52"/><text x="1000" y="292">1</text></g>
-          <g class="nm nm2"><circle cx="965" cy="1050" r="52"/><text x="965" y="1052">2</text></g>
-        </svg>
-      </div>
-      <ol class="sn-notes">
-        <li>Семён Тупиков, младший унтер-офицер 9-й роты 8-го Сибирского стрелкового полка<small>так он&nbsp;записан в&nbsp;списках раненых 1916 года</small></li>
-        <li>Две Георгиевские медали, 4-й и&nbsp;3-й степени, и&nbsp;медаль к&nbsp;300-летию дома Романовых<small>определил знаток по&nbsp;снимку; за&nbsp;что наградили, ещё ищем</small></li>
-        <li class="bez">Ранен трижды: осенью 1914-го, 25&nbsp;июля и&nbsp;31&nbsp;декабря 1916-го<small>карточка лазарета 1914 года и&nbsp;два списка раненых</small></li>
-      </ol>
-    </figure>
   </div>
 </section>
 
