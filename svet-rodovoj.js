@@ -2528,6 +2528,7 @@
       $('#gate-h').textContent = PUB.name;
       $('#gate-lead').innerHTML = '<p>Общее древо для представителей и потомков рода ' + esc(fam()) + ': ' + num(n) + ' ' + plural(n, 'человек', 'человека', 'человек') + (g ? ' в ' + g + ' ' + plural(g, 'поколении', 'поколениях', 'поколениях') : '') + '.' +
         (PUB.root ? ' Родоначальник — ' + esc(PUB.root) + (PUB.y0 ? ', самая ранняя дата в древе — ' + PUB.y0 + ' год' : '') + '.' : '') + (PUB.keeper ? ' Древо ведёт ' + esc(PUB.keeper) + '.' : '') + '</p>' +
+        gatePic() +
         '<p>Кабинет закрытый: в нём есть живые родные. Чтобы войти, оставьте заявку. Хранитель проверит, кем вы приходитесь роду, и откроет доступ.</p>';
       savedBlock(); askForm(); faq();
     }).catch(function () {
@@ -2535,6 +2536,14 @@
       $('#gate-body').innerHTML = '<div class="rk-gate-why is-err"><p>Сервер кабинета сейчас не отвечает. Обновите страницу через пару минут. Если не поможет, попробуйте другой интернет: мобильный вместо Wi-Fi или наоборот.</p><button type="button" class="rk-btn is-line" id="gate-retry">Обновить страницу</button></div>';
       $('#gate-retry').addEventListener('click', function () { location.reload(); });
     });
+  }
+  /* схема древа рода на странице заявки: без имён, только родоначальник; живые — огоньки (та же картинка, что в посте) */
+  var GPIC = { barabanshchikovy: '/img/rod/rod-drevo-barabanshchikovy.webp' };
+  function gatePic() {
+    var src = PUB && GPIC[PUB.slug]; if (!src) return '';
+    return '<figure class="rk-gate-pic"><img src="' + src + '" width="1040" height="1040" decoding="async" alt="Схема древа рода: в центре родоначальник, вокруг потомки по годам рождения, живые отмечены огоньками">' +
+      '<figcaption><b>Так выглядит древо рода.</b> В центре ' + esc(PUB.root || 'родоначальник') + ', чем дальше от центра, тем позже родился человек. Огоньки — родные, которые живы сегодня.</figcaption></figure>' +
+      '<ul class="rk-gate-feat"><li>Всё древо рода с фотографиями: можно приближать, искать по имени и году.</li><li>Кем вам приходится любой человек: словом и путём по древу.</li><li>Беседа рода и воспоминания о предках.</li></ul>';
   }
   function askForm() {
     var F = fam();
