@@ -2232,6 +2232,8 @@
       $('#team-stat').innerHTML = '<h2>Переходы и посещения</h2><div class="rk-stat">' +
         cell(num(s.pv_today || 0), plural(s.pv_today || 0, 'человек перешёл', 'человека перешли', 'человек перешли') + ' по ссылке сегодня') +
         cell(num(s.pv_all || 0), 'всего перешли по ссылке' + (s.pv_7 && s.pv_7 !== s.pv_all ? ', за 7 дней ' + num(s.pv_7) : '')) +
+        (s.form_all != null ? cell(num(s.form_all), plural(s.form_all, 'человек начал', 'человека начали', 'человек начали') + ' заполнять заявку' +
+          ', нажали «Отправить»: ' + num(s.try_all || 0) + (s.fail_all ? ', не отправилось из-за ошибки: ' + num(s.fail_all) : '')) : '') +
         cell(num(s.ask_all), plural(s.ask_all, 'заявка всего', 'заявки всего', 'заявок всего') + (s.ask_wait ? ', ждут ответа: ' + s.ask_wait : '')) +
         cell(num(s.came) + ' из ' + num(s.members), 'родных с доступом уже входили') +
         cell(num(s.vis_7), plural(s.vis_7, 'человек заходил', 'человека заходили', 'человек заходили') + ' за 7 дней') + '</div>' +
@@ -2546,9 +2548,12 @@
       '<label class="rk-check"><input type="checkbox" id="a-c1"><span>Согласен(на), чтобы хранитель кабинета хранил сведения из этой заявки, а после проверки показывал родным в кабинете сведения обо мне: имя, даты, родственные связи, фотографии и мои сообщения. Это согласие на обработку персональных данных, отозвать его можно, написав хранителю.</span></label>' +
       '<label class="rk-check"><input type="checkbox" id="a-c2"><span>Не буду пересылать свою ссылку и сведения о живых родственниках людям вне семьи.</span></label></fieldset>' +
       '<button class="rk-btn" type="submit" id="a-go">Отправить заявку</button><p class="rk-gate-err" id="a-err" role="alert" hidden></p></form>';
-    $('#ask-f').addEventListener('input', function () { $('#a-err').hidden = true; });
+    /* воронка заявки: начали заполнять, нажали «Отправить», ошибка отправки — один раз за открытие страницы (rod_mark) */
+    var MK = {}, mk = function (k) { if (MK[k] || !PUB) return; MK[k] = 1; ymMark('ask_' + k); api('/rest/v1/rpc/rod_mark', { r: PUB.slug, k: k }, 15000).catch(function () {}); };
+    $('#ask-f').addEventListener('input', function () { $('#a-err').hidden = true; mk('form'); });
+    $('#ask-f').addEventListener('change', function () { mk('form'); });
     $('#ask-f').addEventListener('submit', function (e) {
-      e.preventDefault();
+      e.preventDefault(); mk('form'); mk('try');
       var nm = $('#a-name').value.trim(), who = $('#a-who').value.trim(), er = $('#a-err'), go = $('#a-go');
       var bad = function (t, el) { er.textContent = t; er.hidden = false; if (el) el.focus(); };
       if (!nm) return bad('Напишите, как вас зовут.', $('#a-name'));
@@ -2559,7 +2564,7 @@
         KEY = r.key; lsSet(CFG.key, KEY); keysPut(KEY, 'Заявка: ' + nm + ' (ждёт проверки)'); ymMark('ask');
         pending({ state: 'pending', name: nm, asked: new Date().toISOString(), clan: PUB.name }, true);
       }).catch(function (x) {
-        go.disabled = false; go.textContent = 'Отправить заявку';
+        go.disabled = false; go.textContent = 'Отправить заявку'; mk('fail');
         bad(x.name === 'AbortError' || x instanceof TypeError ? 'Не получилось отправить: нет связи с сервером. Проверьте интернет и нажмите ещё раз.' : 'Не получилось отправить: ' + x.message + '.');
       });
     });
