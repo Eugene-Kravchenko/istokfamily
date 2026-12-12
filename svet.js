@@ -652,6 +652,7 @@
      ===================================================================== */
   $$('.kino').forEach(function (k) {
     var box = k.closest('.sprosi, .rod'), qs = box ? $$('.sp-q a, .rod-t a', box) : [], im = $$('img', k), at = 0, v;
+    qs.forEach(function (q, i) { if (q.hasAttribute('aria-current')) at = i; }); /* первым открыт отмеченный в разметке, не обязательно первый по счёту */
     /* подпись на кадре (главная): какой вопрос задали и кто отвечает */
     var capQ = $('.kino-cap q', k), capWho = $('.kino-cap small', k);
     var b = d.createElement('button');
