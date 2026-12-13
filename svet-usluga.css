@@ -39,7 +39,7 @@
 .sud-lamp { position: absolute; inset: 0; opacity: 0; transition: opacity .45s var(--ease); background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(18, 14, 10, 0) 13%, rgba(18, 14, 10, .72) 34%); }
 @media (hover: hover) {
   .sud-f:has(li:hover) .sud-lamp { opacity: 1; }
-  .sud-f:has(li:nth-child(1):hover) { --x: 83%; --y: 62%; }
+  .sud-f:has(li:nth-child(1):hover) { --x: 31%; --y: 61%; }
   .sud-f:has(li:nth-child(2):hover) { --x: 49%; --y: 80%; }
   .sud-f:has(li:nth-child(3):hover) { --x: 65%; --y: 79%; }
 }
