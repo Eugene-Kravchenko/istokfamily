@@ -718,6 +718,7 @@
   (function () {
     var form = $('#leadForm'); if (!form) return;
     var fb = $('#leadFallback'), sent = $('#leadSent'), ta = $('#leadText'), err = $('#f-err'), copyB = $('#leadCopy'), btn = $('button[type="submit"]', form);
+    var copyT = copyB && $('span', copyB) ? $('span', copyB).textContent : 'Скопировать'; /* подпись кнопки со страницы */
     function bad(id, on_) { var f = d.getElementById(id); if (f) f.closest('.field') && f.closest('.field').classList.toggle('is-bad', on_); if (f) f.setAttribute('aria-invalid', on_ ? 'true' : 'false'); }
     function show(box) { form.hidden = true; box.hidden = false; box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }
     function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
@@ -769,7 +770,7 @@
     /* WhatsApp в запасном окне заявки: текст вставится в чат сам */
     on($('a[href*="wa.me/"]', fb), 'click', function (e) { e.currentTarget.href = waUrl(ta.value); });
     on($('a[href*="t.me/"]', fb), 'click', function (e) { e.currentTarget.href = tgUrl(ta.value); });
-    on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = 'Скопировать'; form.name.focus(); });
+    on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = copyT; form.name.focus(); });
   })();
 
   /* =====================================================================
