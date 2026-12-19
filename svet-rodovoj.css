@@ -812,5 +812,6 @@ button.rk-tm-p { border: 0; background: none; padding: 2px 0; cursor: pointer; t
   .rk-where.has-tv .rk-tv { margin-bottom: 7px; }
   .rk-tv button { padding: 0 13px; font-size: 13.5px; }
   .rk-app.is-lenta [data-cv="in"], .rk-app.is-lenta [data-cv="out"], .rk-app.is-path [data-cv="in"], .rk-app.is-path [data-cv="out"] { display: none; }   /* на телефоне масштаб пальцами */
-  .rk-app.is-lenta.card-on .rk-head { display: none; }   /* карточка снизу: над ней остаётся место для самого человека */
+  .rk-app.is-lenta.card-on .rk-head { display: none; }
+  .rk-app.is-path .rk-legend { display: none; }   /* в пути родства синяя линия понятна и без подписи */   /* карточка снизу: над ней остаётся место для самого человека */
 }

@@ -858,10 +858,11 @@
     if (mode === 'lenta') { lentaFit(); return; }
     var xs = [], ys = [], NW = mode === 'path' ? LW : CW, NH = mode === 'path' ? LH : CH;
     if (mode === 'krug') { if (!KR) return; var R = KR.R + 20; xs = [-R, R]; ys = [-R, R]; }
-    else NODES.forEach(function (n) { xs.push(n.tx - NW / 2, n.tx + NW / 2); ys.push(n.ty - 40, n.ty + NH + 40); });
+    else NODES.forEach(function (n) { xs.push(n.tx - NW / 2, n.tx + NW / 2); ys.push(n.ty - (mode === 'path' ? 64 : 40), n.ty + NH + 40); });
     if (!xs.length) return;
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     var w = VW - (!card.hidden && VW > 760 ? card.offsetWidth : 0) - 40, h = VH - (VW <= 760 ? 110 : 120);
+    if (mode === 'path') { var wb0 = $('#where'); h = VH - (wb0 && wb0.offsetHeight ? wb0.getBoundingClientRect().bottom - cv.getBoundingClientRect().top + 8 : 16) - (VW <= 760 ? 60 : 30); }   /* путь — под панелью и над легендой */
     var s = Math.max(min || .06, Math.min(1, w / (x1 - x0), h / (y1 - y0))), cy = (y0 + y1) / 2 - (VW <= 760 ? 10 : 30) / s;
     /* древо ставим в свободную часть экрана под панелью с подсказкой; если оно выше экрана — верхом (родоначальником) сразу под панелью */
     if (mode !== 'krug') {
@@ -1082,7 +1083,7 @@
   var PTOP = [];
   function layoutPath(path) {
     OLD = {}; NODES = []; NK = {}; EDGES = []; BTNS = []; HL = null; mode = 'path'; MM = null; BU = null;
-    var col = 0, row = 0, dir = '', keys = [], PX = LW + 44, PY = LH + 30, dirs = [];
+    var col = 0, row = 0, dir = '', keys = [], PX = LW + 44, PY = LH + 22, dirs = [];
     path.forEach(function (id, i) {
       var d0 = '';
       if (i) {
@@ -1130,7 +1131,7 @@
     });
     NODES.forEach(function (n) { lCard(n); });
     var fs = Math.max(11.5, 11 / s);
-    PTOP.forEach(function (n) { pill('общий предок', n.tx, n.ty - fs * .3, fs, T.kin, '#fff'); });
+    PTOP.forEach(function (n) { pill('общий предок', n.tx, n.ty - fs * 1.15, fs, T.kin, '#fff'); });
   }
   function lTop() { var wb = $('#where'); LTP = wb && wb.offsetHeight ? Math.max(0, Math.round(wb.getBoundingClientRect().bottom - cv.getBoundingClientRect().top)) + 8 : 10; }
   function lCenter() {   /* кто сейчас посередине ленты */
@@ -1765,7 +1766,7 @@
     if (mode === 'lenta' && app.getAttribute('data-view') === 'drevo') LCAM = { x: cam.x, y: cam.y, s: cam.s };
     PATH = path; PATH0 = focus || path[0]; BRV = null;
     setView('drevo', true); closeCard(true);
-    layoutPath(path); fitAll(null, VW <= 760 ? .56 : .62); hash();
+    layoutPath(path); fitAll(null, VW <= 760 ? .36 : .45); hash();   /* издали подписи того же размера, поэтому путь помещается целиком */
   }
   /* ---------- ваши ветви: братья и сёстры ваших предков и их потомки, от ближних к дальним ---------- */
   var DEGP = ['', 'двоюродные', 'троюродные', 'четвероюродные', 'пятиюродные', 'шестиюродные', 'семиюродные', 'восьмиюродные', 'девятиюродные', 'десятиюродные'];
