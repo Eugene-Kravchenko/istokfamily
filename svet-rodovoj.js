@@ -441,17 +441,20 @@
   }
   function draw() {
     c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, VW, VH);
+    if (mode === 'lenta') { lTop(); if (!(anim && anim.fly)) lClamp(cam); }
     glow.style.transform = 'translate(' + Math.round(light ? light[0] : VW / 2 + cam.o) + 'px,' + Math.round(light ? light[1] : VH * .45) + 'px)';
     c.save();
     c.translate(VW / 2 + cam.o, VH / 2); c.scale(cam.s, cam.s); c.translate(-cam.x, -cam.y);
     c.lineCap = 'round'; c.lineJoin = 'round';
-    if (mode === 'krug') drawKrug(); else drawTree();
+    if (mode === 'krug') drawKrug(); else if (mode === 'lenta') drawLenta(); else if (mode === 'path') drawPathL(); else drawTree();
     c.restore();
+    if (mode === 'lenta') drawStrip();
     drawMap();
   }
   /* карта древа: когда древо шире экрана, внизу полоска со всем древом и рамкой «где вы сейчас»; тянуть или нажать — перейти */
   var TB = null, MM = null, mmDrag = false;
   function mapRect() {
+    if (mode === 'lenta') return lMapRect();
     if (mode !== 'tree' || !TB || !ALL || app.getAttribute('data-view') !== 'drevo') return null;
     var bw = TB.x1 - TB.x0, bh = TB.y1 - TB.y0;
     if (bw * cam.s < VW * 1.25 && bh * cam.s < VH * 1.25) return null;
@@ -461,28 +464,39 @@
   }
   function drawMap() {
     MM = mapRect(); if (!MM) return;
-    var m = MM, dark = T === TONE.dark;
+    var m = MM, dark = T === TONE.dark, LN = mode === 'lenta', NW = LN ? LW : CW, NH = LN ? LH : CH;
     c.save();
     rr(m.x, m.y, m.w, m.h, 8); c.fillStyle = T.map; c.fill(); c.lineWidth = 1; c.strokeStyle = T.mapl; c.stroke();
     c.save(); rr(m.x, m.y, m.w, m.h, 8); c.clip();
-    var nw = Math.max(1, CW * m.k), nh = Math.max(1.5, CH * m.k);
+    var nw = Math.max(1, NW * m.k), nh = Math.max(LN ? 1 : 1.5, NH * m.k);
     NODES.forEach(function (n) {
-      var me = n.id === ME.person, bd = band(n.id);
-      c.fillStyle = me ? T.me[0] : sel === n.id ? T.sel : bd ? bd[0] : T.mapn;
-      c.fillRect(m.ox + (n.tx - CW / 2) * m.k, m.oy + n.ty * m.k, nw, nh);
+      var me = n.id === ME.person, bd = LN ? null : band(n.id);
+      c.fillStyle = me ? T.me[0] : LN ? (LINE[n.id] ? LINEC[0] : P[n.id].live ? T.live : T.mapn) : sel === n.id ? T.sel : bd ? bd[0] : T.mapn;
+      c.fillRect(m.ox + (n.tx - NW / 2) * m.k, m.oy + n.ty * m.k, nw, nh);
     });
-    var vx0 = cam.x - (VW / 2 + cam.o) / cam.s, vy0 = cam.y - VH / 2 / cam.s;
-    var rx = m.ox + vx0 * m.k, ry = m.oy + vy0 * m.k, rw = VW / cam.s * m.k, rh = VH / cam.s * m.k;
+    var vx0 = cam.x - (VW / 2 + cam.o) / cam.s, vy0 = cam.y - VH / 2 / cam.s, rw = VW / cam.s * m.k, rh = VH / cam.s * m.k;
+    if (LN) {
+      var mn = NK[String(ME.person)] || NK[String(LHOST)];
+      if (mn) { c.beginPath(); c.arc(m.ox + mn.tx * m.k, m.oy + (mn.ty + LH / 2) * m.k, 4, 0, Math.PI * 2); c.fillStyle = T.me[0]; c.fill(); c.lineWidth = 1.5; c.strokeStyle = T.card; c.stroke(); }
+      var lv = lVis(), wa = world([lv.l, lv.t]), wb = world([lv.r, lv.b]);
+      vx0 = wa[0]; vy0 = wa[1]; rw = Math.max(6, (wb[0] - wa[0]) * m.k); rh = Math.max(6, (wb[1] - wa[1]) * m.k);
+    }
+    var rx = m.ox + vx0 * m.k, ry = m.oy + vy0 * m.k;
     c.fillStyle = dark ? 'rgba(245,158,11,.14)' : 'rgba(224,123,0,.12)'; c.fillRect(rx, ry, rw, rh);
     c.lineWidth = 1.6; c.strokeStyle = T.hl; c.strokeRect(rx, ry, rw, rh);
     c.restore(); c.restore();
   }
   function inMap(p) { return MM && p[0] >= MM.x && p[0] <= MM.x + MM.w && p[1] >= MM.y && p[1] <= MM.y + MM.h; }
-  function mapGo(p) { cam.x = (p[0] - MM.ox) / MM.k; cam.y = (p[1] - MM.oy) / MM.k; anim = null; kick(); }
+  function mapGo(p) {
+    cam.x = (p[0] - MM.ox) / MM.k; cam.y = (p[1] - MM.oy) / MM.k;
+    if (mode === 'lenta') { var v = lVis(); cam.x -= ((v.l + v.r) / 2 - VW / 2 - cam.o) / cam.s; cam.y -= ((v.t + v.b) / 2 - VH / 2) / cam.s; }
+    anim = null; kick();
+  }
   function fly(to, ms, end) {
     var a = { x: cam.x, y: cam.y, s: cam.s, o: cam.o }; to = Object.assign({ x: a.x, y: a.y, s: a.s, o: side() }, to);
+    if (mode === 'lenta') lClamp(to);
     if (calm.matches || ms === 0) { Object.assign(cam, to); anim = null; kick(); if (end) end(); return; }
-    anim = { ms: ms || 700, step: function (k) { ['x', 'y', 's', 'o'].forEach(function (i) { cam[i] = a[i] + (to[i] - a[i]) * k; }); }, end: end }; kick();
+    anim = { fly: 1, ms: ms || 700, step: function (k) { ['x', 'y', 's', 'o'].forEach(function (i) { cam[i] = a[i] + (to[i] - a[i]) * k; }); }, end: end }; kick();
   }
   function side() { return !card.hidden && VW > 760 ? -card.offsetWidth / 2 : 0; }
   function zoom(k, px, py) {
@@ -529,7 +543,7 @@
     }
     var dx = (p[0] - o[0]) / ks.length, dy = (p[1] - o[1]) / ks.length;
     drag.m += Math.abs(dx) + Math.abs(dy); drag.v = [dx, dy]; drag.at = e.timeStamp;
-    if (drag.m > 4) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; cv.style.cursor = 'grabbing'; light = e.pointerType === 'mouse' ? p : null; kick(); }
+    if (drag.m > 4) { cam.x -= dx / cam.s; cam.y -= dy / cam.s; if (mode === 'lenta') mapPing(); cv.style.cursor = 'grabbing'; light = e.pointerType === 'mouse' ? p : null; kick(); }
     pts[e.pointerId] = p;
   });
   function up(e) {
@@ -546,14 +560,21 @@
   }
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   cv.addEventListener('pointerleave', function () { light = null; hot = null; tip.hidden = true; kick(); });
-  cv.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e); anim = null; zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0017)), p[0], p[1]); }, { passive: false });
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault(); var p = pos(e); anim = null;
+    if (mode === 'lenta' && !e.ctrlKey && !e.metaKey) {   /* лента листается колесом, как страница; с Ctrl — масштаб */
+      var u = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? VH : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+      if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+      cam.x += dx / cam.s; cam.y += dy / cam.s; mapPing(); kick(); return;
+    }
+    zoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0017)), p[0], p[1]); }, { passive: false });
   var lastTap = { t: 0, id: null };
   function tap(h, e) {
     if (!h) { if (!card.hidden) closeCard(); return; }
     if (h.btn) { h.btn(); return; }
     var dbl = e.timeStamp - lastTap.t < 380 && lastTap.id === h.id;
     lastTap = { t: e.timeStamp, id: h.id };
-    if (dbl) { if (mode === 'krug') reroot(h.id); else focusOn(h.id); return; }
+    if (dbl) { if (mode === 'krug') reroot(h.id); else if (mode === 'lenta' || mode === 'path') { var q = pos(e); zoom(1.8, q[0], q[1]); } else focusOn(h.id); return; }
     openCard(h.id);
   }
   cv.addEventListener('keydown', function (e) {
@@ -562,7 +583,7 @@
     if (e.key === '+' || e.key === '=') zoom(1.25);
     if (e.key === '-') zoom(.8);
   });
-  function hit(p) { var w = world(p); return mode === 'krug' ? krHit(w) : treeHit(w); }
+  function hit(p) { var w = world(p); return mode === 'krug' ? krHit(w) : mode === 'lenta' || mode === 'path' ? lentaHit(w) : treeHit(w); }
   function hover(h, p) {
     if (!h || h.btn || mode !== 'krug') { tip.hidden = true; return; }
     var q = P[h.id], k = kinMe(h.id);
@@ -680,28 +701,6 @@
     if (PATH) markPath(PATH);
     TB = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
     NODES.forEach(function (n) { TB.x0 = Math.min(TB.x0, n.tx - CW / 2); TB.x1 = Math.max(TB.x1, n.tx + CW / 2); TB.y0 = Math.min(TB.y0, n.ty - 40); TB.y1 = Math.max(TB.y1, n.ty + CH + 40); });
-    bands(); setWhere(); legend(); kick();
-  }
-  function layoutPath(path) {
-    OLD = NK; NODES = []; NK = {}; EDGES = []; BTNS = []; mode = 'path';
-    var x = 0, row = 0, prev = null, keys = [], wentDown = false;
-    path.forEach(function (id, i) {
-      if (i) {
-        var a = path[i - 1];
-        if (parentsOf(a).indexOf(id) >= 0) { row -= 1; if (wentDown) x += CW + GX * 2; }
-        else if ((KI[a] || []).indexOf(id) >= 0) { row += 1; if (!wentDown && i > 1 && parentsOf(path[i - 2]).indexOf(a) >= 0) x += CW + GX * 2; wentDown = true; }
-        else { x += CW + GX; }
-      }
-      var k = add(id, x, row, {}); keys.push(k);
-      if (prev) {
-        var A = NK[prev], B = NK[k];
-        if (A.ty === B.ty) EDGES.push({ t: 'pair', a: prev, b: k });
-        else if (A.ty < B.ty) EDGES.push({ t: 'kids', p: [prev], c: [k] });
-        else EDGES.push({ t: 'kids', p: [k], c: [prev] });
-      }
-      prev = k;
-    });
-    HL = {}; keys.forEach(function (k) { HL[k] = 1; });
     bands(); setWhere(); legend(); kick();
   }
   function markPath(path) { HL = {}; path.forEach(function (id) { if (NK[String(id)]) HL[String(id)] = 1; }); }
@@ -842,6 +841,12 @@
   function brGo() { BRGO = true; setView('rodstvo'); var b = $('#br'); if (b && b.firstChild) setTimeout(function () { b.scrollIntoView({ block: 'start' }); }, 30); }
   function focusOn(id, keep) {
     if (!P[id]) return;
+    if (lentaOn() && !keep && (mode !== 'tree' || app.getAttribute('data-view') !== 'drevo')) {
+      focus = id; BRV = null; PATH = null;
+      if (app.getAttribute('data-view') !== 'drevo') { LCAM = null; setView('drevo', true); }
+      if (mode !== 'lenta') layoutLenta();
+      lentaGo(id); hash(); return;
+    }
     focus = id; PATH = keep ? PATH : null; if (!keep) BRV = null;
     if (app.getAttribute('data-view') !== 'drevo') setView('drevo', true);
     layoutTree();
@@ -850,9 +855,10 @@
     hash();
   }
   function fitAll(ms, min) {
-    var xs = [], ys = [];
+    if (mode === 'lenta') { lentaFit(); return; }
+    var xs = [], ys = [], NW = mode === 'path' ? LW : CW, NH = mode === 'path' ? LH : CH;
     if (mode === 'krug') { if (!KR) return; var R = KR.R + 20; xs = [-R, R]; ys = [-R, R]; }
-    else NODES.forEach(function (n) { xs.push(n.tx - CW / 2, n.tx + CW / 2); ys.push(n.ty - 40, n.ty + CH + 40); });
+    else NODES.forEach(function (n) { xs.push(n.tx - NW / 2, n.tx + NW / 2); ys.push(n.ty - 40, n.ty + NH + 40); });
     if (!xs.length) return;
     var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
     var w = VW - (!card.hidden && VW > 760 ? card.offsetWidth : 0) - 40, h = VH - (VW <= 760 ? 110 : 120);
@@ -863,6 +869,289 @@
       cy = (y1 - y0) * s > VH - top - bot ? y0 + (VH / 2 - top) / s : (y0 + y1) / 2 - ((top + VH - bot) / 2 - VH / 2) / s;
     }
     fly({ x: (x0 + x1) / 2, y: cy, s: s }, ms == null ? 800 : ms);
+  }
+
+  /* ---------- «Всё древо» лентой (19.12.2026) ----------
+     Весь род сразу: колена слева направо, дети друг под другом по годам рождения, муж или жена строкой в карточке.
+     Предки тех, кто сейчас на экране, «прилипают» к верху своего колена: слева всегда видна линия до родоначальника.
+     Ваша линия синяя. Издали карточки становятся плашками: синие — ваша линия, зелёные — живые. */
+  var LW = 236, LH = 92, LCX = 280, LPY = 104, LB = null, LINE = {}, LCOLS = [], LHOST = 0, LSHOWN = 0, LCAM = null, LTP = 60, LMEC = -1;
+  var TV = lsGet('istok-rod-tv') === 'tree' ? 'tree' : 'lenta';   /* как показать древо в кабинете рода: всё сразу или вокруг человека */
+  var LIVEF = '#dcefe3';
+  function lentaOn() { return !!CLAN && TV === 'lenta'; }
+  function layoutLenta() {
+    OLD = {}; NODES = []; NK = {}; EDGES = []; BTNS = []; HL = null; mode = 'lenta'; BU = null; MM = null;
+    var root = CLAN.root, R = {}, q = [root], kids = {}, i;
+    R[root] = 1;
+    for (i = 0; i < q.length; i++) (KI[q[i]] || []).forEach(function (k) { if (!R[k] && P[k]) { R[k] = 1; q.push(k); } });
+    /* у ребёнка двух людей рода место одно — у отца, у матери он виден в её семье через мужа */
+    function prim(k) { var a = PA[k] || {}; return a.f && R[a.f] ? a.f : a.m && R[a.m] ? a.m : 0; }
+    q.forEach(function (k) { kids[k] = []; });
+    q.forEach(function (k) { if (k !== root) { var p = prim(k); if (p) kids[p].push(k); } });
+    var yk = function (k) { return by(P[k]) || P[k].ey || 9999; };
+    Object.keys(kids).forEach(function (k) { kids[k].sort(function (a, b) { return yk(a) - yk(b); }); });
+    var row = 0, seen = {}, cols = [], shown = {};
+    function place(id, col) {
+      seen[id] = 1; shown[id] = 1;
+      var n = NK[add(id, col * LCX, 0, { col: col, a: 1 })];
+      n.ty = n.y = n.dy = row * LPY; n.ks = [];
+      n.ms = (SP[id] || []).filter(function (m) { return P[m]; });
+      n.ms.forEach(function (m) { shown[m] = 1; });
+      (cols[col] = cols[col] || []).push(n);
+      var ks = kids[id].filter(function (k) { return !seen[k]; });
+      if (!ks.length) row++;
+      else ks.forEach(function (k) { if (!seen[k]) n.ks.push(place(k, col + 1)); });
+      n.y1 = row * LPY - (LPY - LH);
+      return n;
+    }
+    place(root, 0);
+    LSHOWN = Object.keys(shown).length;
+    var me = ME.person, x;
+    LHOST = me && P[me] && !NK[String(me)] ? (SP[me] || []).filter(function (s) { return NK[String(s)]; })[0] || 0 : 0;
+    LINE = {}; x = NK[String(me)] ? me : LHOST; LMEC = x ? NK[String(x)].col : -1;
+    while (x && !LINE[x]) { LINE[x] = 1; x = x === root ? 0 : prim(x); }
+    LCOLS = cols.map(function (a, c) {
+      var ys = a.map(function (n) { return by(P[n.id]); }).filter(Boolean).sort(function (u, v) { return u - v; });
+      return { c: c, n: a.length, y: ys.length ? ys[ys.length >> 1] : 0 };
+    });
+    LB = { x0: -LW / 2, x1: (cols.length - 1) * LCX + LW / 2, y0: 0, y1: Math.max(LH, row * LPY - (LPY - LH)) };
+    setWhere(); legend(); kick();
+  }
+  function lVis() {   /* видимая часть холста: без карточки справа (компьютер) или снизу (телефон) */
+    var co = !card.hidden, mob = VW <= 760;
+    lTop();
+    return { l: 0, r: VW - (co && !mob ? card.offsetWidth : 0), t: LTP + 34, b: co && mob ? VH - card.offsetHeight : VH };
+  }
+  function lClamp(to) {   /* ленту нельзя утащить с экрана: край древа останавливается у края видимой части */
+    if (!LB) return to;
+    var s = to.s, o = to.o, v = lVis(), mw = VW <= 760 ? 10 : 86;   /* справа место под карту (на телефоне она прячется) */
+    var xmin = LB.x0 - 24 / s + (VW / 2 + o - v.l) / s, xmax = LB.x1 + mw / s - (v.r - VW / 2 - o) / s;
+    to.x = xmin > xmax ? (xmin + xmax) / 2 : Math.max(xmin, Math.min(xmax, to.x));
+    var ymin = LB.y0 - (v.t + 4) / s + VH / 2 / s, ymax = LB.y1 + 60 / s - (v.b - VH / 2) / s;
+    to.y = ymin > ymax ? (ymin + ymax) / 2 : Math.max(ymin, Math.min(ymax, to.y));
+    return to;
+  }
+  function lReadable() { return VW <= 760 ? Math.max(.68, Math.min(.8, (VW - 16) / (LCX + LW))) : .9; }   /* на телефоне вы и ваш родитель целиком */
+  function lentaGo(id, ms, soft, s0) {   /* показать человека на ленте: крупно, предки слева видны */
+    var n = NK[String(id)];
+    if (!n) { var h = (SP[id] || []).filter(function (s) { return NK[String(s)]; })[0]; n = h ? NK[String(h)] : null; }
+    if (!n) return;
+    var o = side(), s = s0 || (soft ? cam.s : Math.max(cam.s, lReadable())), v = lVis(), mob = VW <= 760;
+    var sx = (n.tx - cam.x) * cam.s + VW / 2 + cam.o, sy = (n.ty - cam.y) * cam.s + VH / 2;
+    if (soft && !anim && sx - LW / 2 * cam.s >= v.l + 4 && sx + LW / 2 * cam.s <= v.r - 4 && sy >= v.t && sy + LH * cam.s <= v.b - 8) { kick(); return; }
+    var X = mob ? Math.min(v.r - 8 - LW / 2 * s, v.l + 8 + (LCX + LW / 2) * s) : v.l + (v.r - v.l) * (n.ks.length ? .42 : .62), Y = v.t + Math.min(Math.max(16, (v.b - v.t) * .3), Math.max(16, v.b - v.t - LH * s - 16));
+    fly(lClamp({ x: n.tx - (X - VW / 2 - o) / s, y: n.ty - (Y - VH / 2) / s, s: s, o: o }), ms == null ? 700 : ms);
+  }
+  function lentaCam(ms) {
+    if (LCAM) { var k = LCAM; LCAM = null; anim = null; cam.x = k.x; cam.y = k.y; cam.s = k.s; cam.o = side(); kick(); return; }
+    var me = ME.person && (NK[String(ME.person)] || LHOST) ? ME.person : 0;
+    if (me) { lentaGo(me, ms == null ? 0 : ms, false, lReadable()); return; }
+    var s = lReadable(), v = lVis();
+    fly(lClamp({ x: LB.x0 + (VW / 2 + side() - v.l - 16) / s, y: LB.y0 + (VH / 2 - v.t - 8) / s, s: s, o: side() }), ms == null ? 0 : ms);
+  }
+  function lentaFit() {   /* первое нажатие — все колена по ширине, второе — всё древо целиком */
+    var v = lVis(), mw = MM ? MM.w + 30 : 30, sw = (v.r - v.l - mw - 20) / (LB.x1 - LB.x0), sh = (v.b - v.t - 24) / (LB.y1 - LB.y0);
+    var s = Math.abs(cam.s - sw) < .004 || sw <= .015 ? Math.max(.008, Math.min(sw, sh)) : Math.min(1, sw), o = side();
+    var cy = s === sw ? cam.y : (LB.y0 + LB.y1) / 2 + (VH / 2 - (v.t + v.b) / 2) / s;
+    fly(lClamp({ x: (LB.x0 + LB.x1) / 2 + (VW / 2 + o - (v.l + v.r - mw + 20) / 2) / s, y: cy, s: s, o: o }), 750);
+  }
+  function lPin() {   /* предки тех, кто на экране: карточка держится у верха своего колена, пока видны её потомки */
+    var pin = cam.y + (LTP + 34 - VH / 2) / cam.s;
+    NODES.forEach(function (n) { n.dy = n.ks.length && n.ty < pin && n.y1 > pin ? Math.min(pin, n.y1 - LH) : n.ty; });
+  }
+  function drawLenta() {
+    var s = cam.s, vx0 = cam.x - (VW / 2 + cam.o) / s, vx1 = vx0 + VW / s, vy0 = cam.y - VH / 2 / s, vy1 = vy0 + VH / s, gap = (LCX - LW) / 2;
+    lPin();
+    var lw = Math.max(1.6, 1.2 / s), mine = [], steps = [];
+    c.beginPath();
+    NODES.forEach(function (n) {
+      if (!n.ks.length || n.tx + LW / 2 + gap > vx1 + 1 || n.tx + LW / 2 + gap + LCX < vx0 || n.y1 < vy0 || n.ty > vy1) return;
+      var bx = n.tx + LW / 2 + gap, py = n.dy + LH / 2, f = n.ks[0], l = n.ks[n.ks.length - 1];
+      c.moveTo(n.tx + LW / 2, py); c.lineTo(bx, py);
+      c.moveTo(bx, Math.min(py, f.dy + LH / 2)); c.lineTo(bx, Math.max(py, l.dy + LH / 2));
+      n.ks.forEach(function (k) {
+        if (k.dy + LH < vy0 || k.dy > vy1) return;
+        if (isStep(k.id, n.id)) { steps.push([bx, k]); return; }
+        c.moveTo(bx, k.dy + LH / 2); c.lineTo(k.tx - LW / 2, k.dy + LH / 2);
+        if (LINE[n.id] && LINE[k.id]) mine.push([n, bx, k]);
+      });
+    });
+    c.globalAlpha = T.wa; c.lineWidth = lw; c.strokeStyle = T.wire; c.stroke(); c.globalAlpha = 1;
+    steps.forEach(function (a) { c.beginPath(); c.moveTo(a[0], a[1].dy + LH / 2); c.lineTo(a[1].tx - LW / 2, a[1].dy + LH / 2); c.setLineDash([8, 7]); c.lineWidth = Math.max(2.5, 2 / s); c.strokeStyle = STEPC; c.stroke(); c.setLineDash([]); });
+    mine.forEach(function (a) {
+      var n = a[0], bx = a[1], k = a[2];
+      line([[n.tx + LW / 2, n.dy + LH / 2], [bx, n.dy + LH / 2], [bx, k.dy + LH / 2], [k.tx - LW / 2, k.dy + LH / 2]], LINEC[0], Math.max(3.5, 2.6 / s), 1);
+    });
+    var pinned = [];
+    NODES.forEach(function (n) {
+      if (n.tx + LW / 2 < vx0 || n.tx - LW / 2 > vx1 || n.dy + LH < vy0 || n.dy > vy1) return;
+      if (n.dy !== n.ty) pinned.push(n); else lCard(n);
+    });
+    pinned.forEach(function (n) { lCard(n, 1); });
+  }
+  function lName(p) { return [p.n || (p.o ? '' : 'Имя неизвестно'), surname(p)].filter(Boolean).join(' '); }
+  function lYears(p) { return life(p) || (p.live ? (p.x === 'f' ? 'жива' : 'жив') : 'годы неизвестны'); }
+  function lMates(n) {
+    if (!n.ms.length) return '';
+    var m = P[n.ms[0]], w = (n.ms[0] === ME.person ? 'вы, ' : '') + pk(m.x, 'муж', 'жена') + ' ' + lName(m);
+    return n.ms.length > 1 ? w + ', и ещё ' + (n.ms.length - 1) : w;
+  }
+  /* карточка ленты; размеры букв держатся на экране: издали меньше строк, но читаемые */
+  function lCard(n, pinned, ax) {
+    var p = P[n.id], s = cam.s, x = n.tx - LW / 2, y = n.dy, me = n.id === ME.person, ln = LINE[n.id], hs = LH * s, st = STEP[n.id];
+    var fg = me ? T.me[1] : T.name, sub = me ? T.me[1] : T.sub, rimW = Math.max(ln ? 2.5 : 1.2, (ln ? 2 : 1) / s);
+    var selN = sel && (sel === n.id || n.ms.indexOf(sel) >= 0), isSel = selN || (hot && hot.k === n.k);
+    if (hs < 20) {
+      rr(x, y, LW, LH, 10); c.fillStyle = me ? T.me[0] : ln ? LINEC[1] : p.live ? LIVEF : T.card; c.fill();
+      c.lineWidth = Math.max(1.5, 1 / s); c.strokeStyle = me ? T.me[0] : ln ? LINEC[0] : p.live ? T.live : T.rim; c.stroke();
+    } else {
+      if (hs >= 36) { c.fillStyle = T.shade; rr(x + 1.5, y + (pinned ? 7 : 4), LW - 3, LH, 9); c.fill(); if (pinned) { rr(x + 3, y + 10, LW - 6, LH, 9); c.fill(); } }
+      rr(x, y, LW, LH, 9); c.fillStyle = me ? T.me[0] : T.card; c.fill();
+      if (!me) { c.lineWidth = st ? Math.max(2.5, 2 / s) : rimW; c.strokeStyle = st ? STEPC : ln ? LINEC[0] : T.rim; c.stroke(); }
+      var k = me ? 'это вы' : kinMe(n.id), kc = me ? T.me[1] : /не по крови/.test(k) ? STEPC : ln ? LINEC[0] : T.kin, mt = lMates(n);
+      if (hs >= 60) {
+        var AV = 36, acx = x + 12 + AV / 2, acy = y + 13 + AV / 2, tx = x + 12 + AV + 11, tw = LW - (tx - x) - 12, gc = sexc(p), im = thumb(p), yy = y + 26;
+        c.save(); c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.closePath(); c.fillStyle = me ? T.me[2] : gc[1]; c.fill(); c.clip();
+        if (im) { var iw = im.naturalWidth, ih = im.naturalHeight, z = Math.min(iw, ih); c.drawImage(im, (iw - z) / 2, (ih - z) * .3, z, z, acx - AV / 2, acy - AV / 2, AV, AV); }
+        else { c.font = '600 16px ' + SANS; c.textAlign = 'center'; c.fillStyle = me ? T.me[0] : gc[0]; c.fillText(ini(p.n || surname(p)), acx, acy + 6); }
+        c.restore();
+        c.beginPath(); c.arc(acx, acy, AV / 2, 0, Math.PI * 2); c.lineWidth = 1.5; c.strokeStyle = me ? T.me[1] : gc[0]; c.stroke();
+        txt(lName(p), tx, yy, 16, tw - (p.live && !me ? 10 : 0), '600 # ' + SANS, fg); yy += 19;
+        txt(lYears(p), tx, yy, 13, tw, '400 # ' + SANS, sub); yy += 18;
+        if (k) { txt(k, tx, yy, 13, tw, '500 # ' + SANS, kc); yy += 18; }
+        if (mt) txt(mt, tx, yy, 12.5, tw, '400 # ' + SANS, sub);
+      } else {
+        /* издали: имя, годы и родство одинакового размера на экране, сколько поместится */
+        var pad = 9 / s, avail = hs - 8, nm = lName(p), dotw = p.live && !me ? 9 : 0, L;
+        c.font = '600 12.5px ' + SANS;
+        if (hs >= 32 && hs < 46 && nm.indexOf(' ') > 0 && c.measureText(nm).width > LW * s - 18 - dotw) {   /* в строку не влезает — имя и фамилия в две */
+          var cut = nm.indexOf(' ');
+          L = [[nm.slice(0, cut), 12.5, '600 # ', fg, 15], [nm.slice(cut + 1), 12, '400 # ', fg, 14.5]];
+        } else {
+          L = [[nm, 12.5, '600 # ', fg, 15.5]];
+          if (avail >= 29) L.push([lYears(p), 11, '400 # ', sub, 13.5]);
+          if (k && avail >= 42.5) L.push([k, 11, '500 # ', kc, 13.5]);
+        }
+        var tot = L.reduce(function (a2, l) { return a2 + l[4]; }, 0), f0 = Math.min(1, avail / (hs < 38 ? 29.5 : tot)), yy2 = y + (LH - tot * f0 / s) / 2;
+        L.forEach(function (l) { var lh = l[4] * f0 / s; yy2 += lh; txt(l[0], x + pad, yy2 - lh * .27, l[1] * f0 / s, LW - 2 * pad - dotw / s, l[2] + SANS, l[3]); });
+      }
+      if (p.live && !me) { c.beginPath(); c.arc(x + LW - Math.max(13, 9 / s), y + Math.max(13, 9 / s), Math.max(4.5, 3.6 / s), 0, Math.PI * 2); c.fillStyle = T.live; c.fill(); }
+      if (st && hs >= 30) pill(stepWord(n.id, +Object.keys(st)[0]).kid + ' · не по крови', n.tx, y, Math.max(11, 10 / s), STEPC, '#fff');
+    }
+    if (isSel) { rr(x - 5, y - 5, LW + 10, LH + 10, 12); c.lineWidth = Math.max(selN ? 3.5 : 2, (selN ? 2.5 : 1.5) / s); c.globalAlpha = selN ? 1 : .55; c.strokeStyle = T.sel; c.stroke(); c.globalAlpha = 1; }
+    if ((me || n.id === LHOST) && hs < 60) {   /* издали «вы» видно всегда */
+      var fs2 = 12 / s; pill(me ? 'вы' : 'вы — ' + pk(P[ME.person].x, 'муж', 'жена'), n.tx, y - fs2 * .9, fs2, T.me[0], T.me[1]);
+    }
+  }
+  function lentaHit(w) {
+    for (var i = NODES.length - 1; i >= 0; i--) {
+      var n = NODES[i];
+      if (Math.abs(w[0] - n.tx) <= LW / 2 + 2 && w[1] >= n.dy - 2 && w[1] <= n.dy + LH + 2) {
+        if (n.ms.length && cam.s * LH >= 60 && w[1] >= n.dy + LH - 22 && w[0] > n.tx - LW / 2 + 50) return { id: n.ms[0], k: n.k };
+        return { id: n.id, k: n.k };
+      }
+    }
+    return null;
+  }
+  function drawStrip() {   /* шапка ленты: поверх неё панель, под ней — номера колен и годы */
+    var y = LTP, h = 26, s = cam.s;
+    c.fillStyle = T.bg; c.fillRect(0, 0, VW, y + h);
+    c.fillStyle = T.rim; c.fillRect(0, y + h, VW, 1);
+    LCOLS.forEach(function (k) {
+      var sx = (k.c * LCX - cam.x) * s + VW / 2 + cam.o, w = LCX * s, r = ROMAN[k.c + 1] || String(k.c + 1);
+      if (sx + w / 2 < 0 || sx - w / 2 > VW) return;
+      var lab = w > 168 ? r + ' колено' + (k.y ? ' · ок. ' + k.y : '') : w > 96 ? r + (k.y ? ' · ' + k.y : '') : w > 22 ? r : '';
+      if (lab) txt(lab, sx, y + 17, w > 44 ? 12.5 : 10.5, w - 4, '600 # ' + SANS, k.c === LMEC ? LINEC[0] : T.sub, 'center');
+    });
+  }
+  var MMT = 0, MMTO = 0;
+  function mapPing() { MMT = Date.now(); clearTimeout(MMTO); MMTO = setTimeout(kick, 1650); }
+  function lMapRect() {   /* карта ленты справа: всё древо, ваша линия, рамка «где вы»; тянуть или нажать — перейти.
+                             На телефоне она появляется, только пока листаете, как полоса прокрутки */
+    if (!LB || app.getAttribute('data-view') !== 'drevo') return null;
+    if (VW <= 760 && !mmDrag && Date.now() - MMT > 1600) return null;
+    var mob = VW <= 760, v = lVis(), s = cam.s, bw = LB.x1 - LB.x0, bh = LB.y1 - LB.y0;
+    if (bw * s <= v.r - v.l && bh * s <= v.b - v.t) return null;
+    var tl = $('.rk-tools'), cr = cv.getBoundingClientRect(), tb = tl && tl.offsetHeight ? tl.getBoundingClientRect().top - cr.top - 12 : v.b - 12;
+    var top = v.t + 8, mh = Math.min(tb, v.b - 12) - top, mw = mob ? 40 : 60;
+    if (mh < 90) return null;
+    var k = Math.min((mw - 8) / bw, (mh - 8) / bh), w = bw * k + 8, h = bh * k + 8, x = v.r - w - (mob ? 6 : 14);
+    return { x: x, y: top, w: w, h: h, k: k, ox: x + 4 - LB.x0 * k, oy: top + 4 - LB.y0 * k };
+  }
+  /* ---------- путь родства: две линии от общего предка, карточки как в ленте ---------- */
+  var PTOP = [];
+  function layoutPath(path) {
+    OLD = {}; NODES = []; NK = {}; EDGES = []; BTNS = []; HL = null; mode = 'path'; MM = null; BU = null;
+    var col = 0, row = 0, dir = '', keys = [], PX = LW + 44, PY = LH + 30, dirs = [];
+    path.forEach(function (id, i) {
+      var d0 = '';
+      if (i) {
+        var a = path[i - 1];
+        d0 = parentsOf(a).indexOf(id) >= 0 ? 'up' : (KI[a] || []).indexOf(id) >= 0 ? 'down' : 'side';
+        if (d0 === 'up') { if (dir === 'down' || dir === 'side') col++; row--; }
+        else if (d0 === 'down') { if (dir === 'up') col++; row++; }
+        else col++;
+        dir = d0;
+      }
+      dirs.push(d0);
+      var n = NK[add(id, col * PX, 0, { a: 1 })];
+      n.ty = n.y = n.dy = row * PY; n.x = n.tx; n.ks = []; n.ms = []; n.col = col;
+      keys.push(n.k);
+    });
+    /* вершина пути — общий предок — посередине над обеими линиями */
+    PTOP = [];
+    keys.forEach(function (k, i) {
+      if (dirs[i] === 'up' && dirs[i + 1] === 'down') { NK[k].tx = NK[k].x = (NK[k].tx + NK[keys[i + 1]].tx) / 2; PTOP.push(NK[k]); }
+      if (i) {
+        var a = NK[keys[i - 1]], b = NK[k];
+        if (dirs[i] === 'up') EDGES.push({ t: 'kids', p: [b.k], c: [a.k] });
+        else if (dirs[i] === 'down') EDGES.push({ t: 'kids', p: [a.k], c: [b.k] });
+        else EDGES.push({ t: 'pair', a: a.k, b: b.k });
+      }
+    });
+    var ry = Math.min.apply(null, NODES.map(function (n) { return n.ty; }));
+    NODES.forEach(function (n) { n.ty = n.y = n.dy = n.ty - ry; });
+    /* синим — ваша линия до общего предка */
+    LINE = {};
+    if (path[0] === ME.person) for (var i = 0; i < path.length; i++) { LINE[path[i]] = 1; if (dirs[i + 1] !== 'up') break; }
+    setWhere(); legend(); kick();
+  }
+  function drawPathL() {
+    var s = cam.s, lw = Math.max(2.5, 1.5 / s);
+    EDGES.forEach(function (e) {
+      if (e.t === 'pair') {
+        var a = NK[e.a], b = NK[e.b]; if (a.tx > b.tx) { var t = a; a = b; b = t; }
+        line([[a.tx + LW / 2, a.ty + LH / 2], [b.tx - LW / 2, b.ty + LH / 2]], T.wire, lw, 1); return;
+      }
+      var p = NK[e.p[0]], k = NK[e.c[0]], my = p.ty + LH + (k.ty - p.ty - LH) / 2;
+      var pts2 = Math.abs(p.tx - k.tx) < 1 ? [[p.tx, p.ty + LH], [k.tx, k.ty]] : [[p.tx, p.ty + LH], [p.tx, my], [k.tx, my], [k.tx, k.ty]];
+      if (isStep(k.id, p.id)) { c.setLineDash([8, 7]); line(pts2, STEPC, lw, 1); c.setLineDash([]); }
+      else line(pts2, LINE[p.id] && LINE[k.id] ? LINEC[0] : T.wire, LINE[p.id] && LINE[k.id] ? Math.max(3.5, 2.5 / s) : lw, 1);
+    });
+    NODES.forEach(function (n) { lCard(n); });
+    var fs = Math.max(11.5, 11 / s);
+    PTOP.forEach(function (n) { pill('общий предок', n.tx, n.ty - fs * .3, fs, T.kin, '#fff'); });
+  }
+  function lTop() { var wb = $('#where'); LTP = wb && wb.offsetHeight ? Math.max(0, Math.round(wb.getBoundingClientRect().bottom - cv.getBoundingClientRect().top)) + 8 : 10; }
+  function lCenter() {   /* кто сейчас посередине ленты */
+    var v = lVis(), w = world([(v.l + v.r) / 2, (v.t + v.b) / 2]), best = 0, bd = Infinity;
+    NODES.forEach(function (n) { var dx = n.tx - w[0], dy = n.dy + LH / 2 - w[1], d2 = dx * dx + dy * dy; if (d2 < bd) { bd = d2; best = n.id; } });
+    return best;
+  }
+  function tvSeg() {
+    return CLAN ? '<span class="rk-seg rk-tv" role="group" aria-label="Как показать древо"><button type="button" data-tv="lenta" aria-pressed="' + (mode === 'lenta') + '">Всё древо</button><button type="button" data-tv="tree" aria-pressed="' + (mode === 'tree') + '">Вокруг человека</button></span>' : '';
+  }
+  function setTV(v, id) {
+    if (!CLAN) return;
+    if (mode === 'lenta' && v === 'tree') LCAM = { x: cam.x, y: cam.y, s: cam.s };
+    var mid = mode === 'lenta' ? (!card.hidden && sel) || lCenter() : 0;
+    TV = v; lsSet('istok-rod-tv', v); BRV = null; PATH = null;
+    if (v === 'tree') { focus = id || mid || focus || START; ALL = false; exU = {}; exD = {}; setView('drevo'); }
+    else { setView('drevo'); if (id) lentaGo(id, 600); }
+  }
+  function treeBack() {   /* из пути или ветви — к обычному виду древа */
+    var id = PATH0 || focus; PATH = null; BRV = null; exD = {};
+    if (lentaOn()) setView('drevo'); else focusOn(id);
   }
 
   /* ---------- круг рода ---------- */
@@ -1132,30 +1421,39 @@
 
   function setWhere() {
     var w = $('#where'), p;
-    if (mode === 'krug' && KR) {
+    app.classList.toggle('is-lenta', mode === 'lenta'); app.classList.toggle('is-path', mode === 'path'); w.classList.remove('has-tv');
+    if (mode === 'lenta' && LB) {
+      var nk = LCOLS.length, out = IDS.length - LSHOWN;
+      w.innerHTML = tvSeg() + '<span class="rk-where-n">' + num(LSHOWN) + ' ' + plural(LSHOWN, 'человек', 'человека', 'человек') + ' в ' + nk + ' ' + plural(nk, 'колене', 'коленах', 'коленах') + '.' +
+        '<i class="rk-hint"> Предки тех, кто на экране, видны вверху своего колена.' + (out > 0 ? ' Ещё ' + num(out) + ' ' + plural(out, 'человек', 'человека', 'человек') + ' из родни супругов — в виде «Вокруг человека».' : '') + '</i></span>';
+    } else if (mode === 'krug' && KR) {
       p = P[krRoot];
       w.innerHTML = '<b>' + (krMode === 'up' ? 'Предки: ' : 'Потомки: ') + esc(full(p)) + '</b><span>' + num(KR.count) + ' ' + plural(KR.count, 'человек', 'человека', 'человек') + ', ' + KR.maxD + ' ' + plural(KR.maxD, 'поколение', 'поколения', 'поколений') + '.' +
         (KR.star ? ' Чем дальше от середины, тем позже родился человек; кольца — годы.<i class="rk-hint"> Приблизьте, чтобы увидеть имена. Нажмите — карточка, дважды — древо от этого человека.</i>' : '<i class="rk-hint"> Нажмите — карточка, дважды — круг от этого человека.</i>') + '</span>';
     } else if (mode === 'path' && PATH) {
-      w.innerHTML = '<b>Путь родства: ' + esc(given(P[PATH[0]])) + ' → ' + esc(given(P[PATH[PATH.length - 1]])) + '</b><span>' + (PATH.length - 1) + ' ' + plural(PATH.length - 1, 'шаг', 'шага', 'шагов') + ' по древу.</span>' +
+      var pa0 = PATH[0], pb = PATH[PATH.length - 1], pr = rel(pa0, pb), tp = pr && pr.top && P[pr.top], nmA = P[pa0].n || given(P[pa0]), nmB = P[pb].n || given(P[pb]);
+      var say = !pr ? '' : pa0 === ME.person ? nmB + ' — ' + pr.wm + '.' : nmB + ' для ' + nmA + ': ' + pr.w + '.';
+      w.innerHTML = '<b>Как связаны ' + esc(nmA) + ' и ' + esc(nmB) + '</b><span>' + esc(say) + (tp ? ' Общий предок — ' + esc(full(tp)) + (by(tp) ? ', ' + by(tp) : '') + '.' : '') +
+        '<i class="rk-hint"> ' + (PATH.length - 1) + ' ' + plural(PATH.length - 1, 'шаг', 'шага', 'шагов') + ' по древу' + (LINE[pa0] ? ', ваша линия синяя' : '') + '.</i></span>' +
         '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="path-off">Вернуться к древу</button></span>';
-      var b = $('#path-off', w); if (b) b.addEventListener('click', function () { PATH = null; focusOn(focus || PATH0); });
+      var b = $('#path-off', w); if (b) b.addEventListener('click', treeBack);
     } else if (BRV && BRV.k === focus && P[BRV.s]) {
       w.innerHTML = '<b>Общий предок: ' + esc(full(P[focus])) + '</b><span>Ветвь «' + esc(full(P[BRV.s])) + '» раскрыта целиком, ваша линия подсвечена. Цвет карточки — общий с вами предок, подробнее внизу экрана.</span>' +
         '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="br-back">Назад к ветвям</button><button type="button" class="rk-btn is-line" id="br-off">Обычное древо</button></span>';
       $('#br-back', w).addEventListener('click', brGo);
-      $('#br-off', w).addEventListener('click', function () { BRV = null; PATH = null; exD = {}; focusOn(focus); });
+      $('#br-off', w).addEventListener('click', treeBack);
     } else if (P[focus]) {
       p = P[focus];
       var cnt = NODES.length, atRoot = CLAN && focus === CLAN.root;
-      w.innerHTML = '<b>' + (atRoot ? esc(CLAN.name) + ': ' : '') + esc(full(p)) + '</b><span>' +
+      if (CLAN) w.classList.add('has-tv');
+      w.innerHTML = tvSeg() + '<b>' + (atRoot ? esc(CLAN.name) + ': ' : '') + esc(full(p)) + '</b><span class="rk-where-n">' +
         (ALL ? 'Раскрыты все ветви: ' + num(cnt) + ' ' + plural(cnt, 'человек', 'человека', 'человек') + ' из ' + num(IDS.length) + '.' : 'На экране ' + num(cnt) + ' из ' + num(IDS.length) + '. <i class="rk-hint">Нажмите на человека, чтобы открыть карточку. Двойное нажатие ставит его в центр, ▲ и ▼ раскрывают ветви.</i>') + '</span>' +
-        '<span class="rk-where-act"><button type="button" class="rk-btn is-line" id="all-tg">' + (ALL ? 'Свернуть' : 'Раскрыть всех') + '</button>' +
+        '<span class="rk-where-act">' + (CLAN ? '' : '<button type="button" class="rk-btn is-line" id="all-tg">' + (ALL ? 'Свернуть' : 'Раскрыть всех') + '</button>') +
         (CLAN && !atRoot ? '<button type="button" class="rk-btn is-line" id="to-root">К родоначальнику</button>' : '') +
         (ME.person && P[ME.person] ? '<button type="button" class="rk-btn is-line" id="to-br">Ваши ветви</button>' : '') + '</span>';
       var tr = $('#to-root', w); if (tr) tr.addEventListener('click', function () { focusOn(CLAN.root); });
       var tb = $('#to-br', w); if (tb) tb.addEventListener('click', brGo);
-      $('#all-tg', w).addEventListener('click', function () {
+      if ($('#all-tg', w)) $('#all-tg', w).addEventListener('click', function () {
         ALL = !ALL; if (!ALL) { exU = {}; exD = {}; }
         layoutTree();
         if (!ALL) { fitAll(900, VW <= 760 ? .42 : .5); return; }
@@ -1164,10 +1462,14 @@
       });
     }
   }
+  $('#where').addEventListener('click', function (e) { var b = e.target.closest('[data-tv]'); if (b && b.getAttribute('aria-pressed') !== 'true') setTV(b.getAttribute('data-tv')); });
   var PATH0 = 0;
   function legend() {
-    var L = $('#legend');
-    if (mode === 'krug' && KR && KR.star) L.innerHTML = '<span><i style="background:' + STAR.live + ';box-shadow:0 0 6px ' + STAR.glow + '"></i>живые сегодня</span><span><i style="background:' + STAR.dead + '"></i>умершие</span>' +
+    var L = $('#legend'), swl = '<i style="background:' + LINEC[1] + ';box-shadow:inset 0 0 0 2px ' + LINEC[0] + '"></i>', dot = '<span><i class="is-dot" style="background:' + T.live + '"></i>живые</span>';
+    if (mode === 'lenta') L.innerHTML = (LMEC >= 0 ? '<span>' + swl + (VW <= 760 ? 'ваша линия' : 'ваша линия до родоначальника') + '</span>' : '') + dot +
+      (NODES.some(function (n) { return STEP[n.id]; }) ? '<span><i style="background:' + STEPC + '"></i>пасынок, не по крови</span>' : '');
+    else if (mode === 'path') L.innerHTML = (Object.keys(LINE).length ? '<span>' + swl + 'ваша линия</span>' : '') + dot;
+    else if (mode === 'krug' && KR && KR.star) L.innerHTML = '<span><i style="background:' + STAR.live + ';box-shadow:0 0 6px ' + STAR.glow + '"></i>живые сегодня</span><span><i style="background:' + STAR.dead + '"></i>умершие</span>' +
       (ME.person && KR.nodes.some(function (n) { return n.id === ME.person; }) ? '<span><i style="background:#fff;box-shadow:inset 0 0 0 1px #9aa5b1"></i>вы и ваша линия</span>' : '') + (Object.keys(STEP).length ? '<span><i style="background:' + STEPC + '"></i>пасынок, не по крови</span>' : '');
     else if (mode === 'krug') L.innerHTML = krMode === 'down' ? '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 33%,' + PAL[1] + ' 33% 66%,' + PAL[2] + ' 66%)"></i>цвет — своя ветвь рода</span><span><i style="background:transparent;box-shadow:inset 0 0 0 2px ' + T.sel + '"></i>ваши прямые предки</span>' : '<span><i style="background:linear-gradient(90deg,' + PAL[0] + ' 0 50%,' + PAL[1] + ' 50%)"></i>по отцу</span><span><i style="background:linear-gradient(90deg,' + PAL[2] + ' 0 50%,' + PAL[3] + ' 50%)"></i>по матери</span>';
     else if (BU && BU.list) {
@@ -1460,9 +1762,10 @@
   }
   $('#v-rodstvo').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) openCard(+b.getAttribute('data-open')); });
   function showPath(path) {
+    if (mode === 'lenta' && app.getAttribute('data-view') === 'drevo') LCAM = { x: cam.x, y: cam.y, s: cam.s };
     PATH = path; PATH0 = focus || path[0]; BRV = null;
     setView('drevo', true); closeCard(true);
-    layoutPath(path); fitAll(); hash();
+    layoutPath(path); fitAll(null, VW <= 760 ? .56 : .62); hash();
   }
   /* ---------- ваши ветви: братья и сёстры ваших предков и их потомки, от ближних к дальним ---------- */
   var DEGP = ['', 'двоюродные', 'троюродные', 'четвероюродные', 'пятиюродные', 'шестиюродные', 'семиюродные', 'восьмиюродные', 'девятиюродные', 'десятиюродные'];
@@ -1505,6 +1808,7 @@
     var line = chain(A, k);
     exU = {}; exD = {}; ALL = false;
     [s2].concat(descOf(s2, 1), line).forEach(function (x) { exD[x] = 1; });
+    if (mode === 'lenta' && app.getAttribute('data-view') === 'drevo') LCAM = { x: cam.x, y: cam.y, s: cam.s };
     closeCard(true); setView('drevo', true);
     focus = k; PATH = line; BRV = { s: s2, k: k };
     layoutTree(); NODES.forEach(function (n) { n.x = n.tx; n.y = n.ty; }); fitAll(900, .05); hash();
@@ -1557,7 +1861,8 @@
         (ds.length ? '<p>' + (p.x === 'f' ? 'Её' : 'Его') + ' потомков в древе: ' + num(ds.length) + (lv ? ', из них живых ' + num(lv) : '') + '.</p>' : '') + '</div>';
     });
     if (k) h += '<p class="rk-kinme"><span>' + esc(k) + '</span>' + (id !== ME.person ? '<button type="button" id="card-path">Показать путь</button>' : '') + '</p>';
-    h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">В центр древа</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
+    var inL = mode === 'lenta' && app.getAttribute('data-view') === 'drevo';
+    h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">' + (inL ? 'Древо вокруг человека' : 'В центр древа') + '</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
       '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button>' +
       (ALSO[id] || []).map(function (a, i) { return '<button type="button" class="rk-btn is-line" data-also="' + i + '">' + ic('i-swap') + 'Открыть ' + esc(a.name.replace(/^Род\s+/i, 'у ')) + '</button>'; }).join('') + (CANED() ? '<button type="button" class="rk-btn is-line" id="card-edit">' + ic('i-pen') + 'Изменить сведения</button><button type="button" class="rk-btn is-line" id="card-add">' + ic('i-plus') + 'Добавить родственника</button>' : '') + '</div>';
     if (p.ab) h += '<div class="rk-about"><h3>Пояснение хранителя</h3><p>' + esc(p.ab) + '</p></div>';
@@ -1604,7 +1909,7 @@
     if (kbd) $('h2', card).focus({ preventScroll: true });
     if (talk) talkLoad(id); else TALK = { id: 0, items: [] };
     $('#card-x').addEventListener('click', function () { closeCard(); });
-    $('#card-focus').addEventListener('click', function () { if (VW <= 760) closeCard(true); focusOn(id); });
+    $('#card-focus').addEventListener('click', function () { if (VW <= 760) closeCard(true); if (inL) setTV('tree', id); else focusOn(id); });
     var ck = $('#card-krug'); if (ck) ck.addEventListener('click', function () { if (VW <= 760) closeCard(true); krMode = 'down'; reroot(id); });
     $('#card-kin').addEventListener('click', function () { kinWith(ME.person || id, ME.person && ME.person !== id ? id : 0); });
     var cp = $('#card-path'); if (cp) cp.addEventListener('click', function () { var r = rel(ME.person, id); if (r) showPath(r.path); });
@@ -1615,7 +1920,9 @@
     var v = app.getAttribute('data-view');
     if (v === 'drevo' || v === 'krug') {
       var n = NK[String(id)];
-      if (n && mode !== 'krug') fly({ x: n.tx, y: n.ty + CH / 2 + (VW <= 760 ? VH * .28 / cam.s : 0), s: Math.max(cam.s, .7) }, 600);
+      if (mode === 'lenta') lentaGo(id, 600, true);
+      else if (mode === 'path') fly({}, 350);
+      else if (n && mode !== 'krug') fly({ x: n.tx, y: n.ty + CH / 2 + (VW <= 760 ? VH * .28 / cam.s : 0), s: Math.max(cam.s, .7) }, 600);
       else if (was) fly({}, 350); else kick();
     }
     if (v === 'spisok') listPaint();
@@ -2431,7 +2738,7 @@
     if (SKIPPOP) { SKIPPOP--; return; }
     if (!ME) return;
     var st = e.state || {}, z = $('.rk-zoom'); if (z) z.click();
-    if (location.hash !== HASH) { NOPUSH = true; closeCard(true, true); fpOpen(false, true); route(); NOPUSH = false; }
+    if (location.hash !== HASH) { NOPUSH = true; closeCard(true, true); fpOpen(false, true); route(true); NOPUSH = false; }
     if (st.l === 'card' && P[st.id]) openCard(st.id, true); else closeCard(false, true);
     if (st.l !== 'fp') fpOpen(false, true);
   });
@@ -2443,6 +2750,7 @@
   function setView(v, quiet) {
     var was = app.getAttribute('data-view');
     if (was === 'drevo' && v !== 'drevo' && mode === 'tree') TREECAM = { f: focus, all: ALL, x: cam.x, y: cam.y, s: cam.s };
+    if (was === 'drevo' && v !== 'drevo' && mode === 'lenta') LCAM = { x: cam.x, y: cam.y, s: cam.s };
     app.setAttribute('data-view', v);
     $$('.rk-tabs [data-view]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
     $('#v-cv').hidden = !(v === 'drevo' || v === 'krug');
@@ -2455,7 +2763,8 @@
     tip.hidden = true;
     if (v === 'drevo' || v === 'krug') { resize(); }
     if (quiet) return;
-    if (v === 'drevo') {
+    if (v === 'drevo' && lentaOn() && !(BRV && BRV.k === focus)) { PATH = null; BRV = null; layoutLenta(); lentaCam(0); }
+    else if (v === 'drevo') {
       PATH = BRV && BRV.k === focus ? PATH : null; layoutTree(); NODES.forEach(function (n) { n.x = n.tx; n.y = n.ty; });
       /* вернулись на вкладку — древо там же, где его оставили */
       if (was !== 'drevo' && TREECAM && TREECAM.f === focus && TREECAM.all === ALL) { anim = null; cam.x = TREECAM.x; cam.y = TREECAM.y; cam.s = TREECAM.s; cam.o = side(); kick(); }
@@ -2471,13 +2780,13 @@
   $('.rk-tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-view]'); if (b) setView(b.getAttribute('data-view')); });
   function hash() {
     var v = app.getAttribute('data-view'), h = '#' + v;
-    if (v === 'drevo') h += mode === 'path' && PATH ? '/put/' + PATH[0] + '/' + PATH[PATH.length - 1] : '/' + focus;
+    if (v === 'drevo') h += mode === 'path' && PATH ? '/put/' + PATH[0] + '/' + PATH[PATH.length - 1] : mode === 'lenta' ? '/vse' : '/' + focus;
     else if (v === 'krug') h += '/' + krMode + '/' + krRoot;
     else if (v === 'rodstvo' && KA && KB) h += '/' + KA + '/' + KB;
     HASH = h;
     if (location.hash !== h) { if (NOPUSH) history.replaceState(history.state, '', h); else history.pushState(null, '', h); }
   }
-  function route() {
+  function route(fromPop) {
     var m = location.hash.slice(1).split('/'), v = m[0];
     if (v === 'krug' && P[+m[2]]) { krMode = m[1] === 'up' ? 'up' : m[1] === 'down' ? 'down' : 'star'; krRoot = +m[2]; setView('krug'); return; }
     if (v === 'rodstvo') { KA = P[+m[1]] ? +m[1] : 0; KB = P[+m[2]] ? +m[2] : 0; setView('rodstvo'); return; }
@@ -2485,7 +2794,12 @@
     if (v === 'beseda' && WHO && WHO.chat) { setView('beseda'); return; }
     if (v === 'rodnye' && ME.role === 'keeper') { setView('rodnye'); return; }
     if (v === 'drevo' && m[1] === 'put' && P[+m[2]] && P[+m[3]]) { var r = rel(+m[2], +m[3]); if (r) { focus = +m[2]; setView('drevo', true); showPath(r.path); return; } }
-    if (v === 'drevo' && P[+m[1]]) focus = +m[1];
+    if (v === 'drevo' && m[1] === 'vse' && CLAN) { TV = 'lenta'; setView('drevo'); if (P[+m[2]]) lentaGo(+m[2], 0); return; }
+    if (v === 'drevo' && P[+m[1]]) {
+      focus = +m[1];
+      if (fromPop && CLAN) TV = 'tree';   /* «назад» на древо вокруг человека */
+      else if (lentaOn()) { setView('drevo'); lentaGo(focus, 0); return; }   /* старая ссылка на человека: лента сразу на нём */
+    }
     setView('drevo');
   }
 
@@ -2506,7 +2820,7 @@
   $('#to-rodnye').addEventListener('click', function () { setView('rodnye'); });
   $('#home').addEventListener('click', function (e) {
     e.preventDefault(); if (!ME) return;
-    closeCard(true); ALL = false; exU = {}; exD = {}; TREECAM = null; BRV = null; focus = START; setView('drevo');
+    closeCard(true); ALL = false; exU = {}; exD = {}; TREECAM = null; LCAM = null; BRV = null; focus = START; setView('drevo');
   });
   if (!app.requestFullscreen) $('[data-cv="full"]').hidden = true;   /* iPhone не умеет «во весь экран» для страницы */
   function theme(on) { d.body.classList.toggle('is-light', on); T = on ? TONE.light : TONE.dark; d.querySelector('meta[name="theme-color"]').content = on ? TONE.light.bg : TONE.dark.bg; legend(); kick(); }
