@@ -28,19 +28,36 @@
   var CLAN = null, KOL = {}, BLOOD = {};   /* кабинет рода: родоначальник, колено от него, кровные потомки */
   var STEP = {};   /* неродные связи: STEP[ребёнок][родитель] = { k: 'step', note: пояснение } — пасынок и отчим, падчерица и мачеха */
 
+  /* роды с открытой страницей заявки: адрес istokfamily.com/rod/<slug> (копии страницы кладёт sborka/sobrat.js), номер рода в базе
+     и схема древа для страницы заявки. Новый род: строка здесь, адрес в sobrat.js, картинка в img/rod/ */
+  var CLANS = {
+    barabanshchikovy: { id: 1, pic: '/img/rod/rod-drevo-barabanshchikovy.webp' },
+    polovodovy: { id: 2, pic: '/img/rod/rod-drevo-polovodovy.webp' }
+  };
+  function slugOf(id) { for (var s in CLANS) if (CLANS[s].id === id) return s; return null; }
+  var HASHKEY = false;   /* ключ пришёл в самой ссылке (#k=…): открываем его, какой бы род ни был в адресе */
   function getKey() {
     var m = location.hash.match(/(?:^#|&)k=([A-Za-z0-9_-]{20,})/);
-    if (m) { lsSet(CFG.key, m[1]); history.replaceState(null, '', location.pathname + location.search); return m[1]; }
+    if (m) { HASHKEY = true; lsSet(CFG.key, m[1]); history.replaceState(null, '', location.pathname + location.search); return m[1]; }
     return lsGet(CFG.key);
   }
   /* ms — сколько ждать ответа: при плохой связи запрос не должен висеть бесконечно */
   /* все кабинеты, в которые входили в этом браузере: заявка или вторая ссылка не должны «выкидывать» из прежнего кабинета */
   var KS = 'istok-rod-keys';
   function keysGet() { try { var a = JSON.parse(lsGet(KS) || '[]'); return Array.isArray(a) ? a.filter(function (x) { return x && x.k; }) : []; } catch (e) { return []; } }
-  function keysPut(k, t) {
+  /* s — адрес рода (slug): по нему страница рода сама находит свой ключ, если в браузере их несколько */
+  function keysPut(k, t, s) {
     if (!k) return;
-    var a = keysGet().filter(function (x) { return x.k !== k; });
-    a.unshift({ k: k, t: t || 'Родовой кабинет' }); lsSet(KS, JSON.stringify(a.slice(0, 6)));
+    var all = keysGet(), old = all.filter(function (x) { return x.k === k; })[0], a = all.filter(function (x) { return x.k !== k; });
+    a.unshift({ k: k, t: t || 'Родовой кабинет', s: s || (old && old.s) || null }); lsSet(KS, JSON.stringify(a.slice(0, 6)));
+  }
+  /* открыли страницу рода (istokfamily.com/rod/polovodovy): свой ключ этого рода, если он есть в браузере;
+     ключ другого рода не открываем — покажем заявку этого рода, а прежний кабинет будет кнопкой «Вы уже входили» */
+  function pickKey(k) {
+    if (!ASKR || HASHKEY) return k;
+    var a = keysGet(), mine = a.filter(function (x) { return x.s === ASKR; })[0], cur = a.filter(function (x) { return x.k === k; })[0];
+    if (mine) { if (mine.k !== k) lsSet(CFG.key, mine.k); return mine.k; }
+    return k && cur && cur.s && cur.s !== ASKR ? '' : k;
   }
   function keysDrop(k) { lsSet(KS, JSON.stringify(keysGet().filter(function (x) { return x.k !== k; }))); }
   function savedBlock() {
@@ -1091,7 +1108,8 @@
       var g = groups[s] || (groups[s] = { s: s, n: 0, top: +k });
       g.n++; if (A[k].n > A[g.top].n) g.top = +k;
     });
-    var MAIN = ['Барабанщиков', 'Тупиков', 'Колмогоров'];
+    var MAIN = ['Барабанщиков', 'Тупиков', 'Колмогоров'], own = CLAN ? CLAN.name.replace(/^Род\s+/i, '').replace(/ых$/, '') : '';
+    if (own) MAIN = [own].concat(MAIN.filter(function (s) { return s !== own; }));
     CHIPS = Object.keys(groups).map(function (s) { return groups[s]; }).sort(function (a, b) {
       var ia = MAIN.indexOf(a.s), ib = MAIN.indexOf(b.s); if (ia >= 0 || ib >= 0) return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); return b.n - a.n;
     }).slice(0, 8).map(function (g) { return { label: /(ов|ев|ин|ын)$/.test(g.s) ? g.s + 'ы' : g.s, id: g.top }; });
@@ -2500,7 +2518,7 @@
   /* ---------- открытая страница: заявка на вход ----------
      Без ключа видно только название рода, сколько в нём людей и форма заявки. Заявка создаёт закрытого участника, его ключ сразу
      остаётся в этом браузере: когда хранитель нажмёт «Пустить», та же страница откроет древо сама. */
-  var PUB = null, ASKR = (location.search.match(/[?&]r=([a-z0-9-]+)/) || [])[1] || null, YM = 114898583, POLL = 0;
+  var PUB = null, ASKR = (location.search.match(/[?&]r=([a-z0-9-]+)/) || location.pathname.match(/\/rod\/([a-z0-9-]+)\/?$/) || [])[1] || null, YM = 114898583, POLL = 0;
   /* Яндекс Метрика — только здесь, на странице без ключа: без Вебвизора и карты кликов; в кабинете с древом её нет */
   function ymLoad() {
     if (W.ym) return;
@@ -2518,6 +2536,9 @@
   }
   function ymMark(what) { if (W.ym) W.ym(YM, 'params', { rod: what }); }
   function fam() { return PUB ? PUB.name.replace(/^Род\s+/i, '') : ''; }
+  /* родоначальник: «Андрей?» в древе — имя под вопросом (ранние колена не подтверждены документами) */
+  function rootName() { return PUB && PUB.root ? PUB.root.replace(/\?/g, '').replace(/\s+/g, ' ').trim() : ''; }
+  function rootGuess() { return !!(PUB && PUB.root && /\?/.test(PUB.root)); }
   function landing(why) {
     ymLoad();
     api('/rest/v1/rpc/rod_pub', { r: ASKR, s: SRC, v: vid() }, 20000).then(function (p) {
@@ -2527,7 +2548,7 @@
       var n = PUB.n, g = PUB.gen;
       $('#gate-h').textContent = PUB.name;
       $('#gate-lead').innerHTML = '<p>Общее древо для представителей и потомков рода ' + esc(fam()) + ': ' + num(n) + ' ' + plural(n, 'человек', 'человека', 'человек') + (g ? ' в ' + g + ' ' + plural(g, 'поколении', 'поколениях', 'поколениях') : '') + '.' +
-        (PUB.root ? ' Родоначальник — ' + esc(PUB.root) + (PUB.y0 ? ', самая ранняя дата в древе — ' + PUB.y0 + ' год' : '') + '.' : '') + (PUB.keeper ? ' Древо ведёт ' + esc(PUB.keeper) + '.' : '') + '</p>' +
+        (PUB.root ? ' Родоначальник — ' + (rootGuess() ? 'предположительно ' : '') + esc(rootName()) + (PUB.y0 ? ', самая ранняя дата в древе — ' + PUB.y0 + ' год' : '') + '.' : '') + (PUB.keeper ? ' Древо ведёт ' + esc(PUB.keeper) + '.' : '') + '</p>' +
         gatePic() +
         '<p>Кабинет закрытый: в нём есть живые родные. Чтобы войти, оставьте заявку. Хранитель проверит, кем вы приходитесь роду, и откроет доступ.</p>';
       savedBlock(); askForm(); faq();
@@ -2538,11 +2559,10 @@
     });
   }
   /* схема древа рода на странице заявки: без имён, только родоначальник; живые — огоньки (та же картинка, что в посте) */
-  var GPIC = { barabanshchikovy: '/img/rod/rod-drevo-barabanshchikovy.webp' };
   function gatePic() {
-    var src = PUB && GPIC[PUB.slug]; if (!src) return '';
+    var src = PUB && CLANS[PUB.slug] && CLANS[PUB.slug].pic; if (!src) return '';
     return '<figure class="rk-gate-pic"><img src="' + src + '" width="1040" height="1040" decoding="async" alt="Схема древа рода: в центре родоначальник, вокруг потомки по годам рождения, живые отмечены огоньками">' +
-      '<figcaption><b>Так выглядит древо рода.</b> В центре ' + esc(PUB.root || 'родоначальник') + ', чем дальше от центра, тем позже родился человек. Огоньки — родные, которые живы сегодня.</figcaption></figure>' +
+      '<figcaption><b>Так выглядит древо рода.</b> В центре ' + esc(rootName() || 'родоначальник') + ', чем дальше от центра, тем позже родился человек. Огоньки — родные, которые живы сегодня.</figcaption></figure>' +
       '<ul class="rk-gate-feat"><li>Всё древо рода с фотографиями: можно приближать, искать по имени и году.</li><li>Кем вам приходится любой человек: словом и путём по древу.</li><li>Беседа рода и воспоминания о предках.</li></ul>';
   }
   function askForm() {
@@ -2570,7 +2590,7 @@
       if (!$('#a-c1').checked || !$('#a-c2').checked) return bad('Отметьте обе галочки: без них войти в кабинет нельзя.', $('#a-c1').checked ? $('#a-c2') : $('#a-c1'));
       go.disabled = true; go.textContent = 'Отправляю…';
       api('/rest/v1/rpc/rod_ask', { r: PUB.slug, nm: nm, who: who, cont: $('#a-cont').value, ok: true, hp: $('#a-hp').value, s: SRC }, 30000).then(function (r) {
-        KEY = r.key; lsSet(CFG.key, KEY); keysPut(KEY, 'Заявка: ' + nm + ' (ждёт проверки)'); ymMark('ask');
+        KEY = r.key; lsSet(CFG.key, KEY); keysPut(KEY, 'Заявка: ' + nm + ' (ждёт проверки)', PUB.slug); ymMark('ask');
         pending({ state: 'pending', name: nm, asked: new Date().toISOString(), clan: PUB.name }, true);
       }).catch(function (x) {
         go.disabled = false; go.textContent = 'Отправить заявку'; mk('fail');
@@ -2648,13 +2668,16 @@
   $('#gate-in').addEventListener('input', function () { $('#gate-err').hidden = true; });
   function boot() {
     theme(lsGet(CFG.light) !== '0');
-    KEY = getKey();
+    KEY = pickKey(getKey());
     if (!KEY) { landing(); return; }
     var slow = setTimeout(function () { var p = $('#load p'); if (p) p.textContent = 'Открываю древо… При медленном интернете это может занять до минуты.'; }, 7000);
     var whoP = api('/rest/v1/rpc/rod_whoami', { k: KEY }).then(function (w) { WHO = w; }).catch(function () { WHO = null; });
     api('/rest/v1/rpc/rod_data', { k: KEY }, 90000).then(function (j) {
       clearTimeout(slow);
       build(j);
+      /* старая запись без адреса рода: ключ оказался от другого рода — запомнить его род и показать заявку этого */
+      var cs = CLAN ? slugOf(CLAN.id) : null;
+      if (ASKR && !HASHKEY && cs && cs !== ASKR) { keysPut(KEY, CLAN.name + ' — ' + ME.name, cs); var o = new Error('other'); o.other = true; throw o; }
       api('/rest/v1/rpc/rod_seen', { k: KEY }).catch(function () {});
       var ids = Object.keys(DOCS).map(Number);
       return (ids.length ? api('/functions/v1/rod-foto', { k: KEY, ids: ids }).then(function (r) { URLS = r.urls || {}; }).catch(function () { URLS = {}; }) : Promise.resolve())
@@ -2662,7 +2685,7 @@
         .then(function () { return d.fonts && d.fonts.ready ? Promise.race([d.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]) : null; });
     }).then(function () {
       $('#me-name').textContent = ME.name;
-      keysPut(KEY, (CLAN ? CLAN.name : 'Весь архив') + ' — ' + ME.name + ', ' + ({ keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' }[ME.role] || ''));
+      keysPut(KEY, (CLAN ? CLAN.name : 'Весь архив') + ' — ' + ME.name + ', ' + ({ keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' }[ME.role] || ''), CLAN ? slugOf(CLAN.id) : null);
       $('#me-role').textContent = { keeper: 'хранитель', editor: 'редактор', member: 'участник', guest: 'гость' }[ME.role] || '';
       var myP = ME.person && P[ME.person] ? ME.person : 0;
       START = focus = myP && ME.role !== 'keeper' ? myP : CLAN ? CLAN.root : myP || IDS[0];
@@ -2695,6 +2718,7 @@
       if (WHO && ME.role !== 'keeper' && (!WHO.agreed || (!ME.person && !lsGet(NOSELF + WHO.id)))) hello();
     }).catch(function (e) {
       clearTimeout(slow);
+      if (e && e.other) { KEY = ''; landing(); return; }
       if (e.code === '28000' || e.status === 401 || e.status === 403) {
         /* ключ не пускает: заявка ждёт проверки, отклонена или доступ закрыт */
         api('/rest/v1/rpc/rod_state', { k: KEY }, 20000).then(function (s) {
