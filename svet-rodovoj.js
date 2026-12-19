@@ -1558,7 +1558,8 @@
     });
     if (k) h += '<p class="rk-kinme"><span>' + esc(k) + '</span>' + (id !== ME.person ? '<button type="button" id="card-path">Показать путь</button>' : '') + '</p>';
     h += '<div class="rk-act"><button type="button" class="rk-btn" id="card-focus">В центр древа</button>' + ((KI[id] || []).length ? '<button type="button" class="rk-btn is-line" id="card-krug">Круг потомков</button>' : '') +
-      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button>' + (CANED() ? '<button type="button" class="rk-btn is-line" id="card-edit">' + ic('i-pen') + 'Изменить сведения</button><button type="button" class="rk-btn is-line" id="card-add">' + ic('i-plus') + 'Добавить родственника</button>' : '') + '</div>';
+      '<button type="button" class="rk-btn is-line" id="card-kin">Кем приходится…</button>' +
+      (ALSO[id] || []).map(function (a, i) { return '<button type="button" class="rk-btn is-line" data-also="' + i + '">' + ic('i-swap') + 'Открыть ' + esc(a.name.replace(/^Род\s+/i, 'у ')) + '</button>'; }).join('') + (CANED() ? '<button type="button" class="rk-btn is-line" id="card-edit">' + ic('i-pen') + 'Изменить сведения</button><button type="button" class="rk-btn is-line" id="card-add">' + ic('i-plus') + 'Добавить родственника</button>' : '') + '</div>';
     if (p.ab) h += '<div class="rk-about"><h3>Пояснение хранителя</h3><p>' + esc(p.ab) + '</p></div>';
     if (pa.length) h += '<div class="rk-sec"><h3>Родители</h3><ul class="rk-rel">' + pa.map(function (x) { return lnk(x, isStep(id, x) ? stepTag(stepWord(id, x).par) : ''); }).join('') + '</ul></div>';
     var mates = fams.filter(function (f) { return f.m; });
@@ -1609,6 +1610,7 @@
     var cp = $('#card-path'); if (cp) cp.addEventListener('click', function () { var r = rel(ME.person, id); if (r) showPath(r.path); });
     var ce = $('#card-edit'); if (ce) ce.addEventListener('click', function () { editCard(id); });
     var ca = $('#card-add'); if (ca) ca.addEventListener('click', function () { addCard(id); });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-also]'), function (b) { b.addEventListener('click', function () { var a = ALSO[id][+b.getAttribute('data-also')]; b.textContent = 'Открываю…'; clanGo(a.x, id, 'Открыт ' + a.name.charAt(0).toLowerCase() + a.name.slice(1) + '.'); }); });
     var fi = $('#ph-in'); if (fi) fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; fi.value = ''; if (f) phUp(id, f, PHMAIN); });
     var v = app.getAttribute('data-view');
     if (v === 'drevo' || v === 'krug') {
@@ -2634,6 +2636,65 @@
     var b = e.target.closest('[data-k]'); if (!b) return;
     clearInterval(POLL); lsSet(CFG.key, b.getAttribute('data-k')); location.reload();
   });
+  /* ---------- другие роды в этом браузере: переключатель в шапке и «Открыть у …» в карточке ---------- */
+  var ALSO = {};   /* человек → роды, где он тоже есть и куда в этом браузере уже входили */
+  function clansHere() { return keysGet().filter(function (x) { return !/^Заявка:/.test(x.t); }); }
+  /* адрес кабинета рода: на сайте /rod/<slug>/, в предпросмотре ?r=<slug> */
+  function clanUrl(s) {
+    var path = location.pathname, q = location.search.replace(/([?&])r=[a-z0-9-]+&?/, '$1').replace(/[?&]$/, ''), re = /\/rod(\/[a-z0-9-]+)?\/?$/;
+    if (re.test(path)) path = path.replace(re, '/rod/' + (s ? s + '/' : ''));
+    else if (s) q += (q ? '&' : '?') + 'r=' + s;
+    return path + q;
+  }
+  function clanGo(x, id, say) {
+    lsSet(CFG.key, x.k); if (id) after(id, say);
+    var u = clanUrl(x.s), h = id ? '#drevo/' + id : '';
+    if (u === location.pathname + location.search) { history.replaceState(null, '', u + h); location.reload(); }
+    else location.href = u + h;
+  }
+  function clanBar() {
+    var a = clansHere(), on = a.length > 1;
+    $('#clan-btn').hidden = $('#clan-ico').hidden = !on;
+    $('#brand-w').classList.toggle('has-clan', on); app.classList.toggle('has-clans', on);
+    if (on) $('#clan-name').textContent = CLAN ? CLAN.name : 'Весь архив';
+  }
+  function clanMenu(on) {
+    var m = $('#clan-menu'), a = clansHere();
+    if (on) {
+      m.innerHTML = '<p>Роды, в которые вы входили в этом браузере</p>' + a.map(function (x, i) {
+        var t = x.t.split(' — '), cur = x.k === KEY;
+        return '<button type="button" role="menuitemradio" aria-checked="' + cur + '" data-i="' + i + '">' + ic('i-check') + '<b>' + esc(t[0]) + '</b>' + (t[1] ? '<span>' + esc(t[1]) + '</span>' : '') + '</button>';
+      }).join('');
+      m.hidden = false;
+      var f = $('[aria-checked="true"]', m) || $('button', m); if (f) f.focus();
+    } else m.hidden = true;
+    $('#clan-btn').setAttribute('aria-expanded', on ? 'true' : 'false'); $('#clan-ico').setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  ['#clan-btn', '#clan-ico'].forEach(function (s) { $(s).addEventListener('click', function (e) { e.stopPropagation(); clanMenu($('#clan-menu').hidden); }); });
+  $('#clan-menu').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-i]'); if (!b) return;
+    var x = clansHere()[+b.getAttribute('data-i')];
+    if (!x || x.k === KEY) { clanMenu(false); return; }
+    var sp = b.querySelector('span'); if (sp) sp.textContent = 'Открываю…';
+    clanGo(x);
+  });
+  $('#clan-menu').addEventListener('keydown', function (e) {
+    var bs = Array.prototype.slice.call(this.querySelectorAll('button')), i = bs.indexOf(d.activeElement);
+    if (e.key === 'Escape') { clanMenu(false); $(VW <= 760 ? '#clan-ico' : '#clan-btn').focus(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus(); }
+  });
+  d.addEventListener('click', function (e) { if (!$('#clan-menu').hidden && !e.target.closest('#clan-menu')) clanMenu(false); });
+  /* люди этого рода, которые есть и в другом роду с ключом в этом браузере */
+  function alsoLoad() {
+    var mine = CLAN ? slugOf(CLAN.id) : null, other = clansHere().filter(function (x) { return x.s && x.s !== mine; });
+    if (!CLAN || !other.length) return;
+    api('/rest/v1/rpc/rod_also', { k: KEY }, 20000).then(function (r) {
+      (r || []).forEach(function (a) {
+        var x = other.filter(function (o) { return o.s === a[1]; })[0]; if (!x) return;
+        (ALSO[a[0]] || (ALSO[a[0]] = [])).push({ x: x, name: a[2] });
+      });
+    }).catch(function () {});
+  }
   function deniedWhy(st) {
     return st === 'declined' ? 'Хранитель не подтвердил вашу заявку. Если это ошибка, оставьте новую и подробнее напишите, через кого вы из рода.' :
       st === 'closed' ? 'Доступ по этой ссылке закрыт. Если это ошибка, напишите хранителю.' : 'Эта ссылка больше не действует. Откройте новую ссылку или оставьте заявку.';
@@ -2690,6 +2751,7 @@
       var myP = ME.person && P[ME.person] ? ME.person : 0;
       START = focus = myP && ME.role !== 'keeper' ? myP : CLAN ? CLAN.root : myP || IDS[0];
       if (W.innerWidth <= 760) $('#q').placeholder = 'Найти человека';
+      clanBar(); alsoLoad();
       if (CLAN) { $('.rk-brand span').textContent = CLAN.name.charAt(0).toLowerCase() + CLAN.name.slice(1); d.title = CLAN.name + ' — родовой кабинет'; app.classList.add('is-clan'); }
       hitsBox($('#q'), $('#q-hits'), function (id) {
         var v = app.getAttribute('data-view');
