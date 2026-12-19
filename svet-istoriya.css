@@ -1,0 +1,94 @@
+/* «Истории из архива»: страница одной истории (svet-istoriya.html) и оглавление (svet-iz-arhiva.html).
+   Тёмный «ящик» с листом под лампой, ниже на бумаге: что это, что написано, что даёт семье, расшифровка. */
+
+/* ---------- первый экран: заголовок и лист ---------- */
+.ist-hero {
+  padding-top: clamp(112px, 12vw, 160px);
+  background:
+    radial-gradient(56% 60% at 50% 70%, rgba(242, 180, 94, .16), rgba(242, 180, 94, .04) 55%, transparent 78%),
+    var(--night);
+}
+.ist-top { display: grid; justify-items: start; }
+.ist-top .lead { margin-top: 22px; }
+.ist-h1 { max-width: 16em; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-bottom: 26px; font: 400 14.5px/1.4 var(--sans); color: var(--text-2); }
+.crumbs a { color: var(--text-2); text-decoration: none; border-bottom: 1px solid var(--line-d); }
+.crumbs a:hover { color: var(--lamp-hot); border-bottom-color: var(--lamp); }
+
+.ist-doc { margin-top: clamp(40px, 6vw, 72px); }
+.ist-fig { display: grid; justify-items: center; gap: 0; }
+.ist-fig .leaf { position: relative; display: inline-block; max-width: 100%; }
+.ist-fig .leaf img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: min(80vh, 880px); aspect-ratio: auto; object-fit: contain;
+  transform: rotate(-.8deg); box-shadow: 0 40px 70px -34px rgba(0, 0, 0, .95);
+  transition: transform .5s var(--ease);
+}
+.ist-fig .leaf:hover img, .ist-fig .leaf:focus-visible img { transform: rotate(0) translateY(-4px); }
+.ist-fig .ist-zoom {
+  position: absolute; right: 14px; top: 14px; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border-radius: 999px; background: rgba(18, 14, 10, .86); color: var(--text); font: 500 14px/1 var(--sans);
+}
+.ist-fig .ist-zoom .ico { width: 17px; height: 17px; color: var(--lamp); }
+.ist-fig figcaption { max-width: 62ch; margin-top: 26px; text-align: center; font: 400 15px/1.5 var(--sans); color: var(--text-2); }
+.ist-fig figcaption b { display: block; margin-bottom: 4px; font: 500 19px/1.3 var(--serif); color: var(--text); }
+
+/* увеличенная строка из подлинника */
+.ist-line { display: grid; justify-items: center; gap: 12px; margin-top: clamp(34px, 5vw, 56px); }
+.ist-line img { width: min(100%, 760px); height: auto; aspect-ratio: auto; transform: rotate(-1deg); box-shadow: 0 18px 32px -12px rgba(0, 0, 0, .85); }
+.ist-line p { max-width: 56ch; text-align: center; font: 400 italic 18px/1.45 var(--serif); color: var(--lamp-hot); }
+.ist-line p small { display: block; margin-top: 4px; font: 400 normal 13px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+
+/* ---------- на бумаге: пояснение ---------- */
+.ist-cols { display: grid; }
+.ist-note { max-width: 72ch; }
+.ist-note dl { margin: 0; }
+.ist-note dt { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line-p2); font: 500 14px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--pencil); }
+.ist-note dt:first-child { margin-top: 0; }
+.ist-note dd { margin: 10px 0 0; font: 400 clamp(18px, 1.5vw, 20px)/1.6 var(--sans); color: var(--ink); text-wrap: pretty; }
+.ist-note dd b { font-weight: 600; }
+.ist-note .vn-leaves { margin: 0 0 clamp(36px, 5vw, 56px); max-width: 640px; }
+.ist-note .vn-leaves .leaf span { color: var(--ink-2); }
+.ist-note .opis-wrap { margin-top: 40px; }
+.ist-note .opis { max-height: 640px; }
+
+/* ---------- призыв ---------- */
+.ist-cta .h2 { max-width: 14em; }
+.ist-cta .lead { margin-top: 22px; }
+.ist-act { display: flex; flex-wrap: wrap; gap: 12px; margin: 34px 0 24px; }
+.ist-act .btn-ghost .ico { width: 20px; height: 20px; color: var(--lamp); }
+.ist-cta .ref a { color: var(--lamp); border-bottom-color: rgba(242, 180, 94, .4); }
+
+/* ---------- другие истории: оглавлением, а не карточками ---------- */
+.ist-list { display: grid; gap: 0; margin-top: clamp(28px, 4vw, 44px); padding: 0; list-style: none; counter-reset: ist; }
+.ist-list li { counter-increment: ist; border-top: 1px solid var(--line-p2); }
+.ist-list li:last-child { border-bottom: 1px solid var(--line-p2); }
+.ist-list a { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); gap: 4px 14px; padding: 16px 0; text-decoration: none; color: var(--ink); }
+.ist-list a::before { content: counter(ist, decimal-leading-zero); grid-row: 1 / span 2; padding-top: 4px; font: 500 14px/1 var(--sans); color: var(--pencil); }
+.ist-list b { font: 400 clamp(20px, 1.8vw, 24px)/1.25 var(--serif); }
+.ist-list span { font: 400 15.5px/1.45 var(--sans); color: var(--ink-2); }
+.ist-list a:hover b { color: var(--pencil); }
+@media (min-width: 900px) {
+  .ist-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+  .ist-list li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line-p2); }
+}
+.ist-all { margin-top: 30px; }
+
+/* ---------- оглавление /iz-arhiva/: листы с подписью, вперемешку по высоте ---------- */
+.ist-cards { display: grid; gap: clamp(44px, 6vw, 72px) clamp(28px, 4vw, 56px); padding: 0; list-style: none; }
+.ist-cards li { display: grid; }
+.ist-cards a { display: grid; gap: 18px; text-decoration: none; color: var(--ink); }
+.ist-cards .pic { display: grid; place-items: center; padding: 18px; background: var(--night-2); border-radius: 4px; }
+.ist-cards img { width: auto; max-width: 100%; height: clamp(220px, 26vw, 320px); object-fit: contain; transform: rotate(-1deg); box-shadow: 0 22px 34px -20px rgba(0, 0, 0, .95); transition: transform .5s var(--ease); }
+.ist-cards li:nth-child(even) img { transform: rotate(.9deg); }
+.ist-cards a:hover img { transform: translateY(-6px) rotate(0); }
+.ist-cards small { font: 500 13px/1.35 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--pencil); }
+.ist-cards b { display: block; font: 400 clamp(23px, 2vw, 28px)/1.2 var(--serif); text-wrap: balance; }
+.ist-cards .sub { font: 400 16px/1.5 var(--sans); color: var(--ink-2); }
+.ist-cards a:hover b { color: var(--pencil); }
+@media (min-width: 700px) { .ist-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ist-cards li:nth-child(even) { margin-top: clamp(40px, 6vw, 90px); } }
+.ist-nda { margin-top: clamp(48px, 6vw, 72px); max-width: 60ch; }
+
+@media (max-width: 699px) {
+  .ist-fig .leaf img { max-height: 70vh; }
+  .ist-fig .ist-zoom { right: 8px; top: 8px; }
+}
