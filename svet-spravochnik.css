@@ -1,0 +1,93 @@
+/* Справочник (/spravochnik/…, /en/guide/…): статья с пометками на полях, как в архивном деле.
+   Первый экран и призыв общие с «Историями из архива» (svet-istoriya.css). */
+
+/* ---------- первый экран: слева вопрос, справа подлинный лист ---------- */
+.sp-hero { padding-bottom: clamp(56px, 7vw, 96px); }
+.sp-fig { margin: clamp(36px, 6vw, 56px) 0 0; }
+.sp-fig .leaf img { max-height: min(58vh, 560px); }
+@media (min-width: 1000px) {
+  .sp-two { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(40px, 5vw, 84px); align-items: center; }
+  .sp-two .sp-fig { margin-top: 0; }
+  .sp-two .ist-h1 { font-size: clamp(44px, 4.5vw, 66px); }
+}
+.sp-fig figcaption b + br { display: none; }
+
+/* ---------- бумага ---------- */
+.sp-sec, .sp-hub { padding-top: clamp(48px, 6vw, 88px); }
+.sp-sec .wrap { --col: 700px; --pole: 260px; }
+.sp-lab { margin: 0; font: 500 14px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--pencil); }
+
+/* ответ сразу, до подробностей */
+.sp-short { max-width: 900px; padding: 26px 0 30px; border-top: 3px double var(--line-p2); border-bottom: 1px solid var(--line-p2); }
+.sp-short p + p { margin-top: 14px; font: 400 clamp(21px, 1.95vw, 27px)/1.42 var(--serif); color: var(--ink); text-wrap: pretty; }
+
+.sp-toc { max-width: 900px; padding: 22px 0 0; }
+.sp-toc p { margin: 0 0 8px; font: 500 14px/1.3 var(--sans); color: var(--ink-2); }
+.sp-toc ol { display: grid; gap: 0 40px; margin: 0; padding: 0; list-style: none; }
+.sp-toc a { display: inline-block; padding: 8px 0; font: 400 16.5px/1.4 var(--sans); color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-p2); text-underline-offset: 5px; }
+.sp-toc a:hover { color: var(--pencil); text-decoration-color: currentColor; }
+@media (min-width: 700px) { .sp-toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.sp-body { max-width: var(--col); margin-top: clamp(44px, 5vw, 68px); }
+.sp-body > * + * { margin-top: 20px; }
+.sp-body h2 { scroll-margin-top: 96px; margin-top: clamp(48px, 5vw, 68px); font: 400 clamp(28px, 2.7vw, 38px)/1.16 var(--serif); color: var(--ink); text-wrap: balance; }
+.sp-body h2:first-child { margin-top: 0; }
+.sp-body h3 { margin-top: 34px; font: 500 clamp(20px, 1.7vw, 23px)/1.3 var(--serif); color: var(--ink); }
+.sp-body p, .sp-body li { font: 400 clamp(17.5px, 1.35vw, 19px)/1.65 var(--sans); color: var(--ink); text-wrap: pretty; }
+.sp-body b { font-weight: 600; }
+.sp-body a, .sp-src a { color: var(--pencil); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sp-body a:hover, .sp-src a:hover { text-decoration-thickness: 2px; }
+.sp-body ul, .sp-body ol { display: grid; gap: 12px; padding: 0; list-style: none; }
+.sp-body li { position: relative; padding-left: 30px; }
+.sp-body ul li::before { content: ""; position: absolute; left: 2px; top: .82em; width: 14px; height: 1px; background: var(--pencil); }
+.sp-body ol { counter-reset: sp; }
+.sp-body ol li { counter-increment: sp; padding-left: 38px; }
+.sp-body ol li::before { content: counter(sp) "."; position: absolute; left: 0; top: .02em; font: 400 italic 22px/1.3 var(--serif); color: var(--pencil); }
+
+/* пометка исследователя на полях: на широком экране справа от абзаца, на узком под ним */
+.sp-pair > * + * { margin-top: 20px; }
+.sp-pole { padding: 4px 0 4px 18px; border-left: 2px solid var(--pencil); font: 400 italic 18px/1.45 var(--serif); color: var(--pencil); }
+@media (min-width: 1120px) {
+  .sp-pair { position: relative; }
+  .sp-pair > .sp-pole { position: absolute; top: 2px; left: calc(100% + 64px); width: var(--pole); margin: 0; }
+}
+
+/* таблица, расчерченная как бланк */
+.sp-tab { overflow-x: auto; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line-p2); }
+.sp-tab table { width: 100%; border-collapse: collapse; }
+.sp-tab th, .sp-tab td { padding: 13px 18px 13px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--line-p2); font: 400 16.5px/1.5 var(--sans); color: var(--ink); }
+.sp-tab tbody th { font: 500 18px/1.4 var(--serif); min-width: 7.5em; }
+.sp-tab thead th { border-top: 0; font: 500 14px/1.35 var(--sans); color: var(--ink-2); }
+.sp-tab td:last-child { padding-right: 0; }
+@media (max-width: 560px) {
+  .sp-tab th, .sp-tab td { padding: 12px 12px 12px 0; font-size: 15px; }
+  .sp-tab tbody th { min-width: 0; font-size: 16px; }
+}
+
+.sp-src { max-width: 700px; margin-top: clamp(48px, 5vw, 64px); padding-top: 20px; border-top: 1px solid var(--line-p2); }
+.sp-src ul { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.sp-src li { font: 400 15.5px/1.5 var(--sans); color: var(--ink-2); overflow-wrap: anywhere; }
+.sp-by { margin-top: 26px; font: 400 15px/1.5 var(--sans); color: var(--ink-2); }
+.sp-faq { scroll-margin-top: 96px; margin-top: clamp(64px, 7vw, 100px); }
+.sp-faq + .faq { margin-top: clamp(24px, 3vw, 36px); max-width: 900px; }
+.sp-sec .faq details, .sp-sec .faq details:first-child, .sp-sec .faq summary i { border-color: var(--line-p2); }
+.sp-sec .faq summary:hover { color: var(--pencil); }
+.sp-sec .faq details[open] summary i { border-color: var(--pencil); color: var(--pencil); }
+.sp-sec .faq .a { color: var(--ink-2); }
+.sp-sec .faq .a b { color: var(--ink); }
+.sp-sec .faq .a a { color: var(--pencil); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ---------- оглавление: опись, а не карточки ---------- */
+.sp-group { padding: clamp(26px, 3vw, 40px) 0 clamp(36px, 5vw, 64px); border-top: 2px solid var(--ink); }
+.sp-gh { font: 400 italic clamp(25px, 2.3vw, 32px)/1.2 var(--serif); color: var(--pencil); }
+.sp-rows { margin: 0; padding: 0; list-style: none; }
+.sp-rows li + li { border-top: 1px solid var(--line-p2); }
+.sp-rows a { display: grid; gap: 6px 40px; padding: 20px 0; text-decoration: none; color: var(--ink); }
+.sp-rows li:first-child a { padding-top: 14px; }
+.sp-rows b { font: 400 clamp(23px, 2vw, 29px)/1.22 var(--serif); text-wrap: balance; }
+.sp-rows span { font: 400 16.5px/1.5 var(--sans); color: var(--ink-2); text-wrap: pretty; }
+.sp-rows a:hover b { color: var(--pencil); }
+@media (min-width: 900px) {
+  .sp-group { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; }
+  .sp-rows a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; }
+}
