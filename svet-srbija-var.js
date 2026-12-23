@@ -22,7 +22,10 @@
   function $(s, r) { return (r || d).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
   function on(el, ev, fn, opt) { if (el) el.addEventListener(ev, fn, opt || false); }
-  function plural(n, one, few, many) { var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
+  /* EN — английская копия скрипта на /en/… (собирает sborka/en.js): «€250» вместо «250 €», два числа вместо трёх */
+  var EN = h.lang === 'en';
+  function eur(n) { return EN ? '€' + n : n + ' €'; }
+  function plural(n, one, few, many) { if (EN) return n === 1 ? one : many; var a = n % 10, b = n % 100; if (a === 1 && b !== 11) return one; if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few; return many; }
   function clean(s, max) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, max || 40); }
 
   /* Яндекс Метрика: шаги к заказу (счётчик вставляет сборка; в черновике молчим) */
@@ -123,11 +126,11 @@
     var r = radio(), k = r.value;
     body.setAttribute('data-pkg', k);
     if (sums) sums.hidden = k !== 'card';
-    var pk = k === 'card' ? 'Подарочная карта на ' + sum + ' € на любое исследование' : r.getAttribute('data-cert');
+    var pk = k === 'card' ? 'Подарочная карта на ' + eur(sum) + ' на любое исследование' : r.getAttribute('data-cert');
     $$('[data-out="pkg"]').forEach(function (el) { el.textContent = pk; });
     $$('[data-out="pkgname"]').forEach(function (el) { el.textContent = r.getAttribute('data-name'); });
     $$('[data-out="sub"]').forEach(function (el) { el.textContent = r.getAttribute('data-sub') || 'История рода'; });
-    $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? sum + ' €' : priceOf(r); });
+    $$('[data-out="price"]').forEach(function (el) { el.textContent = k === 'card' ? eur(sum) : priceOf(r); });
     /* «пример книги» к выбранному пакету; у пакета без примера ссылки нет */
     $$('[data-out="ex"]').forEach(function (a) {
       var ex = r.getAttribute('data-ex');
@@ -277,7 +280,7 @@
   function orderMsg() {
     var r = radio(), k = r.value, f = val('for'), fr = val('from'), fm = famText();
     var ask = !pkgChosen ? 'Подскажите, что лучше выбрать?' :
-      'Интересует ' + (k === 'card' ? 'подарочная карта на ' + sum + ' €' : '«' + r.getAttribute('data-name') + '»') + '. Что нужно, чтобы оформить?';
+      'Интересует ' + (k === 'card' ? 'подарочная карта на ' + eur(sum) : '«' + r.getAttribute('data-name') + '»') + '. Что нужно, чтобы оформить?';
     return 'Здравствуйте! Хочу сертификат «История вашего рода» в подарок' + (f ? ' для ' + f : '') + '.' +
       (fm ? '\nФамилия: ' + fm : '') + (fr ? '\nПодпись: от ' + fr : '') +
       '\n' + ask + tailMsg();

@@ -640,7 +640,9 @@
     radios.forEach(function (r) { on(r, 'change', function () { if (r.checked) set(r.value, true); }); });
     $$('[data-set-cur]').forEach(function (a) { on(a, 'click', function () { set(a.getAttribute('data-set-cur'), true); }); });
     var saved = store('istok_cur');
-    if (saved === 'eur' || saved === 'rub') set(saved);
+    /* английская версия (/en/…): цены только в евро, что бы ни было выбрано на русской */
+    if (h.lang === 'en') set('eur');
+    else if (saved === 'eur' || saved === 'rub') set(saved);
     /* пришёл из сербского канала (бонус ?b= или метка serbia) и сам ещё не выбирал — показываем евро */
     else if (/[?&](b=|utm_source=[^&]*serbia)/i.test(location.search)) set('eur');
   })();
