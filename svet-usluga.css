@@ -195,3 +195,39 @@
 .u-more { margin-top: clamp(32px, 4vw, 52px); }
 .g-paper .go { color: var(--pencil); border-bottom-color: rgba(154, 44, 23, .4); }
 .g-paper .go:hover { color: var(--ink); border-bottom-color: var(--pencil); }
+
+/* ---------- «За границей», 23.12.2026: настоящие дела рядом с расшифровкой ---------- */
+.zg-ex { display: grid; gap: clamp(30px, 4vw, 72px); align-items: center; }
+.zg-ex + .zg-ex { margin-top: clamp(48px, 6vw, 96px); padding-top: clamp(48px, 6vw, 96px); border-top: 1px solid var(--line-p); }
+.zg-leaf { margin: 0; }
+.zg-leaf .leaf { display: block; }
+.zg-leaf img { display: block; width: 100%; height: auto; border-radius: 2px; transform: rotate(-1.1deg); box-shadow: 0 44px 70px -40px rgba(40, 22, 8, .8), 0 8px 22px -12px rgba(40, 22, 8, .55); }
+.zg-ex-r .zg-leaf img { transform: rotate(1.1deg); }
+.zg-say h3 { font: 400 clamp(28px, 3vw, 42px)/1.12 var(--serif); text-wrap: balance; }
+.zg-say > p { margin-top: 12px; font: 400 18px/1.55 var(--sans); color: var(--ink-2); }
+.zg-lines { margin: 22px 0 0; padding: 18px 0 0; list-style: none; border-top: 1.5px solid var(--ink); font: italic 400 clamp(18px, 1.55vw, 22px)/1.62 var(--serif); color: var(--ink); }
+.zg-lines mark { background: none; color: inherit; box-shadow: inset 0 -.12em 0 var(--pencil); }
+.zg-lines .ed { opacity: .65; font-size: .8em; }
+.zg-dl { display: grid; grid-template-columns: minmax(92px, 132px) minmax(0, 1fr); gap: 12px 18px; margin: 22px 0; padding-top: 20px; border-top: 1.5px solid var(--ink); }
+.zg-dl dt { padding-top: 4px; font: 500 12.5px/1.45 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--pencil); }
+.zg-dl dd { margin: 0; font: 400 17.5px/1.55 var(--sans); color: var(--ink); }
+@media (min-width: 900px) {
+  .zg-ex { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .zg-ex-r .zg-leaf { order: 2; }
+}
+.zg-gde { margin-top: clamp(36px, 4vw, 56px); }
+.zg-gde h3 { font: 400 italic 20px/1.3 var(--serif); color: var(--pencil); }
+.zg-gde ul { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 12px 0 0; padding: 0; list-style: none; font: 400 clamp(25px, 3.1vw, 44px)/1.3 var(--serif); color: var(--ink); }
+.zg-gde li:not(:last-child)::after { content: "·"; margin: 0 .42em; color: var(--pencil); }
+.izd-pic { display: block; }
+.izd-pic { justify-self: start; }
+.izd-pic img { display: block; width: 148px; height: 180px; object-fit: cover; object-position: 50% 30%; border-radius: 3px; filter: sepia(.18); }
+@media (min-width: 900px) {
+  .izd.izd-p > li { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); column-gap: 46px; align-items: center; }
+  .izd-p .izd-pic { grid-column: 1; grid-row: 1 / span 2; }
+  .izd-p h3 { grid-column: 2; grid-row: 1 / span 2; }
+  .izd-p p, .izd-p .go { grid-column: 3; }
+  .izd-p p { align-self: end; }
+  .izd-p .go { align-self: start; }
+  .izd-pic img { width: 180px; height: 220px; }
+}

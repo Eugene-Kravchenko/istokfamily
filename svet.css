@@ -1032,6 +1032,8 @@ a.cab-mock:hover { transform: translateY(-6px); }
 .ledger .sum { font: 400 clamp(26px, 2.5vw, 36px)/1 var(--serif); white-space: nowrap; font-variant-numeric: lining-nums; }
 .ledger .sum small { display: block; margin-top: 6px; font: 400 13.5px/1.35 var(--sans); color: var(--ink-2); white-space: normal; }
 .ledger .act .btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
+/* «Судьба предка» — не ступень линейки, а другая задача: стоит отдельно */
+.ledger-cut { margin: clamp(40px, 5vw, 62px) 0 14px; font: 400 italic clamp(21px, 2vw, 27px)/1.25 var(--serif); color: var(--pencil); }
 .price-notes { margin-top: 30px; display: grid; gap: 18px; }
 @media (min-width: 900px) { .price-notes { grid-template-columns: 1.1fr 1fr; gap: 40px; } }
 .anchor { font-size: 18px; line-height: 1.55; }

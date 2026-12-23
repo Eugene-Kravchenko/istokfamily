@@ -19,15 +19,49 @@
 .rz-prose p { font: 400 clamp(18px, 1.45vw, 20px)/1.65 var(--sans); color: var(--ink); }
 .rz-prose a { color: var(--pencil); }
 
-/* ---------- услуги: ситуация крупно, что делаем, цена ---------- */
+/* ---------- услуги: обложка или документ, что входит, цена ---------- */
+.us-list { margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
+.us-list > li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 20px 18px; align-items: start; padding: 30px 0; border-bottom: 1px solid var(--line-p); }
+.us-cover { display: block; text-decoration: none; }
+.us-cover img { display: block; width: 100%; height: auto; border-radius: 2px; transform: rotate(-1.6deg); box-shadow: 0 24px 34px -22px rgba(40, 22, 8, .75), 0 3px 9px -4px rgba(40, 22, 8, .45); transition: transform .4s var(--ease); }
+.us-cover:hover img, .us-cover:focus-visible img { transform: rotate(0) translateY(-3px); }
+.us-cover small { display: block; margin-top: 12px; font: 400 italic 14.5px/1.3 var(--serif); text-align: center; color: var(--ink-2); }
+.us-stack img { box-shadow: 5px -5px 0 -1px #d8c49c, 6px -6px 0 -1px #8d7650, 11px -11px 0 -2px #cbb488, 12px -12px 0 -2px #8d7650, 17px -17px 0 -3px #bfa677, 0 24px 34px -18px rgba(40, 22, 8, .7); }
+.us-doc img { aspect-ratio: 520 / 736; object-fit: cover; object-position: 50% 20%; }
+.us-body h3 { font: 400 clamp(23px, 3vw, 44px)/1.1 var(--serif); color: var(--ink); text-wrap: balance; hyphens: auto; }
+.us-about { margin-top: 10px; max-width: 46ch; font: 400 italic clamp(19px, 1.6vw, 23px)/1.36 var(--serif); color: var(--pencil); text-wrap: pretty; }
+.us-body ul { display: grid; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; max-width: 60ch; font: 400 17px/1.5 var(--sans); color: var(--ink); }
+.us-body li { position: relative; padding-left: 18px; }
+.us-body li::before { content: ""; position: absolute; left: 0; top: .72em; width: 8px; height: 1.5px; background: var(--pencil); }
+.us-body .go { margin-top: 14px; }
+.us-price { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.us-price b { font: 400 clamp(29px, 2.6vw, 37px)/1 var(--serif); font-variant-numeric: lining-nums; white-space: nowrap; color: var(--ink); }
+.us-price small { font: 400 14.5px/1.4 var(--sans); color: var(--ink-2); }
+.us-price .btn { min-height: 46px; padding: 0 18px; font-size: 15px; }
+.us-after { margin-top: 26px; }
+@media (min-width: 1000px) {
+  .us-list > li { grid-template-columns: 176px minmax(0, 1fr) 230px; gap: 0 clamp(32px, 4vw, 60px); padding: 46px 0; }
+  .us-price { grid-column: auto; display: grid; justify-items: end; gap: 8px; text-align: right; }
+  .us-price .btn { margin-top: 10px; }
+}
+/* те же строки на тёмном столе */
+.g-desk .us-list { border-top-color: var(--line-d2); }
+.g-desk .us-list > li { border-bottom-color: var(--line-d2); }
+.g-desk .us-body h3, .g-desk .us-price b { color: var(--text); }
+.g-desk .us-about { color: var(--lamp); }
+.g-desk .us-body ul { color: var(--text); }
+.g-desk .us-body li::before { background: var(--lamp); }
+.g-desk .us-cover small, .g-desk .us-price small { color: var(--text-2); }
+
+/* ---------- прочие услуги: название, что это, цена ---------- */
 .rz-vybor { margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--ink); }
-.rz-vybor > li { display: grid; gap: 14px; padding: clamp(28px, 3.4vw, 46px) 0; border-bottom: 1px solid var(--line-p); }
-.rz-vybor h3 { font: 400 italic clamp(27px, 2.7vw, 39px)/1.15 var(--serif); color: var(--ink); text-wrap: balance; }
+.rz-vybor > li { display: grid; gap: 12px; padding: clamp(24px, 2.8vw, 36px) 0; border-bottom: 1px solid var(--line-p); }
+.rz-vybor h3 { font: 400 clamp(25px, 2.3vw, 33px)/1.15 var(--serif); color: var(--ink); text-wrap: balance; }
 .rz-vybor p { max-width: 58ch; font: 400 17.5px/1.55 var(--sans); color: var(--ink); text-wrap: pretty; }
 .rz-vybor .go { margin-top: 12px; }
-.rz-vybor .price { font: 400 clamp(25px, 2.1vw, 31px)/1.15 var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
+.rz-vybor .price { font: 400 clamp(24px, 2vw, 29px)/1.15 var(--serif); font-variant-numeric: lining-nums; color: var(--ink); }
 .rz-vybor .price small { display: block; margin-top: 7px; font: 400 14px/1.4 var(--sans); color: var(--ink-2); }
-@media (min-width: 1000px) { .rz-vybor > li { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) 210px; gap: 40px; align-items: start; } .rz-vybor .price { text-align: right; } }
+@media (min-width: 1000px) { .rz-vybor > li { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) 230px; gap: 40px; align-items: start; } .rz-vybor .price { text-align: right; } }
 
 /* ---------- правила: крупная цифра от руки ---------- */
 .rz-rules { max-width: 860px; margin: 0; padding: 0; list-style: none; counter-reset: rz; }
