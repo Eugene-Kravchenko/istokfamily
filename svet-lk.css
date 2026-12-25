@@ -35,6 +35,14 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(8px, 2.4vw, 28px); }
 @media (min-width: 760px) { .top { padding-inline: 0; } }
 .top h1 { max-width: 17em; font: 500 clamp(31px, 5.4vw, 50px)/1.09 var(--serif); letter-spacing: -.012em; text-wrap: balance; }
 .top p { max-width: 36em; margin-top: 14px; color: var(--text-2); font-size: clamp(17px, 1.9vw, 19px); line-height: 1.5; }
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: clamp(30px, 5vw, 50px); }
+.steps li { position: relative; padding: 13px 12px 0 0; border-top: 1px solid var(--line-n); color: var(--text-2); font-size: 14.5px; line-height: 1.35; }
+.steps b { display: block; margin-bottom: 3px; font: 500 20px/1.2 var(--serif); }
+.steps .ok, .steps .now { border-top-color: var(--lamp); }
+.steps .ok b, .steps .now span { color: var(--text); }
+.steps .now b { color: var(--lamp); }
+.steps .now::before { content: ''; position: absolute; top: -2px; left: 0; right: 0; height: 3px; background: var(--lamp); }
+.steps .ok b::after { content: ''; display: inline-block; width: 5px; height: 10px; margin: 0 0 2px 9px; border: solid var(--lamp); border-width: 0 1.5px 1.5px 0; transform: rotate(42deg); }
 .note { margin: 20px 0 0; padding: 13px 17px; border: 1px solid rgba(242, 180, 94, .45); border-radius: 8px; color: var(--lamp-hot); font-size: 16px; line-height: 1.45; }
 .note button { padding: 0; border: 0; background: none; color: var(--lamp); text-decoration: underline; text-underline-offset: .2em; }
 .wait { padding: 26vh 20px; color: var(--text-2); text-align: center; }

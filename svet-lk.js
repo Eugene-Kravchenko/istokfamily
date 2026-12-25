@@ -107,12 +107,27 @@
   }
 
   /* ---------- блоки ---------- */
-  function top(h1, lead, extra) { return el('div', 'top', [el('h1', '', h1), lead && el('p', '', lead), extra]); }
+  function top(h1, lead, extra) { return el('div', 'top', [view && steps(), el('h1', '', h1), lead && el('p', '', lead), extra]); }
+  /* Ссылка у клиента одна, а страница меняется: договор, счёт, ход работы. Полоса показывает, где он сейчас. */
+  function steps() {
+    var first = view.pays[0], over = view.reps.length && view.reps.every(function (r) { return r.done; }) && view.pays.every(function (p) { return p.paid; });
+    var at = view.st !== 'signed' ? 0 : !first.paid ? 1 : over ? 3 : 2;
+    var next = view.reps.find(function (r) { return !r.done; });
+    return el('ol', 'steps', [
+      ['Договор', at ? 'подписан ' + day(new Date(Date.parse(view.sign.at) + 5 * 36e5).toISOString()) /* день по Тюмени */ : view.st === 'draft' ? 'готовим' : 'прочитать и подписать'],
+      ['Оплата', at > 1 ? (view.pays.every(function (p) { return p.paid; }) ? 'всё оплачено' : 'первый платёж получен') : at ? (first.told ? 'ждём поступления' : ['первый платёж ', money(first.sum)]) : 'откроется после подписи'],
+      ['Работа', at > 2 ? 'завершена' : at > 1 ? (next && next.due ? 'ближайший отчёт до ' + day(next.due) : 'идёт') : 'начнётся после оплаты']
+    ].map(function (s, i) {
+      var li = el('li', i < at ? 'ok' : i === at ? 'now' : '', [el('b', '', s[0]), el('span', '', s[1])]);
+      if (i === at) li.setAttribute('aria-current', 'step');
+      return li;
+    }));
+  }
   function demoNote() {
     if (view.st === 'draft') return el('p', 'note', QUIET ? 'Это черновик: так договор увидит клиент. Подписать его пока нельзя.' : 'Договор сейчас правится. Когда всё будет готово, мы вам напишем, и его можно будет подписать.');
     if (!view.demo) return null;
     var p = el('p', 'note', 'Пробный договор: человек и суммы вымышлены, деньги переводить не нужно. Код и подпись работают по-настоящему.');
-    if (view.st === 'signed') p.append(' ', btn('Пройти заново', '', function () { rpc('lk_again', {}, 2).then(function (v) { keep(null); show(v); }); }));
+    if (view.st === 'signed') p.append(' ', btn('Пройти заново', 'again', function () { rpc('lk_again', {}, 2).then(function (v) { keep(null); show(v); }); }));
     return p;
   }
   function line(cls, a, b) { return el('div', cls, [el('dt', '', a), el('dd', '', b)]); }
@@ -298,12 +313,12 @@
     n.textContent = 'Договор № ' + v.n;
     if (v.st === 'signed') {
       var due = v.pays.find(function (p) { return p.open; }), all = v.pays.every(function (p) { return p.paid; });
-      var h = fresh ? 'Договор подписан' : due ? 'Счёт № ' + v.n + '-' + due.n + (due.told ? ': ждём ваш перевод' : ' ждёт оплаты') : all ? 'Все счета оплачены' : 'Исследование идёт';
+      var h = fresh ? 'Договор подписан' : due ? [el('span', 'num', 'Счёт № ' + v.n + '-' + due.n), due.told ? ': ждём ваш перевод' : ' ждёт оплаты'] : all ? 'Все счета оплачены' : 'Исследование идёт';
       var lead = fresh ? 'Копия с листом подписания придёт вам в ' + (NAME[v.sign.ch] || 'чат') + '. Осталось оплатить первый счёт.'
         : due ? v.title + '. Ниже реквизиты, ход работы и подписанный договор.' : v.title + '. Отчёты приходят вам в чат, здесь видно, что готово и что дальше.';
       kids = [top(h, lead, demoNote()), due ? bill(due) : null, way(), fullDoc(false, false)];
     } else {
-      kids = [top(who ? who + 'это ваш договор' : 'Ваш договор', v.title + '. Прочитайте его и подпишите внизу кодом из мессенджера. Распечатывать ничего не нужно.', demoNote()), brief()];
+      kids = [top(who ? who + 'это ваш договор' : 'Ваш договор', v.title + '. Прочитайте его и подпишите внизу кодом из мессенджера, печатать ничего не нужно. После подписи на этой же странице откроется счёт.', demoNote()), brief()];
       var sides = el('div', 'sides', [bureauSide(), signSide()]);
       kids.push(el('section', 'sheet', [doc(), sides]));
       if (v.st === 'issued') {
@@ -320,7 +335,7 @@
     var w = { key: ['Кабинет открывается по личной ссылке', 'Она в сообщении, которое мы вам прислали. Если не можете её найти, напишите нам, пришлём ещё раз.'],
       no: ['По этой ссылке договора нет', 'Возможно, она скопировалась не полностью или мы прислали вам новую. Напишите нам, и мы разберёмся.'],
       net: ['Договор не загрузился', 'Так бывает из-за провайдера или VPN. Попробуйте ещё раз, переключитесь с Wi-Fi на мобильный интернет или наоборот. Не поможет, напишите нам: пришлём договор в чат.'] }[kind];
-    app.textContent = '';
+    view = null; app.textContent = '';
     var acts = ['max', 'tg'].map(function (c) { var a = el('a', 'btn line', 'Написать в ' + NAME[c]); a.href = BOT[c]; a.target = '_blank'; a.rel = 'noopener'; return a; });
     if (kind === 'net') acts.unshift(btn('Попробовать ещё раз', 'btn', start));
     app.append(top('Личный кабинет'), el('section', 'sheet oops', [el('h2', '', w[0]), el('p', 'step', w[1]), el('div', '', acts)]));
