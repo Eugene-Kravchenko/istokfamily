@@ -256,7 +256,7 @@
     return el('section', 'sheet noprint', el('div', 'bill', [
       el('div', '', [el('h2', '', 'Счёт № ' + view.n + '-' + p.n), el('p', 'sum num', rub(p.sum)), el('p', 'muted', 'Платёж ' + p.n + ' из ' + view.pays.length + (p.due ? ', оплатить до ' + day(p.due) : '')),
         rq, el('div', 'pay', p.told ? told : [paid, hint])]),
-      pic && el('div', 'qr', [pic, el('p', '', 'Откройте приложение банка, выберите оплату по QR-коду и наведите камеру. Реквизиты и сумма заполнятся сами.'), saveQr(pic, p)])
+      pic && el('div', 'qr', [pic, el('p', '', 'Наведите на код камеру в приложении вашего банка, там, где «Оплата по QR». Реквизиты и сумма заполнятся сами. Обычная камера телефона этот код не откроет.'), saveQr(pic, p)])
     ]));
   }
   function qr(o, why, sum) {
