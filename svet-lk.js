@@ -1,10 +1,11 @@
 /* Личный кабинет клиента: istokfamily.com/lk/#k=<ключ>.
    Ключ стоит после решётки, поэтому серверу сайта он не уходит. Данные отдают функции базы CRM (миграция 041 в bureau-istok):
-   lk_open, lk_text, lk_code, lk_sign, lk_paid, lk_again. Ответы маленькие, текст договора собираем здесь из svet-lk-tekst.js
+   lk_open, lk_text, lk_code, lk_sign, lk_paid, lk_again. Файл отчёта выдаёт функция lk-file (миграция 043). Ответы маленькие, текст договора собираем здесь из svet-lk-tekst.js
    и сверяем контрольную сумму: подписывают ровно то, что лежит в базе. */
 (function () {
   'use strict';
   var BASE = 'https://onreggwtvhujluopaygj.supabase.co/rest/v1/rpc/';
+  var FILE = 'https://onreggwtvhujluopaygj.supabase.co/functions/v1/lk-file';
   var PUB = 'sb_publishable_br9pQPsPzpmX0Fy5md7yXQ_m3Fd46YH'; /* открытый ключ: таблицы им не читаются */
   var BOT = { max: 'https://max.ru/id721800330001_bot', tg: 'https://t.me/istok_predki_bot' };
   var NAME = { max: 'MAX', tg: 'Telegram' };
@@ -288,6 +289,20 @@
   }
 
   /* ---------- ход работы ---------- */
+  function mb(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' КБ' : (n / 1048576).toFixed(1).replace('.', ',').replace(',0', '') + ' МБ'; }
+  /* Ссылка на файл живёт час, поэтому берём её в момент нажатия. Открываем в этой же вкладке: новую после ответа сети браузер телефона не даст. */
+  function report(r) {
+    var bad = el('span', 's bad'); bad.hidden = true; bad.setAttribute('role', 'alert');
+    var b = btn('Открыть' + (r.size ? ', ' + mb(r.size) : ''), 'btn line file', function () {
+      b.disabled = true; bad.hidden = true;
+      fetch(FILE, { method: 'POST', body: JSON.stringify({ k: KEY, r: r.file, quiet: QUIET }) }).then(function (x) { return x.json(); }).then(function (x) {
+        if (!x.url) throw new Error('file');
+        b.disabled = false; location.href = x.url;
+      }).catch(function () { b.disabled = false; bad.textContent = 'Файл не открылся. Попробуйте ещё раз или напишите нам, пришлём его в чат.'; bad.hidden = false; });
+    });
+    b.setAttribute('aria-label', 'Открыть: ' + r.t);
+    return el('div', '', [b, bad]);
+  }
   function way() {
     var items = [], now = new Date().toISOString().slice(0, 10);
     view.pays.forEach(function (p, i) {
@@ -296,13 +311,14 @@
     });
     view.reps.forEach(function (r, i) {
       items.push({ k: i * 2 + 1, cls: r.done ? 'ok' : '', d: r.done ? day(r.done) : r.due ? 'до ' + day(r.due) : 'через ' + ['месяц', '2 месяца', '3 месяца', '4 месяца', '5 месяцев', '6 месяцев'][i],
-        b: r.t, t: r.d, s: r.done ? 'отправлен вам в чат' : '' });
+        b: r.t, t: r.d, s: r.file ? '' : r.done ? 'отправлен вам в чат' : '', f: r.file && report(r) });
     });
     items.sort(function (a, b) { return a.k - b.k; });
     return el('section', 'sheet noprint', [el('h2', '', 'Ход работы'),
+      view.now && !view.reps.every(function (r) { return r.done; }) ? el('p', 'now-line', [el('b', '', 'Сейчас'), view.now]) : null,
       !view.started ? el('p', 'muted', 'Срок пойдёт со дня первого платежа, тогда здесь появятся точные даты.') : null,
       el('ol', 'way', items.map(function (i) {
-        return el('li', i.cls, [el('span', 'd', i.d), el('div', '', [el('b', '', i.b), i.t && el('span', 's', i.t), i.s && el('span', 's st', i.s)])]);
+        return el('li', i.cls, [el('span', 'd', i.d), el('div', '', [el('b', '', i.b), i.t && el('span', 's', i.t), i.s && el('span', 's st', i.s), i.f])]);
       }))]);
   }
   function fullDoc(open, fresh) {
@@ -323,7 +339,7 @@
       var due = v.pays.find(function (p) { return p.open; }), all = v.pays.every(function (p) { return p.paid; });
       var h = fresh ? 'Договор подписан' : due ? [el('span', 'num', 'Счёт № ' + v.n + '-' + due.n), due.told ? ': ждём ваш перевод' : ' ждёт оплаты'] : all ? (v.reps.length && v.reps.every(function (r) { return r.done; }) ? 'Исследование завершено' : 'Все счета оплачены') : 'Исследование идёт';
       var lead = fresh ? 'Копия с листом подписания придёт вам в ' + (NAME[v.sign.ch] || 'чат') + '. Осталось оплатить первый счёт.'
-        : due ? v.title + '. Ниже реквизиты, ход работы и подписанный договор.' : v.title + '. Отчёты приходят вам в чат, здесь видно, что готово и что дальше.';
+        : due ? v.title + '. Ниже реквизиты, ход работы и подписанный договор.' : v.title + '. Здесь видно, чем мы заняты, что готово и что дальше.';
       kids = [top(h, lead, demoNote()), due ? bill(due) : null, way(), fullDoc(false, false)];
     } else {
       kids = [top(who ? who + 'это ваш договор' : 'Ваш договор', v.title + '. Прочитайте его и подпишите внизу кодом из мессенджера, печатать ничего не нужно. После подписи на этой же странице откроется счёт.', demoNote()), brief()];
