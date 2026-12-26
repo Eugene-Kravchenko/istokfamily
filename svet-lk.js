@@ -1,5 +1,5 @@
 /* Личный кабинет клиента: istokfamily.com/lk/#k=<ключ>.
-   Ключ стоит после решётки, поэтому серверу сайта он не уходит. Данные отдают функции базы CRM (миграция 041 в bureau-istok):
+   Ключ стоит после решётки, поэтому серверу сайта он не уходит. Данные отдают функции базы CRM (миграции 041 и 044 в bureau-istok):
    lk_open, lk_text, lk_code, lk_sign, lk_paid, lk_again. Файл отчёта выдаёт функция lk-file (миграция 043). Ответы маленькие, текст договора собираем здесь из svet-lk-tekst.js
    и сверяем контрольную сумму: подписывают ровно то, что лежит в базе. */
 (function () {
@@ -9,6 +9,7 @@
   var PUB = 'sb_publishable_br9pQPsPzpmX0Fy5md7yXQ_m3Fd46YH'; /* открытый ключ: таблицы им не читаются */
   var BOT = { max: 'https://max.ru/id721800330001_bot', tg: 'https://t.me/istok_predki_bot' };
   var NAME = { max: 'MAX', tg: 'Telegram' };
+  function to(ch) { return ch === 'mail' ? 'на почту' : 'в ' + (NAME[ch] || 'мессенджер'); }
   var app = document.getElementById('app');
   var hash = new URLSearchParams(location.hash.slice(1));
   var KEY = hash.get('k') || '', QUIET = hash.has('t');
@@ -160,36 +161,51 @@
     var st = kept(), side = el('div', '', el('h3', '', 'Заказчик')), one = el('div', 'step'), two = el('div', 'step');
     var fio = field('Фамилия, имя, отчество', { autocomplete: 'name', autocapitalize: 'words', maxlength: 120 });
     var tel = field('Телефон', { type: 'tel', autocomplete: 'tel', inputmode: 'tel', maxlength: 24, placeholder: '+7' });
+    var mail = field('Электронная почта', { type: 'email', autocomplete: 'email', inputmode: 'email', autocapitalize: 'none', spellcheck: 'false', maxlength: 120 });
     var box = el('input'); box.type = 'checkbox';
     var err = el('p', 'err'); err.hidden = true; err.setAttribute('role', 'alert');
-    fio.i.value = st.fio || ''; tel.i.value = st.tel || ''; box.checked = !!st.agree;
-    var ask = btn(view.ch ? 'Получить код в ' + NAME[view.ch] : 'Получить код', 'btn', function () { send(view.ch ? 'chat' : 'link', ask); });
-    one.append(fio.box, tel.box, el('label', 'agree', [box, el('span', '', 'Договор № ' + view.n + ' мной прочитан. Соглашаюсь со всеми его условиями')]), err,
-      el('div', 'row', ask), el('small', '', view.ch ? 'Шестизначный код придёт в ваш чат с «Истоком» в ' + NAME[view.ch] + '.' : 'Шестизначный код придёт в мессенджер, MAX или Telegram.'));
+    fio.i.value = st.fio || ''; tel.i.value = st.tel || ''; mail.i.value = st.mail || ''; box.checked = !!st.agree;
+    /* Мессенджер основной, почта для тех, у кого его нет. Базе вместо способа уходит сам адрес. */
+    var byMail = false;
+    var ask = btn('', 'btn', function () { send(byMail ? 'mail' : view.ch ? 'chat' : 'link', ask); });
+    var hint = el('small'), other = btn('', 'txt', function () { way1(!byMail); if (byMail) mail.i.focus(); });
+    function way1(m) {
+      byMail = m; mail.box.hidden = !m; fail('');
+      ask.textContent = m ? 'Получить код на почту' : view.ch ? 'Получить код в ' + NAME[view.ch] : 'Получить код';
+      hint.textContent = m ? 'Письмо с шестизначным кодом обычно приходит за минуту. Если его нет, проверьте папку «Спам».'
+        : view.ch ? 'Шестизначный код придёт в ваш чат с «Истоком» в ' + NAME[view.ch] + '.' : 'Шестизначный код придёт в мессенджер, MAX или Telegram.';
+      other.textContent = m ? 'Получить код в мессенджере' : view.ch ? 'Получить код на почту' : 'Нет MAX и Telegram? Код на почту';
+    }
+    one.append(fio.box, tel.box, mail.box, el('label', 'agree', [box, el('span', '', 'Договор № ' + view.n + ' мной прочитан. Соглашаюсь со всеми его условиями')]), err,
+      el('div', 'row', ask), hint);
+    if (view.mail) one.append(el('p', 'step', other));
+    way1(!!(view.mail && st.ch === 'mail'));
     two.hidden = true;
     side.append(one, two);
-    [fio.i, tel.i].forEach(function (i) { i.addEventListener('input', function () { if (!err.hidden) fail(''); }); });
+    [fio.i, tel.i, mail.i].forEach(function (i) { i.addEventListener('input', function () { if (!err.hidden) fail(''); }); });
 
-    function fail(t, bad) { err.textContent = t; err.hidden = !t; [fio.i, tel.i].forEach(function (i) { i.setAttribute('aria-invalid', String(i === bad)); }); if (bad) bad.focus(); }
+    function fail(t, bad) { err.textContent = t; err.hidden = !t; [fio.i, tel.i, mail.i].forEach(function (i) { i.setAttribute('aria-invalid', String(i === bad)); }); if (bad) bad.focus(); }
     function send(via, b) {
       fail('');
       var name = fio.i.value.trim().replace(/\s+/g, ' ');
       if (name.split(' ').length < 2) return fail('Впишите фамилию и имя полностью.', fio.i);
       if (tel.i.value.replace(/\D/g, '').length < 10) return fail('Проверьте номер телефона.', tel.i);
+      var addr = mail.i.value.trim();
+      if (via === 'mail' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr)) return fail('Проверьте адрес почты.', mail.i);
       if (!box.checked) return fail('Отметьте, что вы согласны с договором.');
       b.disabled = true;
-      rpc('lk_code', { fio: name, phone: tel.i.value, sha: sha, via: via }, 1).then(function (r) {
+      rpc('lk_code', { fio: name, phone: tel.i.value, sha: sha, via: via === 'mail' ? addr : via }, 1).then(function (r) {
         b.disabled = false;
-        if (r.err === 'wait') return st.at ? step2() : fail('Код уже отправлен. Новый можно запросить через ' + r.sec + ' с.');
+        if (r.err === 'wait') return st.at && st.via === via && (via !== 'mail' || st.mail === addr) ? step2() : fail('Код уже отправлен. Новый можно запросить через ' + r.sec + ' с.');
         if (r.err === 'signed') return start();
-        if (r.err) return fail({ fio: 'Впишите фамилию, имя и отчество буквами, без цифр.', phone: 'Проверьте номер телефона.', many: 'Слишком много запросов. Попробуйте через час или напишите нам.', draft: 'Договор сейчас правится. Напишите нам, и мы скажем, когда он будет готов.', text: 'Текст договора обновился. Перезагрузите страницу и прочитайте новую редакцию.' }[r.err] || 'Не получилось. Попробуйте ещё раз.', { fio: fio.i, phone: tel.i }[r.err]);
-        st = { fio: name, tel: tel.i.value, agree: true, at: Date.now(), ch: r.ch, tag: r.tag };
+        if (r.err) return fail({ fio: 'Впишите фамилию, имя и отчество буквами, без цифр.', phone: 'Проверьте номер телефона.', mail: 'Проверьте адрес почты: латинские буквы, без пробелов.', nomail: 'По этому договору код приходит только в MAX или Telegram.', many: 'Слишком много запросов. Попробуйте через час или напишите нам.', draft: 'Договор сейчас правится. Напишите нам, и мы скажем, когда он будет готов.', text: 'Текст договора обновился. Перезагрузите страницу и прочитайте новую редакцию.' }[r.err] || 'Не получилось. Попробуйте ещё раз.', { fio: fio.i, phone: tel.i, mail: mail.i }[r.err]);
+        st = { fio: name, tel: tel.i.value, mail: addr, agree: true, at: Date.now(), via: via, ch: r.ch, tag: r.tag };
         keep(st); step2();
       }, function () { b.disabled = false; fail('Нет связи. Проверьте интернет и нажмите ещё раз.'); });
     }
     function step2() {
       one.hidden = true; two.hidden = false; two.textContent = '';
-      var code = field('Код из сообщения', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, pattern: '[0-9]*' });
+      var code = field(st.ch === 'mail' ? 'Код из письма' : 'Код из сообщения', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, pattern: '[0-9]*' });
       code.i.classList.add('code'); code.box.classList.add('step');
       var bad = el('p', 'err'); bad.hidden = true; bad.setAttribute('role', 'alert');
       var go = btn('Подписать договор', 'btn', function () {
@@ -211,12 +227,14 @@
         two.append(el('p', '', 'Откройте бота «Истока» и нажмите «Начать»: он сразу пришлёт код.'), el('div', 'row step', ['max', 'tg'].map(function (c) {
           var a = el('a', 'btn line', 'Открыть ' + NAME[c]); a.href = BOT[c] + '?start=' + st.tag; a.target = '_blank'; a.rel = 'noopener'; return a;
         })));
-      } else two.append(el('p', '', 'Код отправлен в ваш чат с «Истоком» в ' + NAME[st.ch] + '. Он действует 15 минут.'));
+      } else if (st.ch === 'mail') two.append(el('p', '', 'Отправили письмо с кодом на ' + st.mail + '. Код действует 15 минут. Если письма нет, проверьте папку «Спам».'));
+      else two.append(el('p', '', 'Код отправлен в ваш чат с «Истоком» в ' + NAME[st.ch] + '. Он действует 15 минут.'));
       var again = btn('Код не пришёл', 'txt', function () {
         again.replaceWith(el('div', 'row', [
-          !st.tag && btn('Отправить ещё раз', 'txt', function () { back(); send('chat', ask); }),
-          btn(st.tag ? 'Запросить заново' : 'Получить в другом мессенджере', 'txt', function () { back(); send('link', ask); }),
-          btn('Исправить имя или телефон', 'txt', back)
+          !st.tag && btn('Отправить ещё раз', 'txt', function () { back(); send(st.via, ask); }),
+          btn(st.tag ? 'Запросить заново' : st.ch === 'mail' ? 'Получить в MAX или Telegram' : 'Получить в другом мессенджере', 'txt', function () { back(); way1(false); send('link', ask); }),
+          view.mail && st.ch !== 'mail' && btn('Получить на почту', 'txt', function () { back(); way1(true); mail.i.focus(); }),
+          btn(st.ch === 'mail' ? 'Исправить имя, телефон или почту' : 'Исправить имя или телефон', 'txt', back)
         ]));
       });
       two.append(code.box, bad, el('div', 'row', go), el('div', 'step', again));
@@ -224,17 +242,17 @@
       if (!st.tag) code.i.focus({ preventScroll: true });
     }
     function back() { two.hidden = true; one.hidden = false; }
-    if (view.st === 'draft') { [fio.i, tel.i, box, ask].forEach(function (x) { x.disabled = true; }); }
+    if (view.st === 'draft') { [fio.i, tel.i, mail.i, box, ask, other].forEach(function (x) { x.disabled = true; }); }
     else if (st.at && Date.now() - st.at < 14 * 60000) step2();
     return side;
   }
   function signedSide(fresh) {
     var s = view.sign;
-    return el('div', '', [el('h3', '', 'Заказчик'), hand(s.fio, fresh), el('small', '', 'Подписано ' + moment(s.at) + ' кодом, отправленным в ' + (NAME[s.ch] || 'мессенджер') + '. Телефон ' + s.phone + '.')]);
+    return el('div', '', [el('h3', '', 'Заказчик'), hand(s.fio, fresh), el('small', '', 'Подписано ' + moment(s.at) + ' кодом, отправленным ' + to(s.ch) + (s.mail ? ' ' + s.mail : '') + '. Телефон ' + s.phone + '.')]);
   }
   function facts() {
     var s = view.sign;
-    return el('dl', 'facts', [['Подписан', moment(s.at)], ['Способ', 'одноразовый код в ' + (NAME[s.ch] || 'мессенджере')], ['Номер подписи', s.id], ['Контрольная сумма текста (SHA-256)', view.sha]]
+    return el('dl', 'facts', [['Подписан', moment(s.at)], ['Способ', 'одноразовый код, отправлен ' + to(s.ch)], ['Номер подписи', s.id], ['Контрольная сумма текста (SHA-256)', view.sha]]
       .map(function (f) { return el('div', '', [el('dt', '', f[0]), el('dd', '', f[1])]); }));
   }
 
@@ -338,11 +356,11 @@
     if (v.st === 'signed') {
       var due = v.pays.find(function (p) { return p.open; }), all = v.pays.every(function (p) { return p.paid; });
       var h = fresh ? 'Договор подписан' : due ? [el('span', 'num', 'Счёт № ' + v.n + '-' + due.n), due.told ? ': ждём ваш перевод' : ' ждёт оплаты'] : all ? (v.reps.length && v.reps.every(function (r) { return r.done; }) ? 'Исследование завершено' : 'Все счета оплачены') : 'Исследование идёт';
-      var lead = fresh ? 'Копия с листом подписания придёт вам в ' + (NAME[v.sign.ch] || 'чат') + '. Осталось оплатить первый счёт.'
+      var lead = fresh ? 'Копия с листом подписания придёт вам ' + to(v.sign.ch) + '. Осталось оплатить первый счёт.'
         : due ? v.title + '. Ниже реквизиты, ход работы и подписанный договор.' : v.title + '. Здесь видно, чем мы заняты, что готово и что дальше.';
       kids = [top(h, lead, demoNote()), due ? bill(due) : null, way(), fullDoc(false, false)];
     } else {
-      kids = [top(who ? who + 'это ваш договор' : 'Ваш договор', v.title + '. Прочитайте его и подпишите внизу кодом из мессенджера, печатать ничего не нужно. После подписи на этой же странице откроется счёт.', demoNote()), brief()];
+      kids = [top(who ? who + 'это ваш договор' : 'Ваш договор', v.title + '. Прочитайте его и подпишите внизу кодом из мессенджера' + (v.mail ? ' или письма' : '') + ', печатать ничего не нужно. После подписи на этой же странице откроется счёт.', demoNote()), brief()];
       var sides = el('div', 'sides', [bureauSide(), signSide()]);
       kids.push(el('section', 'sheet', [doc(), sides]));
       if (v.st === 'issued') {

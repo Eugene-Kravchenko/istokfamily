@@ -130,7 +130,7 @@ label.f > span { display: block; margin-bottom: 5px; font-weight: 500; font-size
 .txt { padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 15.5px; text-align: left; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
 .txt:hover { color: var(--pencil); }
 .txt[disabled] { text-decoration: none; cursor: default; }
-.step + .step, p + .step, .row + .step { margin-top: 18px; }
+.step + .step, p + .step, .row + .step, small + .step { margin-top: 18px; }
 
 /* ── счёт ── */
 .bill { display: grid; gap: 26px clamp(30px, 5vw, 56px); }
