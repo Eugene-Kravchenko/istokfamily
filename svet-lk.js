@@ -113,9 +113,10 @@
     var first = view.pays[0], over = view.reps.length && view.reps.every(function (r) { return r.done; }) && view.pays.every(function (p) { return p.paid; });
     var at = view.st !== 'signed' ? 0 : !first.paid ? 1 : over ? 3 : 2;
     var next = view.reps.find(function (r) { return !r.done; });
+    var got = view.pays.filter(function (p) { return p.paid; }).length;
     return el('ol', 'steps', [
       ['Договор', at ? 'подписан ' + day(new Date(Date.parse(view.sign.at) + 5 * 36e5).toISOString()) /* день по Тюмени */ : view.st === 'draft' ? 'готовим' : 'прочитать и подписать'],
-      ['Оплата', at > 1 ? (view.pays.every(function (p) { return p.paid; }) ? 'всё оплачено' : 'первый платёж получен') : at ? (first.told ? 'ждём поступления' : ['первый платёж ', money(first.sum)]) : 'откроется после подписи'],
+      ['Оплата', at > 1 ? (got === view.pays.length ? 'всё оплачено' : got > 1 ? 'оплачено ' + got + '\u00a0из\u00a0' + view.pays.length : 'первый платёж получен') : at ? (first.told ? 'ждём поступления' : ['первый платёж ', money(first.sum)]) : 'откроется после подписи'],
       ['Работа', at > 2 ? 'завершена' : at > 1 ? (next && next.due ? 'ближайший отчёт до ' + day(next.due) : 'идёт') : 'начнётся после оплаты']
     ].map(function (s, i) {
       var li = el('li', i < at ? 'ok' : i === at ? 'now' : '', [el('b', '', s[0]), el('span', '', s[1])]);
@@ -313,7 +314,7 @@
     n.textContent = 'Договор № ' + v.n;
     if (v.st === 'signed') {
       var due = v.pays.find(function (p) { return p.open; }), all = v.pays.every(function (p) { return p.paid; });
-      var h = fresh ? 'Договор подписан' : due ? [el('span', 'num', 'Счёт № ' + v.n + '-' + due.n), due.told ? ': ждём ваш перевод' : ' ждёт оплаты'] : all ? 'Все счета оплачены' : 'Исследование идёт';
+      var h = fresh ? 'Договор подписан' : due ? [el('span', 'num', 'Счёт № ' + v.n + '-' + due.n), due.told ? ': ждём ваш перевод' : ' ждёт оплаты'] : all ? (v.reps.length && v.reps.every(function (r) { return r.done; }) ? 'Исследование завершено' : 'Все счета оплачены') : 'Исследование идёт';
       var lead = fresh ? 'Копия с листом подписания придёт вам в ' + (NAME[v.sign.ch] || 'чат') + '. Осталось оплатить первый счёт.'
         : due ? v.title + '. Ниже реквизиты, ход работы и подписанный договор.' : v.title + '. Отчёты приходят вам в чат, здесь видно, что готово и что дальше.';
       kids = [top(h, lead, demoNote()), due ? bill(due) : null, way(), fullDoc(false, false)];
