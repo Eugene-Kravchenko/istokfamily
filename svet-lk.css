@@ -144,6 +144,15 @@ label.f > span { display: block; margin-bottom: 5px; font-weight: 500; font-size
 .qr { align-self: start; }
 .qr img { display: block; width: 100%; max-width: 232px; border-radius: 4px; image-rendering: pixelated; }
 .qr p { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.42; }
+@media (max-width: 759px) { .qr { display: none; } }
+.fee { margin-top: 12px; font-size: 15px; }
+.bankqr { margin-top: 14px; }
+.bankqr summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
+.bankqr > div { display: grid; gap: 14px 20px; padding-top: 6px; }
+.bankqr img { display: block; width: 100%; max-width: 220px; border-radius: 4px; image-rendering: pixelated; }
+.bankqr p { max-width: 30em; color: var(--ink-2); font-size: 15px; line-height: 1.42; }
+.bankqr p + p { margin-top: 8px; }
+@media (min-width: 480px) { .bankqr > div { grid-template-columns: 200px 1fr; } }
 .pay { margin-top: 24px; }
 .pay p { max-width: 34em; margin-top: 13px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
 

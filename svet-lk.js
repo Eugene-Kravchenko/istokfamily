@@ -253,31 +253,38 @@
       rpc('lk_paid', { n: p.n }, 2).then(show, function () { paid.disabled = false; hint.textContent = 'Нет связи. Нажмите ещё раз чуть позже.'; });
     });
     var hint = el('p', '', 'Нажмите после перевода: мы проверим поступление и отметим счёт оплаченным.' + (p.n === 1 && !view.started ? ' С этого дня пойдёт срок исследования.' : ''));
-    var pic = qr(o, why, p.sum);
+    var pic = bankQr(o, why, p.sum), here = draw(location.href, 'M', 'QR-код: открыть этот счёт на телефоне');
+    var bank = pic && el('details', 'bankqr', [el('summary', '', 'Код для приложения банка'), el('div', '', [pic, el('div', '', [
+      el('p', '', 'В приложении банка выберите «Оплата по QR» и наведите на этот код или откройте его из галереи. Реквизиты и сумма заполнятся сами. Обычная камера его не понимает.'), saveQr(pic, p)])])]);
     return el('section', 'sheet noprint', el('div', 'bill', [
       el('div', '', [el('h2', '', 'Счёт № ' + view.n + '-' + p.n), el('p', 'sum num', rub(p.sum)), el('p', 'muted', 'Платёж ' + p.n + ' из ' + view.pays.length + (p.due ? ', оплатить до ' + day(p.due) : '')),
-        rq, el('div', 'pay', p.told ? told : [paid, hint])]),
-      pic && el('div', 'qr', [pic, el('p', '', 'Наведите на код камеру в приложении вашего банка, там, где «Оплата по QR». Реквизиты и сумма заполнятся сами. Обычная камера телефона этот код не откроет.'), saveQr(pic, p)])
+        rq, el('p', 'muted fee', 'Некоторые банки берут за перевод по реквизитам около 1\u00a0%. Комиссию видно до подтверждения.'), bank, el('div', 'pay', p.told ? told : [paid, hint])]),
+      here && el('div', 'qr', [here, el('p', '', 'Наведите камеру телефона, и этот счёт откроется на нём. Там удобно скопировать реквизиты.')])
     ]));
   }
-  function qr(o, why, sum) {
+  /* Код с реквизитами по ГОСТ Р 56042: его читают только приложения банков. Камера айфона принимает БИК
+     за номер телефона и предлагает позвонить, поэтому код спрятан, а на виду ссылка на этот же счёт. */
+  function bankQr(o, why, sum) {
+    return draw(['ST00012', 'Name=' + o.name.replace('Индивидуальный предприниматель', 'ИП'), 'PersonalAcc=' + o.acc, 'BankName=' + o.bank, 'BIC=' + o.bic, 'CorrespAcc=' + o.corr, 'PayeeINN=' + o.inn, 'Sum=' + Math.round(sum * 100), 'Purpose=' + why].join('|'), 'L', 'QR-код с реквизитами для приложения банка');
+  }
+  function draw(data, level, alt) {
     if (!window.qrcode) return null;
     try {
       qrcode.stringToBytes = function (s) { return Array.from(new TextEncoder().encode(s)); };
-      var q = qrcode(0, 'L');
-      q.addData(['ST00012', 'Name=' + o.name.replace('Индивидуальный предприниматель', 'ИП'), 'PersonalAcc=' + o.acc, 'BankName=' + o.bank, 'BIC=' + o.bic, 'CorrespAcc=' + o.corr, 'PayeeINN=' + o.inn, 'Sum=' + Math.round(sum * 100), 'Purpose=' + why].join('|'), 'Byte');
+      var q = qrcode(0, level);
+      q.addData(data, 'Byte');
       q.make();
       var n = q.getModuleCount(), m = 4, z = 8, c = el('canvas'), x = c.getContext('2d');
       c.width = c.height = (n + m * 2) * z;
       x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
       for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * z, (r + m) * z, z, z);
-      var img = el('img'); img.src = c.toDataURL('image/png'); img.alt = 'QR-код для оплаты счёта в приложении банка';
+      var img = el('img'); img.src = c.toDataURL('image/png'); img.alt = alt;
       return img;
     } catch (e) { return null; }
   }
   function saveQr(img, p) {
     var a = el('a', 'txt', 'Сохранить QR-код'); a.href = img.src; a.download = 'istok-schet-' + view.n + '-' + p.n + '.png';
-    return el('p', '', [a, ' и открыть его из галереи, если платите с этого же телефона.']);
+    return el('p', '', a);
   }
 
   /* ---------- ход работы ---------- */
