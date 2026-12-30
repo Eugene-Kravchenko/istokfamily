@@ -28,6 +28,34 @@
      владелец заметил, что в Telegram текст заказа не приходил, а в WhatsApp приходил) */
   function tgUrl(msg) { return TG + '?text=' + encodeURIComponent(msg); }
 
+  /* Откуда пришёл человек (30 декабря 2026, перед рекламой ВКонтакте). Раньше в заявку попадали метки
+     только той страницы, с которой её отправили: стоило уйти с первой страницы, и реклама терялась.
+     Теперь браузер 30 дней помнит два захода: a — последний по ссылке с метками, v — последний со стороны
+     (или самый первый, если пришли напрямую). Прямой заход прежний источник не стирает.
+     Уходит только вместе с заявкой, строкой «Метки» (Code.gs режет её до 300 знаков, поэтому метки в конце).
+     Описано в политике, раздел «Что делает форма на сайте». */
+  var otkuda = (function () {
+    var KEY = 'istok_otkuda', TTL = 30 * 864e5, now = Date.now(), L = W.location, s = {}, ref = '', tags = [];
+    function clean(v, n) { return String(v || '').replace(/[^\wА-Яа-яЁё.\-\/]/g, '').slice(0, n); }
+    function fresh(x) { return x && x.t && now - x.t < TTL ? x : null; }
+    try { s = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+    s = { a: fresh(s.a), v: fresh(s.v) };
+    try { ref = d.referrer ? new URL(d.referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
+    if (ref === L.hostname.replace(/^www\./, '')) ref = '';
+    try {
+      var qs = new URLSearchParams(L.search);
+      ['source', 'medium', 'campaign', 'content', 'term'].forEach(function (k) { var x = clean(qs.get('utm_' + k), 40); if (x) tags.push('utm_' + k + '=' + x); });
+    } catch (e) {}
+    if (tags.length) s.a = { u: tags.join('&'), t: now };
+    if (tags.length || ref || !s.v) s.v = { p: clean(L.pathname, 60), r: clean(ref, 60), t: now };
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+    function day(t) { var x = new Date(t); return ('0' + x.getDate()).slice(-2) + '.' + ('0' + (x.getMonth() + 1)).slice(-2); }
+    return function () {
+      var out = 'вход ' + day(s.v.t) + ': ' + s.v.p + (s.v.r ? ', с сайта ' + s.v.r : '');
+      return s.a ? out + '; реклама ' + day(s.a.t) + ': ' + s.a.u : out;
+    };
+  })();
+
   /* Телефон или Telegram в заявке. Просьба владельца 6 декабря 2026: человек может вписать что-то
      непонятное, и связаться с ним не получится. Принимаем номер с кодом страны, @имя из Telegram
      (или ссылку t.me/имя) и почту; в остальных случаях говорим, что поправить. */
@@ -752,10 +780,9 @@
       if (!url || !W.fetch) { show(fb); return; }
       btn.disabled = true;
       var ctl = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
-      var q = W.location.search.slice(1);
       fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl ? ctl.signal : undefined,
-        body: JSON.stringify({ subject: subj, name: name, contact: contact, about: fam, goals: goals.join(', '), consent: true, page: W.location.pathname, utm: q, text: txt })
+        body: JSON.stringify({ subject: subj, name: name, contact: contact, about: fam, goals: goals.join(', '), consent: true, page: W.location.pathname, utm: otkuda(), text: txt })
       }).then(function (r) { return r.json(); }).then(function (j) {
         clearTimeout(tm); btn.disabled = false;
         /* у формы может быть своя цель Метрики вдобавок к общей lead: на странице фильма — lead_film */
@@ -810,7 +837,7 @@
       var ctl = W.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
       fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ctl ? ctl.signal : undefined,
-        body: JSON.stringify({ subject: subj, name: name, contact: cr.value, about: order, goals: '', consent: true, page: W.location.pathname, utm: W.location.search.slice(1), text: order })
+        body: JSON.stringify({ subject: subj, name: name, contact: cr.value, about: order, goals: '', consent: true, page: W.location.pathname, utm: otkuda(), text: order })
       }).then(function (r) { return r.json(); }).then(function (j) {
         clearTimeout(tm); btn.disabled = false;
         if (!(j && j.ok)) { fail(); return; }
