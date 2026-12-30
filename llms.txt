@@ -43,7 +43,10 @@
 Как искать предков самостоятельно, где хранятся документы и что открыто бесплатно: https://istokfamily.com/spravochnik/
 
 - [Сколько стоит составить родословную. Цены, из чего они складываются и как заплатить меньше](https://istokfamily.com/spravochnik/skolko-stoit-rodoslovnaya/)
+- [Поиск предков по фамилии. Бесплатные базы, порядок поиска и проверка на однофамильцев](https://istokfamily.com/spravochnik/poisk-predkov-po-familii/)
+- [Как выбрать генеалога. Семь вопросов до оплаты и признаки хорошей работы](https://istokfamily.com/spravochnik/kak-vybrat-genealoga/)
 - [Как составить родословную самостоятельно. Семь шагов: от расспросов бабушки до метрических книг](https://istokfamily.com/spravochnik/kak-sostavit-rodoslovnuyu/)
+- [«Поиск по архивам» Яндекса. Какие архивы есть, как составить запрос и проверить находку](https://istokfamily.com/spravochnik/yandeks-arhiv/)
 - [Метрические книги. Рождения, венчания и смерти до 1918 года: где искать и как читать](https://istokfamily.com/spravochnik/metricheskie-knigi/)
 - [Ревизские сказки. Десять переписей с 1719 по 1859 год, семьи целиком](https://istokfamily.com/spravochnik/revizskie-skazki/)
 - [Перепись 1897 года. В каких губерниях сохранились листы и что в них записано](https://istokfamily.com/spravochnik/perepis-1897/)
@@ -73,10 +76,13 @@ The site is also available in English. The book is written in English for client
 How to trace ancestors in Russia and the former Russian Empire: https://istokfamily.com/en/guide/
 
 - [How to find your ancestors in Russia. From the home village to the archive, step by step](https://istokfamily.com/en/guide/find-ancestors-in-russia/)
+- [How to hire a genealogist in Russia. Who does the work, what it costs, how to pay from abroad](https://istokfamily.com/en/guide/hire-a-genealogist-in-russia/)
 - [What Russian genealogy research costs. Prices in euros, what they depend on, what is free](https://istokfamily.com/en/guide/cost-of-russian-genealogy-research/)
+- [Getting a Russian birth record from abroad. Registry office, archive, consulate, apostille](https://istokfamily.com/en/guide/russian-birth-certificate-from-abroad/)
 - [Russian parish registers (metrical books). Baptisms, marriages and burials until 1918](https://istokfamily.com/en/guide/russian-parish-registers/)
 - [Revision lists (revizskie skazki). Ten tax censuses from 1719 to 1859, household by household](https://istokfamily.com/en/guide/revision-lists/)
 - [The 1897 census of the Russian Empire. Where household sheets survive and what they say](https://istokfamily.com/en/guide/1897-census/)
+- [An ancestor exiled to Siberia. Exile or settler, the Tobolsk indexes, the way back to the home village](https://istokfamily.com/en/guide/ancestor-exiled-to-siberia/)
 
 ### Prices in euros
 
