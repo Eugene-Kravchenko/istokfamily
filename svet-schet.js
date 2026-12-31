@@ -93,6 +93,7 @@
     var link = /^https:\/\//.test(org.sbp || '') ? org.sbp : null;
     var fee = Math.max(1, Math.round(o.sum / 100));
     var seen = [table('seen', [['Получатель', ip(org)], ['Сумма', rub(o.sum)], ['Назначение', o.why]]),
+      el('p', '', 'Назначение не меняйте: по нему мы узнаём, что деньги пришли от вас.'),
       el('p', 'muted', ['Это счёт нашего бюро, он открыт на Максима Кравченко. Банк может взять около 1\u00a0% за перевод, то есть ', el('span', 'num', rub(fee)), '. Он покажет это до оплаты.'])];
     function step(t, kids) { return el('li', '', [el('h3', '', t)].concat(kids)); }
 
@@ -119,7 +120,7 @@
       sbp = el('div', 'sbp', [phone && go, el('p', '', ['Откроется приложение вашего банка. Если суммы там нет, впишите ', el('span', 'num', rub(o.sum)), '. Комиссии нет.']), phone && cp]);
     }
 
-    var rq = el('dl', 'rq', [['Получатель', org.name], ['ИНН', org.inn], ['Расчётный счёт', org.acc], ['Банк', org.bank], ['БИК', org.bic], ['Корреспондентский счёт', org.corr], ['Сумма', String(Math.round(o.sum)), rub(o.sum)], ['Назначение платежа', o.why]].map(function (r) {
+    var rq = el('dl', 'rq', [['Получатель', org.name], ['ИНН', org.inn], ['Расчётный счёт', org.acc], ['Банк', org.bank], ['БИК', org.bic], ['Корреспондентский счёт', org.corr], ['Сумма', String(Math.round(o.sum)), rub(o.sum)], ['Назначение платежа, обязательно', o.why]].map(function (r) {
       var b = btn('Копировать', 'txt', function () { copy(r[1], b, 'Копировать'); });
       b.setAttribute('aria-label', 'Копировать: ' + r[0]);
       return el('div', '', [el('dt', '', r[0]), el('dd', '', r[2] || r[1]), b]);
@@ -134,7 +135,7 @@
       link && img && more('Заплатить по QR-коду', [what, !phone && img, steps]),
       img && more('Попросить детей или внуков', [el('p', '', o.share ? 'Перешлите им ссылку на эту страницу. Заплатить можно с любого телефона и из любого банка.' : 'Перешлите им картинку с QR-кодом. Заплатить по ней можно с любого телефона и из любого банка.'), ask]),
       img && more('Заплатить в отделении банка', [el('p', '', 'Покажите сотруднику QR-код на экране телефона или распечатанную квитанцию. Комиссия в отделении обычно выше, чем в приложении.'), btn('Распечатать квитанцию', 'btn line', function () { printKvit(o, img); })]),
-      more('Перевести по реквизитам', rq)]);
+      more('Перевести по реквизитам', [el('p', 'must', [el('b', '', 'Назначение платежа обязательно.'), ' Скопируйте его слово в слово: по нему мы узнаём, что деньги пришли от вас.']), rq])]);
 
     return el('section', 'sheet noprint', [el('div', 'bill' + (side ? '' : ' one'), [
       el('div', '', [].concat(head, o.law ? el('p', 'law', o.law) : null, link ? [sbp, el('div', 'pay', [paid, hint])] : [what, steps || rq, steps ? null : el('div', 'pay', [paid, hint])])),
