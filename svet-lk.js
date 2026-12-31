@@ -16,16 +16,7 @@
   var view = null, text = '', sha = '', dockWatch = null;
 
   /* ---------- мелочи ---------- */
-  function el(tag, cls, kids) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    [].concat(kids == null ? [] : kids).forEach(function (k) { if (k != null && k !== false) n.append(k); });
-    return n;
-  }
-  function on(n, f) { n.addEventListener('click', f); return n; }
-  function btn(label, cls, f) { var b = el('button', cls || 'btn', label); b.type = 'button'; return on(b, f); }
-  function num(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ' '); }
-  function rub(n) { return num(n) + ' ₽'; }
+  var S = window.ISTOK_SCHET, el = S.el, btn = S.btn, rub = S.rub; /* svet-schet.js */
   function money(n) { return el('span', 'num', rub(n)); }
   var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
   function day(iso, year) {
@@ -37,14 +28,6 @@
   }
   function keep(v) { try { v ? sessionStorage.setItem('lk' + KEY.slice(0, 8), JSON.stringify(v)) : sessionStorage.removeItem('lk' + KEY.slice(0, 8)); } catch (e) { /* хранилище закрыто */ } }
   function kept() { try { return JSON.parse(sessionStorage.getItem('lk' + KEY.slice(0, 8))) || {}; } catch (e) { return {}; } }
-  function copy(s, b, was) {
-    var ok = function () { b.textContent = 'Готово'; setTimeout(function () { b.textContent = was; }, 1600); };
-    var old = function () {
-      var t = el('textarea'); t.value = s; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
-      try { document.execCommand('copy'); ok(); } catch (e) { /* человек выделит сам */ } t.remove();
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(s).then(ok, old); else old();
-  }
 
   /* Связь через VPN и мобильный интернет рвётся: повторяем сами. Повторять безопасно и подпись:
      второй вызов по уже подписанному договору просто возвращает его. */
@@ -259,51 +242,13 @@
   /* ---------- счёт ---------- */
   function purpose(p) { return 'Договор ' + view.n + ' от ' + view.date.split('-').reverse().join('.') + ', счёт ' + view.n + '-' + p.n + '. Без НДС'; }
   function bill(p) {
-    var o = view.org, why = purpose(p);
-    var rows = [['Получатель', o.name], ['ИНН', o.inn], ['Расчётный счёт', o.acc], ['Банк', o.bank], ['БИК', o.bic], ['Корреспондентский счёт', o.corr], ['Назначение платежа', why]];
-    var rq = el('dl', 'rq', rows.map(function (r) {
-      var b = btn('Копировать', 'txt', function () { copy(r[1], b, 'Копировать'); });
-      b.setAttribute('aria-label', 'Копировать: ' + r[0]);
-      return el('div', '', [el('dt', '', r[0]), el('dd', '', r[1]), b]);
-    }));
-    var told = el('p', '', 'Отметку получили. Когда деньги придут на счёт, здесь появится «оплачен». Банковский перевод идёт до трёх рабочих дней.');
-    var paid = btn('Перевод сделан', 'btn', function () {
-      paid.disabled = true;
-      rpc('lk_paid', { n: p.n }, 2).then(show, function () { paid.disabled = false; hint.textContent = 'Нет связи. Нажмите ещё раз чуть позже.'; });
+    return S.bill({
+      title: 'Счёт № ' + view.n + '-' + p.n, sub: 'Платёж ' + p.n + ' из ' + view.pays.length + (p.due ? ', оплатить до ' + day(p.due) : ''),
+      sum: p.sum, org: view.org, why: purpose(p), file: 'istok-schet-' + view.n + '-' + p.n + '.png', told: p.told,
+      wait: 'Отметку получили. Когда деньги придут на счёт, здесь появится «оплачен». Банковский перевод идёт до трёх рабочих дней.',
+      hint: 'Нажмите после перевода: мы проверим поступление и отметим счёт оплаченным.' + (p.n === 1 && !view.started ? ' С этого дня пойдёт срок исследования.' : ''),
+      pay: function () { return rpc('lk_paid', { n: p.n }, 2).then(show); }
     });
-    var hint = el('p', '', 'Нажмите после перевода: мы проверим поступление и отметим счёт оплаченным.' + (p.n === 1 && !view.started ? ' С этого дня пойдёт срок исследования.' : ''));
-    var pic = bankQr(o, why, p.sum), here = draw(location.href, 'M', 'QR-код: открыть этот счёт на телефоне');
-    var bank = pic && el('details', 'bankqr', [el('summary', '', 'Код для приложения банка'), el('div', '', [pic, el('div', '', [
-      el('p', '', 'В приложении банка выберите «Оплата по QR» и наведите на этот код или откройте его из галереи. Реквизиты и сумма заполнятся сами. Обычная камера его не понимает.'), saveQr(pic, p)])])]);
-    return el('section', 'sheet noprint', el('div', 'bill', [
-      el('div', '', [el('h2', '', 'Счёт № ' + view.n + '-' + p.n), el('p', 'sum num', rub(p.sum)), el('p', 'muted', 'Платёж ' + p.n + ' из ' + view.pays.length + (p.due ? ', оплатить до ' + day(p.due) : '')),
-        rq, el('p', 'muted fee', 'Некоторые банки берут за перевод по реквизитам около 1\u00a0%. Комиссию видно до подтверждения.'), bank, el('div', 'pay', p.told ? told : [paid, hint])]),
-      here && el('div', 'qr', [here, el('p', '', 'Наведите камеру телефона, и этот счёт откроется на нём. Там удобно скопировать реквизиты.')])
-    ]));
-  }
-  /* Код с реквизитами по ГОСТ Р 56042: его читают только приложения банков. Камера айфона принимает БИК
-     за номер телефона и предлагает позвонить, поэтому код спрятан, а на виду ссылка на этот же счёт. */
-  function bankQr(o, why, sum) {
-    return draw(['ST00012', 'Name=' + o.name.replace('Индивидуальный предприниматель', 'ИП'), 'PersonalAcc=' + o.acc, 'BankName=' + o.bank, 'BIC=' + o.bic, 'CorrespAcc=' + o.corr, 'PayeeINN=' + o.inn, 'Sum=' + Math.round(sum * 100), 'Purpose=' + why].join('|'), 'L', 'QR-код с реквизитами для приложения банка');
-  }
-  function draw(data, level, alt) {
-    if (!window.qrcode) return null;
-    try {
-      qrcode.stringToBytes = function (s) { return Array.from(new TextEncoder().encode(s)); };
-      var q = qrcode(0, level);
-      q.addData(data, 'Byte');
-      q.make();
-      var n = q.getModuleCount(), m = 4, z = 8, c = el('canvas'), x = c.getContext('2d');
-      c.width = c.height = (n + m * 2) * z;
-      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
-      for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + m) * z, (r + m) * z, z, z);
-      var img = el('img'); img.src = c.toDataURL('image/png'); img.alt = alt;
-      return img;
-    } catch (e) { return null; }
-  }
-  function saveQr(img, p) {
-    var a = el('a', 'txt', 'Сохранить QR-код'); a.href = img.src; a.download = 'istok-schet-' + view.n + '-' + p.n + '.png';
-    return el('p', '', a);
   }
 
   /* ---------- ход работы ---------- */

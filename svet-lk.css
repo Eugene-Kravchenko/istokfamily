@@ -1,4 +1,4 @@
-/* Личный кабинет клиента (/lk/): договор, подпись, счёт, ход работы.
+/* Личный кабинет клиента (/lk/): договор, подпись, счёт, ход работы. И оплата заказа без договора (/oplata/).
    Ночной стол и лист бумаги на нём. Файл самостоятельный: svet.css не подключаем, чтобы страница была лёгкой. */
 :root {
   --night: #120e0a; --night-2: #1d1610; --lamp: #f2b45e; --lamp-hot: #ffd796;
@@ -45,6 +45,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 clamp(8px, 2.4vw, 28px); }
 .steps .ok b::after { content: ''; display: inline-block; width: 5px; height: 10px; margin: 0 0 2px 9px; border: solid var(--lamp); border-width: 0 1.5px 1.5px 0; transform: rotate(42deg); }
 .note { margin: 20px 0 0; padding: 13px 17px; border: 1px solid rgba(242, 180, 94, .45); border-radius: 8px; color: var(--lamp-hot); font-size: 16px; line-height: 1.45; }
 .note button { padding: 0; border: 0; background: none; color: var(--lamp); text-decoration: underline; text-underline-offset: .2em; }
+.note.demo { margin: 0 0 18px; }
 .wait { padding: 26vh 20px; color: var(--text-2); text-align: center; }
 
 /* ── лист ── */
@@ -145,13 +146,17 @@ label.f > span { display: block; margin-bottom: 5px; font-weight: 500; font-size
 .qr img { display: block; width: 100%; max-width: 232px; border-radius: 4px; image-rendering: pixelated; }
 .qr p { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.42; }
 @media (max-width: 759px) { .qr { display: none; } }
+.sbp { margin-top: 22px; }
+.sbp p { max-width: 30em; margin-top: 10px; font-size: 16px; }
+.sheet h3.by { margin: 26px 0 0; }
+.by + .rq { margin-top: 10px; }
 .fee { margin-top: 12px; font-size: 15px; }
 .bankqr { margin-top: 14px; }
 .bankqr summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
 .bankqr > div { display: grid; gap: 14px 20px; padding-top: 6px; }
 .bankqr img { display: block; width: 100%; max-width: 220px; border-radius: 4px; image-rendering: pixelated; }
 .bankqr p { max-width: 30em; color: var(--ink-2); font-size: 15px; line-height: 1.42; }
-.bankqr p + p { margin-top: 8px; }
+.bankqr .btn { min-height: 48px; margin-top: 14px; }
 @media (min-width: 480px) { .bankqr > div { grid-template-columns: 200px 1fr; } }
 .pay { margin-top: 24px; }
 .pay p { max-width: 34em; margin-top: 13px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
