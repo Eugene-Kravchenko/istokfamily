@@ -133,33 +133,61 @@ label.f > span { display: block; margin-bottom: 5px; font-weight: 500; font-size
 .txt[disabled] { text-decoration: none; cursor: default; }
 .step + .step, p + .step, .row + .step, small + .step { margin-top: 18px; }
 
-/* ── счёт ── */
-.bill { display: grid; gap: 26px clamp(30px, 5vw, 56px); }
-@media (min-width: 760px) { .bill { grid-template-columns: 1fr 232px; } }
-.bill .sum { margin: 12px 0 4px; font: 500 clamp(44px, 8vw, 68px)/1 var(--serif); letter-spacing: -.02em; }
-.rq { margin-top: 20px; border-top: 1px solid var(--line); }
-.rq > div { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.rq dt { grid-column: 1; color: var(--ink-2); font-size: 14.5px; line-height: 1.35; }
-.rq dd { grid-column: 1; line-height: 1.4; overflow-wrap: anywhere; }
-.rq button { grid-column: 2; grid-row: 1 / 3; min-width: 44px; min-height: 44px; padding: 0 4px; }
-.qr { align-self: start; }
-.qr img { display: block; width: 100%; max-width: 232px; border-radius: 4px; image-rendering: pixelated; }
-.qr p { margin-top: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.42; }
-@media (max-width: 759px) { .qr { display: none; } }
-.sbp { margin-top: 22px; }
-.sbp p { max-width: 30em; margin-top: 10px; font-size: 16px; }
-.sheet h3.by { margin: 26px 0 0; }
-.by + .rq { margin-top: 10px; }
-.fee { margin-top: 12px; font-size: 15px; }
-.bankqr { margin-top: 14px; }
-.bankqr summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 4px; }
-.bankqr > div { display: grid; gap: 14px 20px; padding-top: 6px; }
-.bankqr img { display: block; width: 100%; max-width: 220px; border-radius: 4px; image-rendering: pixelated; }
-.bankqr p { max-width: 30em; color: var(--ink-2); font-size: 15px; line-height: 1.42; }
-.bankqr .btn { min-height: 48px; margin-top: 14px; }
-@media (min-width: 480px) { .bankqr > div { grid-template-columns: 200px 1fr; } }
+/* ── счёт ── платят по нему и пожилые люди: крупно, шаг за шагом */
+.bill { display: grid; gap: 26px clamp(30px, 5vw, 60px); }
+@media (min-width: 760px) { .bill:not(.one) { grid-template-columns: 1fr 268px; } }
+.bill .sum { margin: 12px 0 4px; font: 500 clamp(48px, 8vw, 68px)/1 var(--serif); letter-spacing: -.02em; }
+.law, .what, .said, .top p, .how p, .way2 p, .safe { text-wrap: pretty; }
+.law, .what, .said { max-width: 31em; font-size: 18px; line-height: 1.5; }
+.law { margin-top: 20px; padding: 14px 0 15px; border: solid var(--line-2); border-width: 1px 0; }
+.what { margin-top: 20px; }
+.said { margin-top: 22px; }
+.btn.big { min-height: 62px; padding-inline: 30px; font-size: 19px; }
+
+.how { margin-top: 26px; counter-reset: how; }
+.how > li { position: relative; padding: 0 0 30px 46px; counter-increment: how; }
+.how > li:last-child { padding-bottom: 0; }
+.how > li::before { content: counter(how); position: absolute; left: 0; top: -.06em; color: var(--pencil); font: 500 34px/1 var(--serif); font-variant-numeric: lining-nums; }
+.sheet .how h3 { margin-bottom: 7px; font: 600 20px/1.3 var(--sans); }
+.how h3 + .btn { margin-top: 7px; }
+.how p { max-width: 31em; font-size: 18px; line-height: 1.5; }
+.how .muted { margin-top: 12px; font-size: 16.5px; line-height: 1.45; }
+.how img, .way2 > div > img { display: block; width: min(100%, 264px); margin: 14px 0 16px; border-radius: 4px; image-rendering: pixelated; }
+@media (max-width: 479px) { .how > li { padding-left: 38px; } .how .btn.big, .sbp .btn.big, .pay .btn.big { width: 100%; padding-inline: 14px; } }
+/* так это выглядит в банке: белый листок поверх бумаги */
+.seen { max-width: 420px; margin: 14px 0 0; padding: 5px 18px; border: 1px solid var(--line-2); border-radius: 9px; background: #fff; }
+.seen > div { padding: 10px 0; border-top: 1px solid var(--line); }
+.seen > div:first-child { border-top: 0; }
+.seen dt { color: var(--ink-2); font-size: 15px; line-height: 1.35; }
+.seen dd { font-weight: 500; font-size: 18px; line-height: 1.35; }
+
+.qr { align-self: start; position: sticky; top: 24px; }
+.qr img { display: block; width: 100%; border-radius: 4px; image-rendering: pixelated; }
+.qr p { margin-top: 10px; color: var(--ink-2); font-size: 16px; line-height: 1.42; }
+
+.other { margin-top: 34px; }
+.sheet .other > h3 { margin-bottom: 10px; font: 500 24px/1.2 var(--serif); }
+.way2 { border-top: 1px solid var(--line-2); }
+.way2:last-child { border-bottom: 1px solid var(--line-2); }
+.way2 > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 12px 0; font-weight: 500; font-size: 18px; line-height: 1.3; cursor: pointer; list-style: none; }
+.way2 > summary::-webkit-details-marker { display: none; }
+.way2 > summary::after { content: ''; flex: none; width: 10px; height: 10px; margin: -5px 5px 0 0; border: solid var(--pencil); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .25s var(--ease); }
+.way2[open] > summary::after { margin-top: 5px; transform: rotate(225deg); }
+.way2 > div { padding: 0 0 24px; }
+.way2 > div > p { max-width: 31em; margin: 0; font-size: 18px; line-height: 1.5; }
+.way2 > div > .btn { margin-top: 16px; }
+.rq > div { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.rq > div:first-child { border-top: 0; }
+.rq dt { grid-column: 1; color: var(--ink-2); font-size: 15px; line-height: 1.35; }
+.rq dd { grid-column: 1; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.rq button { grid-column: 2; grid-row: 1 / 3; min-width: 44px; min-height: 48px; padding: 0 4px; font-size: 16px; }
+.sbp { margin-top: 24px; }
+.sbp p { max-width: 31em; margin-top: 14px; font-size: 18px; line-height: 1.5; }
+.sbp .txt { min-height: 44px; }
+.safe { max-width: 36em; margin-top: 24px; color: var(--ink-2); font-size: 16.5px; line-height: 1.45; }
 .pay { margin-top: 24px; }
-.pay p { max-width: 34em; margin-top: 13px; color: var(--ink-2); font-size: 16px; line-height: 1.45; }
+.pay p { max-width: 34em; margin-top: 13px; color: var(--ink-2); font-size: 16.5px; line-height: 1.45; }
+.kvit { display: none; }
 
 /* ── ход работы ── */
 .way { margin-top: 20px; }
@@ -207,4 +235,13 @@ details.full[open] > summary span::after { content: 'Свернуть'; font-siz
   .sheet { margin: 0; padding: 0; background: #fff; box-shadow: none; color: #000; }
   .doc { font-size: 11pt; line-height: 1.4; }
   .doc h3, .doc tr, .sides > div { break-inside: avoid; break-after: avoid; }
+  body.kvit-on > :not(.kvit) { display: none !important; }
+  .kvit-on .kvit { display: block; color: #000; font: 11.5pt/1.4 var(--sans); }
+  .kvit h1 { margin-bottom: 7mm; font: 500 19pt/1.2 var(--serif); }
+  .kvit > div { display: grid; grid-template-columns: 62mm 1fr; gap: 9mm; align-items: start; }
+  .kvit img { width: 62mm; image-rendering: pixelated; }
+  .kvit dl > div { padding: 1.6mm 0; border-bottom: .2mm solid #999; }
+  .kvit dt { font-size: 9.5pt; }
+  .kvit dd { font-weight: 500; }
+  .kvit p { margin-top: 7mm; font-size: 10pt; }
 }

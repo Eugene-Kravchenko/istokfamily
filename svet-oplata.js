@@ -8,10 +8,12 @@
   var app = document.getElementById('app'), bar = document.getElementById('bar-n');
   var hash = new URLSearchParams(location.hash.slice(1)), KEY = hash.get('k') || '', QUIET = hash.has('t');
   var MON = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  /* первые два месяца объясняем, почему не на карту, как раньше (Евгений, 31.12.2026) */
+  var LAW = new Date() < new Date(2027, 2, 1) ? 'С 1 января в России новые правила для переводов на личные карты. Поэтому оплату мы принимаем на расчётный счёт, а не на карту.' : null;
   var view = null;
   function day(iso) { var p = iso.split('-').map(Number); return p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0]; }
 
-  /* мобильная связь и VPN рвутся, повторяем сами; повтор «Перевод сделан» второго вопроса не заводит */
+  /* мобильная связь и VPN рвутся, повторяем сами; повтор «Деньги отправлены» второго вопроса не заводит */
   function rpc(fn, body, tries) {
     body.k = KEY;
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
@@ -34,10 +36,10 @@
     bar.textContent = 'Заказ № ' + v.n;
     if (v.st === 'void') return page('Эта ссылка больше не действует', 'Заказ № ' + v.n + '. Если вы собирались платить, напишите нам, пришлём новую.');
     if (v.st === 'paid') return page('Заказ оплачен, спасибо', v.goods + '. ' + S.rub(v.sum) + ' получены ' + day(v.paid) + '.');
-    page(v.told ? 'Ждём ваш перевод' : 'Оплата заказа', v.goods, S.bill({
-      title: 'Заказ № ' + v.n, sub: 'От ' + day(v.date), sum: v.sum, org: v.org, why: v.why, file: 'istok-zakaz-' + v.n + '.png', told: v.told,
+    page(v.told ? 'Ждём ваши деньги' : 'Оплата заказа', v.goods, S.bill({
+      title: 'Заказ № ' + v.n, sub: 'От ' + day(v.date), sum: v.sum, org: v.org, why: v.why, file: 'istok-zakaz-' + v.n + '.png', told: v.told, share: true, law: LAW,
       wait: 'Отметку получили. Когда деньги придут на счёт, здесь появится «оплачен». Банковский перевод идёт до трёх рабочих дней.',
-      hint: 'Нажмите после перевода: мы проверим поступление и отметим заказ оплаченным.',
+      hint: 'Мы увидим отметку, проверим счёт и напишем вам.',
       pay: function () { return rpc('pay_told', {}, 2).then(show).then(function () { window.scrollTo(0, 0); }); }
     }));
     if (v.demo) app.lastChild.before(el('p', 'note demo', 'Пробный заказ: деньги переводить не нужно.'));
