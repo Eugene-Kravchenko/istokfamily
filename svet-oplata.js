@@ -1,5 +1,7 @@
-/* Оплата заказа без договора: istokfamily.com/oplata/#k=<ключ>. Ключ стоит после решётки, серверу сайта он не уходит.
-   Данные отдают pay_open и pay_told из базы CRM (миграция 052 в bureau-istok). &t в конце ссылки: смотрим сами, без отметки «клиент открыл». */
+/* Оплата заказа без договора: istokfamily.com/oplata/#k=<ключ>&n=<номер>&s=<сумма>&d=<дата>. Всё стоит после решётки, серверу сайта не уходит.
+   Номер, сумма и дата в самой ссылке, поэтому QR-код виден сразу, даже если база не отвечает: 1 января 2027 у клиенток на МТС и МегаФоне
+   запросы к ней висели до полутора минут. База (pay_open и pay_told, миграция 052 в bureau-istok) потом досылает, за что платёж и не оплачен ли он.
+   В старых ссылках только ключ, они ждут базу. &t в конце: смотрим сами, без отметки «клиент открыл». */
 (function () {
   'use strict';
   var BASE = 'https://onreggwtvhujluopaygj.supabase.co/rest/v1/rpc/';
@@ -11,13 +13,26 @@
   /* первые два месяца объясняем, почему не на карту, как раньше (Евгений, 31.12.2026) */
   var LAW = new Date() < new Date(2027, 2, 1) ? 'С 1 января в России новые правила для переводов на личные карты. Поэтому оплату мы принимаем на расчётный счёт, а не на карту.' : null;
   var view = null;
+  /* Реквизиты как в CRM («Шаблоны», «Реквизиты бюро»). Если там другие, база пришлёт свои, и страница перерисуется. */
+  var ORG = { name: 'Индивидуальный предприниматель Кравченко Максим Александрович', inn: '721801786301', acc: '40802810267770006295', bank: 'Западно-Сибирское отделение № 8647 ПАО Сбербанк', bic: '047102651', corr: '30101810800000000651' };
+  function fromLink() {
+    var n = hash.get('n') || '', s = Number(hash.get('s')), d = hash.get('d') || '', p = d.split('-');
+    if (!/^\d{1,9}$/.test(n) || !(s > 0) || !/^20\d\d-(0[1-9]|1[0-2])-[0-3]\d$/.test(d)) return null;
+    /* назначение слово в слово как в bill_view: по нему узнаём платёж */
+    return { st: 'open', n: n, date: d, sum: s, told: false, org: ORG, why: 'Оплата заказа ' + n + ' от ' + p[2] + '.' + p[1] + '.' + p[0] + ', поиск записей в архивах. Без НДС' };
+  }
+  function same(a, b) {
+    return ['st', 'n', 'sum', 'why', 'told', 'demo'].every(function (k) { return (a[k] || '') === (b[k] || ''); })
+      && ['name', 'inn', 'acc', 'bank', 'bic', 'corr', 'sbp'].every(function (k) { return ((a.org || {})[k] || '') === ((b.org || {})[k] || ''); });
+  }
   function day(iso) { var p = iso.split('-').map(Number); return p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0]; }
 
-  /* мобильная связь и VPN рвутся, повторяем сами; повтор «Деньги отправлены» второго вопроса не заводит */
+  /* Мобильная связь и VPN рвутся, повторяем сами; повтор «Деньги отправлены» второго вопроса не заводит.
+     Ключ в адресе и тело формой: так браузер не шлёт предварительный запрос OPTIONS, на нём связь и застревала. */
   function rpc(fn, body, tries) {
     body.k = KEY;
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
-    return fetch(BASE + fn, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal })
+    return fetch(BASE + fn + '?apikey=' + PUB, { method: 'POST', body: new URLSearchParams(body), signal: ctl.signal })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .finally(function () { clearTimeout(t); })
       .catch(function (e) {
@@ -36,7 +51,7 @@
     bar.textContent = 'Заказ № ' + v.n;
     if (v.st === 'void') return page('Эта ссылка больше не действует', 'Заказ № ' + v.n + '. Если вы собирались платить, напишите нам, пришлём новую.');
     if (v.st === 'paid') return page('Заказ оплачен, спасибо', v.goods + '. ' + S.rub(v.sum) + ' получены ' + day(v.paid) + '.');
-    page(v.told ? 'Ждём ваши деньги' : 'Оплата заказа', v.goods, S.bill({
+    page(v.told ? 'Ждём ваши деньги' : 'Оплата заказа', v.goods || 'Поиск записей в архивах', S.bill({
       title: 'Заказ № ' + v.n, sub: 'От ' + day(v.date), sum: v.sum, org: v.org, why: v.why, file: 'istok-zakaz-' + v.n + '.png', told: v.told, share: true, law: LAW,
       wait: 'Отметку получили. Когда деньги придут на счёт, здесь появится «оплачен». Банковский перевод идёт до трёх рабочих дней.',
       hint: 'Мы увидим отметку, проверим счёт и напишем вам.',
@@ -52,14 +67,20 @@
   }
   function start() {
     if (!KEY) return oops('key');
-    app.textContent = ''; app.append(el('div', 'wait', el('p', '', 'Открываю заказ…')));
-    rpc('pay_open', { quiet: QUIET }, 3).then(show).catch(function () { oops('net'); });
+    var v = fromLink();
+    if (v) show(v);
+    else { app.textContent = ''; app.append(el('div', 'wait', el('p', '', 'Открываю заказ…'))); }
+    rpc('pay_open', { quiet: QUIET }, 4).then(function (got) {
+      if (view && view.told && !got.told && got.st === 'open') return; /* успели нажать «Деньги отправлены», ответ старый */
+      /* человек уже читает страницу: если всё совпало, дописываем только, за что платёж */
+      if (v && !got.err && same(v, got)) { view = got; app.querySelector('.top p').textContent = got.goods; } else show(got);
+    }).catch(function () { if (!v) oops('net'); });
   }
   window.addEventListener('hashchange', function () { location.reload(); });
   /* вернулись из приложения банка: деньги могли уже отметить */
   document.addEventListener('visibilitychange', function () {
     if (document.hidden || !view || view.st !== 'open') return;
-    rpc('pay_open', { quiet: true }, 1).then(function (v) { if (!v.err && JSON.stringify(v) !== JSON.stringify(view)) show(v); }, function () {});
+    rpc('pay_open', { quiet: true }, 1).then(function (v) { if (!v.err && !same(v, view)) show(v); }, function () {});
   });
   start();
 })();

@@ -87,8 +87,8 @@
     if (o.told) return el('section', 'sheet noprint', el('div', 'bill', el('div', '', [].concat(head, el('p', 'said', o.wait)))));
 
     var hint = el('p', 'muted', o.hint), paid = btn('Деньги отправлены', 'btn big', function () {
-      paid.disabled = true;
-      o.pay().catch(function () { paid.disabled = false; hint.textContent = 'Нет связи. Нажмите ещё раз чуть позже.'; });
+      paid.disabled = true; hint.textContent = 'Отправляю отметку…';
+      o.pay().catch(function () { paid.disabled = false; hint.textContent = 'Отметка не ушла, связь прервалась. Ничего страшного: напишите нам в чат, что заплатили.'; });
     });
     var link = /^https:\/\//.test(org.sbp || '') ? org.sbp : null;
     var fee = Math.max(1, Math.round(o.sum / 100));

@@ -34,7 +34,10 @@
   function rpc(fn, body, tries) {
     body.k = KEY;
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
-    return fetch(BASE + fn, { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal })
+    /* Формой и с ключом в адресе браузер не шлёт предварительный запрос OPTIONS: на нём связь у клиентов и застревала. */
+    var form = Object.keys(body).every(function (k) { return body[k] != null; });
+    return fetch(BASE + fn + (form ? '?apikey=' + PUB : ''), form ? { method: 'POST', body: new URLSearchParams(body), signal: ctl.signal }
+      : { method: 'POST', headers: { apikey: PUB, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .finally(function () { clearTimeout(t); })
       .catch(function (e) {
