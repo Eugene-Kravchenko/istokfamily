@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,400..700;1,400..700&family=Golos+Text:wght@400..600&display=swap"></noscript>
-<link rel="stylesheet" href="/svet.css?v=33">
+<link rel="stylesheet" href="/svet.css?v=35">
 <link rel="stylesheet" href="/svet-film.css?v=12">
 <link rel="canonical" href="https://istokfamily.com/en/family-film/">
 <meta property="og:type" content="website">
@@ -50,6 +50,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-tg" viewBox="0 0 24 24"><path d="M21 4.6 3.2 11.5c-.9.4-.8 1.6.1 1.9l4.4 1.4 1.7 5.3c.2.7 1.1.9 1.6.4l2.5-2.4 4.6 3.4c.6.4 1.4.1 1.6-.6L22.5 6c.2-.9-.6-1.7-1.5-1.4Z"/><path d="m7.7 14.8 9.8-7.3-7.4 8.6"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M12.3 3.2a8.8 8.8 0 1 1-4.1 16.6c-1 .9-2.5 1.4-3.7 1-.9-.3-.9-1.6-.9-3.1V12a8.8 8.8 0 0 1 8.7-8.8Z"/><circle cx="12.3" cy="12" r="3.9"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M20.4 11.7a8.4 8.4 0 0 1-12.5 7.4l-4.4 1.3 1.4-4.2a8.4 8.4 0 1 1 15.5-4.5Z"/><path d="M9.2 8c.3-.4.8-.4 1 0l.8 1.6c.1.3.1.6-.1.8l-.6.7c.5 1.1 1.5 2.1 2.6 2.6l.7-.6c.2-.2.5-.2.8-.1l1.6.8c.4.2.4.7 0 1l-.9.8c-.5.4-1.2.5-1.8.2a9.3 9.3 0 0 1-4.6-4.6c-.3-.6-.2-1.3.2-1.8Z"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 3.8h3.2l1.6 4.1-2.1 1.3a11 11 0 0 0 7.1 7.1l1.3-2.1 4.1 1.6V19a1.9 1.9 0 0 1-2.1 1.9A16.6 16.6 0 0 1 3.1 5.9 1.9 1.9 0 0 1 5 3.8Z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h11"/></symbol>
@@ -365,6 +366,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       <p class="lead muted" style="margin-top:20px">Tell us which relatives you would like in the film and which towns or countries they live in. We will discuss your idea, answer your questions and prepare a provisional estimate.</p>
       <div class="contact-lines">
         <a href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span>+7 922 008-97-61<small>WhatsApp, in writing</small></span></a>
+        
         <a href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span>Message us on WhatsApp<small>if you prefer to start yourself</small></span></a>
         <a href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg><span>Message us on Telegram<small>we reply Monday to Saturday</small></span></a>
       </div>
@@ -385,14 +387,19 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       </div>
       <div class="fallback" id="leadFallback" hidden tabindex="-1">
         <h3 class="h3">Your enquiry is almost ready</h3>
+        
         <p class="muted">Open WhatsApp or Telegram to send us the prepared message. If the text does not appear automatically, copy it and paste it into the chat.</p>
+        
         <p class="muted">If messengers are unavailable, write to this number: <a href="https://wa.me/79220089761" target="_blank" rel="noopener">+7 922 008-97-61</a>.</p>
         <label class="vh" for="leadText">Text of your request</label>
         <textarea id="leadText" readonly></textarea>
         <div class="row">
+          
+          
           <a class="btn btn-ink" href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg> Open WhatsApp</a>
           <button class="btn btn-line-ink" type="button" id="leadCopy"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg> <span>Copy text</span></button>
           <a class="btn btn-line-ink" href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg> Open Telegram</a>
+          
         </div>
         <button class="go" type="button" id="leadBack" style="justify-self:start;background:none;border-width:0 0 1px;cursor:pointer">Back to the form</button>
       </div>
@@ -411,6 +418,7 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
       <ul>
         <li><a href="https://wa.me/79220089761" target="_blank" rel="noopener">+7 922 008-97-61</a></li>
         <li>WhatsApp, in writing</li>
+        
         <li><a href="https://wa.me/79220089761" target="_blank" rel="noopener">WhatsApp</a></li>
         <li><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></li>
       </ul>
@@ -434,7 +442,8 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
 <nav class="dock dock-wa" aria-label="Quick actions">
   <button class="dock-ico" type="button" id="menuBtn" aria-controls="menuSheet" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg><span class="vh">Menu</span></button>
   <a class="btn btn-lamp" href="#zayavka">Discuss a film</a>
-  <a class="dock-ico" href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span class="vh">Message us on WhatsApp</span></a>
+  
+  <a class="dock-ico dock-w" href="https://wa.me/79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-wa"/></svg><span class="vh">Message us on WhatsApp</span></a>
   <a class="dock-ico" href="https://t.me/+79220089761" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-tg"/></svg><span class="vh">Message us on Telegram</span></a>
 </nav>
 <div class="scrim" id="scrim" hidden></div>
@@ -453,6 +462,6 @@ ym(114898583,'init',{ssr:true,webvisor:true,clickmap:true,accurateTrackBounce:tr
   <div class="contacts"><a href="https://wa.me/79220089761" target="_blank" rel="noopener">+7 922 008-97-61</a><a href="https://wa.me/79220089761" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/+79220089761" target="_blank" rel="noopener">Telegram</a></div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/en/svet.js?v=34"></script>
+<script src="/en/svet.js?v=35"></script>
 </body>
 </html>

@@ -27,6 +27,16 @@
   /* Telegram тоже вставляет готовый текст по ссылке на номер: t.me/+номер?text=… (6 декабря 2026:
      владелец заметил, что в Telegram текст заказа не приходил, а в WhatsApp приходил) */
   function tgUrl(msg) { return TG + '?text=' + encodeURIComponent(msg); }
+  /* СМС с готовым текстом: «?&body=» понимают и iPhone, и Android. Уходит без интернета и мессенджеров */
+  function smsUrl(msg) { return 'sms:+79220089761?&body=' + encodeURIComponent(msg); }
+
+  /* Где человек сейчас — по часовому поясу (VPN его не меняет). Не в России — класс abroad:
+     в нижней панели на телефоне вместо MAX показывается WhatsApp (2 января 2027). Не поняли — считаем, что в России */
+  (function () {
+    var z = ''; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var RU = /^(W-SU|Europe\/(Moscow|Kaliningrad|Samara|Volgograd|Saratov|Ulyanovsk|Astrakhan|Kirov|Simferopol)|Asia\/(Yekaterinburg|Omsk|Novosibirsk|Barnaul|Tomsk|Novokuznetsk|Krasnoyarsk|Irkutsk|Chita|Yakutsk|Khandyga|Vladivostok|Ust-Nera|Magadan|Sakhalin|Srednekolymsk|Kamchatka|Anadyr))$/;
+    if (/^[A-Z][a-z]+\//.test(z) && !RU.test(z)) h.classList.add('abroad');
+  })();
 
   /* Откуда пришёл человек (30 декабря 2026, перед рекламой ВКонтакте). Раньше в заявку попадали метки
      только той страницы, с которой её отправили: стоило уйти с первой страницы, и реклама терялась.
@@ -131,6 +141,20 @@
       if (navigator.clipboard && W.isSecureContext) navigator.clipboard.writeText(s).then(function () { cb(true); }, legacy);
       else legacy();
     } catch (e) { legacy(); }
+  }
+  /* MAX готовый текст по ссылке не принимает, поэтому кладём его в буфер. Сначала сразу, в само нажатие:
+     через миг откроется чат, и страница потеряет право копировать */
+  function copyNow(s, cb) {
+    var ok = false, a = d.activeElement;
+    try {
+      var t = d.createElement('textarea'), box = (a && a.closest && a.closest('dialog')) || d.body;
+      t.value = s; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.left = '0'; t.style.opacity = '0';
+      box.appendChild(t); t.select(); t.setSelectionRange(0, s.length);
+      ok = d.execCommand('copy');
+      box.removeChild(t);
+    } catch (e) { ok = false; }
+    if (a && a.focus) try { a.focus({ preventScroll: true }); } catch (e) {}
+    if (ok) cb(true); else copyText(s, cb);
   }
   var toastEl = $('#toast'), toastT = 0;
   function toast(text) {
@@ -776,6 +800,9 @@
         (fam ? about + ': ' + fam + '\n' : '') +
         'Consent to data processing: yes';
       ta.value = txt;
+      /* в СМС коротко: номер отправителя и так виден, а длинный текст режется на несколько платных сообщений */
+      var sms = $('#leadSms');
+      if (sms) sms.href = smsUrl('Request from the Istok website. ' + name + ', ' + contact + (goals.length ? '. ' + goals.join(', ') : '') + (fam ? '. ' + fam.slice(0, 160) : ''));
       var url = form.getAttribute('data-endpoint');
       if (!url || !W.fetch) { show(fb); return; }
       btn.disabled = true;
@@ -799,6 +826,9 @@
     /* WhatsApp в запасном окне заявки: текст вставится в чат сам */
     on($('a[href*="wa.me/"]', fb), 'click', function (e) { e.currentTarget.href = waUrl(ta.value); });
     on($('a[href*="t.me/"]', fb), 'click', function (e) { e.currentTarget.href = tgUrl(ta.value); });
+    on($('a[href*="max.ru/"]', fb), 'click', function () {
+      copyNow(ta.value, function (ok) { toast(ok ? 'Text copied. Press “Start” in MAX and paste it into the chat.' : 'Copy the request text and paste it into the MAX chat.'); });
+    });
     on($('#leadBack'), 'click', function () { fb.hidden = true; form.hidden = false; $('span', copyB).textContent = copyT; form.name.focus(); });
   })();
 
@@ -814,7 +844,7 @@
     var check = contactField(f.contact);
     function goal(id) { try { if (W.ym && W.ISTOK_YM) W.ym(W.ISTOK_YM, 'reachGoal', id); } catch (e) {} }
     function sentView(s) { f.hidden = s; if (self) self.hidden = s; if (done) done.hidden = !s; }
-    function fail() { err.textContent = 'Could not send. Message us on WhatsApp or Telegram with the buttons below: +7 922 008-97-61.'; err.hidden = false; }
+    function fail() { err.textContent = 'Could not send. Message us with the buttons below: +7 922 008-97-61.'; err.hidden = false; }
     /* окно закрыли после отправки: в следующий раз в нём снова форма */
     on(sheet, 'close', function () { if (done && !done.hidden) sentView(false); });
     on(f, 'submit', function (e) {
@@ -945,7 +975,7 @@
   })();
 
   /* =====================================================================
-     МЕТРИКА: нажатия на Telegram, WhatsApp, MAX и телефон — цели tg, wa, max, call.
+     МЕТРИКА: нажатия на Telegram, WhatsApp, MAX, телефон и СМС — цели tg, wa, max, call, sms.
      Видно, сколько людей пытались написать или позвонить, даже без заявки с формы.
      Слушаем на погружении: обработчики страниц ниже меняют ссылку и отменяют переход.
      ===================================================================== */
@@ -954,7 +984,7 @@
     on(d, 'click', function (e) {
       var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
       var h = a.getAttribute('href') || '';
-      var id = /\/\/t\.me\//.test(h) ? 'tg' : /\/\/(wa\.me|api\.whatsapp\.com)\//.test(h) ? 'wa' : /\/\/max\.ru\//.test(h) ? 'max' : /^tel:/.test(h) ? 'call' : '';
+      var id = /\/\/t\.me\//.test(h) ? 'tg' : /\/\/(wa\.me|api\.whatsapp\.com)\//.test(h) ? 'wa' : /\/\/max\.ru\//.test(h) ? 'max' : /^tel:/.test(h) ? 'call' : /^sms:/.test(h) ? 'sms' : '';
       if (id) goal(id);
     }, true);
   })();

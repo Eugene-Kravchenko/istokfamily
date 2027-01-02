@@ -315,6 +315,30 @@
     if (!note) ($('#ord-h') || sheetWa || sheet).focus();
     else { sheetText.focus(); sheetText.setSelectionRange(0, msg.length); }
   }
+  /* MAX готовый текст по ссылке не принимает, поэтому кладём его в буфер. Сначала сразу, в само нажатие:
+     через миг откроется чат, и страница потеряет право копировать */
+  function copyNow(s, cb) {
+    var ok = false, a = d.activeElement;
+    try {
+      var t = d.createElement('textarea'), box = (a && a.closest && a.closest('dialog')) || d.body;
+      t.value = s; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '0'; t.style.left = '0'; t.style.opacity = '0';
+      box.appendChild(t); t.select(); t.setSelectionRange(0, s.length);
+      ok = d.execCommand('copy');
+      box.removeChild(t);
+    } catch (e) { ok = false; }
+    if (a && a.focus) try { a.focus({ preventScroll: true }); } catch (e) {}
+    if (ok) cb(true); else copyText(s, cb);
+  }
+  /* MAX открывается обычной ссылкой, текст заказа к этому моменту уже скопирован */
+  function toMax(msg) {
+    via('MAX');
+    copyNow(msg, function (ok) {
+      var t = ok ? 'Order text copied. Press “Start” in MAX and paste it into the chat.' : 'Copy the order text and paste it into the MAX chat.';
+      $$('[data-order-note]').forEach(function (n) { n.textContent = t; });
+      if (sheetNote && sheet && sheet.open) sheetNote.textContent = t;
+      toast(t);
+    });
+  }
   /* Telegram откроется с готовым текстом; на всякий случай текст ещё и копируем:
      старые версии Telegram и Telegram в браузере могут его не вставить */
   function goTg(msg) {
@@ -334,6 +358,7 @@
       copyText(sheetText.value, function (ok) { $('span', sheetCopy).textContent = ok ? 'Copied' : 'Select the text and copy it'; });
     });
     on(sheetWa, 'click', function () { via('WhatsApp'); });
+    on($('#ordMax'), 'click', function () { toMax(sheetText.value); });
     on($('#ordForm'), 'submit', function () { via('Left phone number'); });
     on(sheetTg, 'click', function (e) {
       via('Telegram');
@@ -352,11 +377,12 @@
      в WhatsApp он вставится сам, для Telegram копируем. Кнопки окна помечены data-direct. */
   on(d, 'click', function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target.closest && e.target.closest('a[href*="t.me/"], a[href*="wa.me/"]');
+    var a = e.target.closest && e.target.closest('a[href*="t.me/"], a[href*="wa.me/"], a[href*="max.ru/"]');
     if (!a || a.hasAttribute('data-direct')) return;
     var c = a.getAttribute('data-msg'), msg = c ? c + tailMsg() : orderMsg();
     goal('sr_order');
     if (a.href.indexOf('wa.me/') > -1) { via('WhatsApp'); a.href = waUrl(msg); return; }
+    if (a.href.indexOf('max.ru/') > -1) { toMax(msg); return; }
     e.preventDefault(); via('Telegram'); goTg(msg);
   });
 
