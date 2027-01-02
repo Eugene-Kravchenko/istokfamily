@@ -177,7 +177,7 @@ label.f > span { display: block; margin-bottom: 5px; font-weight: 500; font-size
 .way2 > div > p { max-width: 31em; margin: 0; font-size: 18px; line-height: 1.5; }
 .way2 > div > .btn { margin-top: 16px; }
 .way2 > div > .must { margin-bottom: 8px; }
-.must b { font-weight: 600; }
+.must b, .what b { font-weight: 600; }
 .seen + p { margin-top: 14px; }
 .rq > div { display: grid; grid-template-columns: 1fr auto; gap: 0 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
 .rq > div:first-child { border-top: 0; }
