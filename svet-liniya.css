@@ -26,14 +26,14 @@
   max-width: 1440px; margin-inline: auto;
   display: grid; align-items: center;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: 1fr auto auto 1fr;
-  grid-template-areas: ". line" "h line" "copy line" ". line";
+  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-areas: ". line" "h line" "lead line" "copy line" ". line";
   column-gap: clamp(40px, 5vw, 96px);
   min-height: calc(var(--vh, 1vh) * 100 - clamp(96px, 12vh, 124px) - clamp(28px, 5vh, 52px));
 }
 .lh-h { grid-area: h; font-size: clamp(38px, 4vw, 64px); line-height: 1.04; text-shadow: 0 2px 24px rgba(0, 0, 0, .6); }
 .lh-copy { grid-area: copy; }
-.lh-copy .lead { margin-top: 26px; max-width: 40ch; color: var(--text); }
+.lh-lead { grid-area: lead; margin-top: 26px; max-width: 40ch; color: var(--text); }
 .lh-copy .hero-facts { color: var(--text-2); text-shadow: none; }
 
 /* ---------- линия ---------- */
@@ -156,32 +156,56 @@
 .motion .lh-g { animation: lh-in .7s var(--ease) both; animation-delay: calc(.25s + var(--i) * .11s); }
 .motion .lh-note, .motion .lh-cap { animation: lh-in .7s var(--ease) 1.4s both; }
 
-/* ---------- планшет и телефон: заголовок, линия, текст столбиком ---------- */
+/* ---------- планшет и телефон: заголовок, что предлагаем, линия, остальное столбиком ----------
+   2 января 2027: фраза «Найдём предков…» стояла под древом, и её закрывала нижняя панель. Теперь она сразу
+   под заголовком, короче, чем на компьютере (без .lh-more: то же подробно сказано в следующем разделе),
+   а высота древа считается от экрана, чтобы всё древо помещалось над панелью. */
 @media (max-width: 999px) {
-  .liniya-hero { padding: 84px 18px 28px; }
+  .liniya-hero { padding: 78px 18px 28px; }
   .lh {
     --yc: 66px; --nc: 38px; --sc: 150px;
+    --th: clamp(268px, calc(var(--vh, 1vh) * 100 - 416px), 440px);   /* высота древа; десятая часть — одно поколение */
     grid-template-columns: minmax(0, 1fr); grid-template-rows: auto;
-    grid-template-areas: "h" "line" "copy"; row-gap: 22px; min-height: 0; max-width: 640px;
+    grid-template-areas: "h" "lead" "line" "copy"; row-gap: 0; min-height: 0; max-width: 640px;
   }
   .lh-h { font-size: clamp(32px, 8.6vw, 52px); }
-  .lh-line { height: auto; grid-template-rows: auto auto auto; gap: 12px; }
-  .lh-track { height: clamp(370px, 56vw, 440px); }
+  .lh-line { height: auto; margin-top: 14px; grid-template-rows: auto auto auto; gap: 12px; }
+  .lh-track { height: var(--th); }
   .lh-y { font-size: 14px; padding-right: 9px; }
   .lh-node { width: 9px; height: 9px; }
-  .lh-ph { width: 30px; height: 30px; }
+  .lh-ph { width: min(34px, calc(var(--th) / 10 - 2px)); height: min(34px, calc(var(--th) / 10 - 2px)); }
   .lh-slip { padding: 3px 8px 4px; margin-left: 4px; }
-  .lh-slip img { height: 21px; }
-  .lh-slip.is-none { font-size: 12px; padding: 5px 8px; }
+  .lh-slip img { height: min(22px, calc(var(--th) / 10 - 9px)); }
+  .lh-slip.is-none { max-width: none; font-size: 12px; padding: 5px 6px; }
   .lh-x { display: none; }
   .lh-n { padding-left: 10px; font-size: 13.5px; line-height: 1.15; }
   .lh-glow { height: 150px; margin-top: -75px; left: 0; right: 0; }
   .lh-note { min-height: 4.3em; font-size: 17px; padding-left: 0; }
   .lh-cap { padding-left: 0; font-size: 13.5px; }
-  .lh-copy .lead { margin-top: 0; font-size: 17px; }
+  .lh-lead { margin-top: 12px; max-width: none; font-size: 17px; line-height: 1.45; }
+  .lh-more { display: none; }
+  .lh-free { display: block; margin-top: 7px; font: 500 clamp(13px, 3.72vw, 16px)/1.4 var(--sans); color: var(--lamp-hot); }
+  .lh-copy .hero-act { margin-top: 24px; }
   .lh-copy .hero-act .btn { flex: 1 1 auto; }
 }
 @media (max-width: 420px) {
-  .lh { --yc: 60px; --nc: 32px; --sc: 124px; }
-  .lh-n { padding-left: 8px; font-size: 13px; }
+  .lh { --yc: 57px; --nc: 32px; --sc: 120px; }
+  .lh-n { padding-left: 6px; font-size: 13px; white-space: nowrap; }
+}
+/* узкие телефоны: имя в одну строку, «Бесплатная оценка» в нижней панели целиком */
+@media (max-width: 375px) {
+  .lh { --yc: 54px; --nc: 30px; --sc: 108px; }
+  .lh-lead { font-size: 16.4px; }
+  .lh-slip.is-none { font-size: 11px; padding: 5px; }
+  .lh-y { font-size: 13px; padding-right: 7px; }
+  .lh-n { font-size: 12.5px; }
+}
+@media (max-width: 345px) {
+  .lh { --yc: 48px; --nc: 27px; --sc: 92px; }
+  .lh-y { font-size: 12px; padding-right: 6px; }
+  .lh-n { padding-left: 4px; font-size: 12px; }
+  .lh-slip.is-none { font-size: 9.5px; padding: 5px 3px; }
+  .dock.dock-wa { grid-template-columns: 42px minmax(0, 1fr) 42px 42px; gap: 4px; }
+  .dock-wa .dock-ico { width: 42px; height: 42px; }
+  .dock-wa .btn { padding: 0 4px; font-size: 13.5px; }
 }
